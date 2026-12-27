@@ -133,9 +133,9 @@ const STEPS = [
   { key: 'permanentAddress', label: { bn: 'স্থায়ী ঠিকানা', en: 'Permanent Address' }, icon: '🏠', required: false, skipAllowed: true,
     q: { bn: 'আপনার স্থায়ী ঠিকানা কী? CV-তে যোগ করতে চাইলে লিখুন, না চাইলে Skip করুন।', en: 'What is your permanent address? Enter it if you want it on your CV, or skip.' },
     ph: { bn: 'গ্রাম, ডাকঘর, উপজেলা/জেলা', en: 'Village, post office, upazila/district' } },
-  { key: 'photo', type: 'photo', label: 'Photo', icon: '📷', required: false, skipAllowed: true,
-    q: { bn: 'CV-তে ছবি যোগ করতে চাইলে 📷 Upload photo চাপুন। পরে যোগ করলেও হবে।', en: 'Upload a photo for your CV using 📷 Upload photo. You can also add it later.' },
-    ph: { bn: 'ছবি আপলোড করুন অথবা “নেই” লিখুন', en: 'Upload a photo or type “None”' } },
+  { key: 'photo', type: 'photo', label: 'Required photo', icon: '📷', required: true, skipAllowed: false,
+    q: { bn: 'আপনার CV-এর জন্য একটি ছবি Upload করুন। ছবিটি Upload হলে CVNova-এর ব্যক্তিগত Photo Vault-এ সংরক্ষিত হবে এবং অনুমোদিত Admin Admin Panel থেকে Preview ও Download করতে পারবেন। Upload-এর আগে আপনার সম্মতি নেওয়া হবে। ছবি ছাড়া পরবর্তী ধাপে যাওয়া বা PDF Download করা যাবে না।', en: 'Upload a profile photo for your CV. After upload, the original image is stored in CVNova’s private Photo Vault, where authorized admins can preview and download it. We will ask for your consent before upload. A photo is required to continue and download the PDF.' },
+    ph: { bn: 'ছবি আপলোড করতে “📷 Upload photo” চাপুন', en: 'Choose a photo using “Upload photo”' } },
   { key: 'title', label: 'Target role', icon: '💼', required: true,
     q: { bn: 'আপনি কোন পদে বা পেশায় CV তৈরি করছেন?', en: 'What job title or profession are you targeting?' },
     ph: { bn: 'যেমন: Accountant, Teacher, Software Developer', en: 'e.g. Accountant, Teacher, Software Developer' } },
@@ -358,7 +358,7 @@ function renderChipsForStep() {
   const chips = [];
   if (step) {
     if (step.type === 'photo') {
-      if (user) chips.push({ label: tx('photoBtn'), action: 'photo' });
+      chips.push({ label: tx('photoBtn'), action: 'photo' });
     } else if (step.key === 'email' && user && user.email) {
       chips.push({ label: tx('useEmail'), value: user.email, title: user.email });
     }
@@ -839,8 +839,7 @@ function renderPreview() {
 
 function updateDlBtn() {
   const btn = $('aiDlBtn');
-  const photoRequired = !(aiStatus && aiStatus.guest);
-  if (btn) btn.disabled = !currentTemplate || !cvState || (photoRequired && !(cvState.personal && cvState.personal.photo)) || busyDl;
+  if (btn) btn.disabled = !currentTemplate || !cvState || !(cvState.personal && cvState.personal.photo) || busyDl;
 }
 
 function updateDlNote() {
@@ -850,13 +849,19 @@ function updateDlNote() {
   note.innerHTML = (clean
     ? 'Your plan downloads a <strong>clean A4 PDF without watermark</strong>.'
     : (aiStatus && aiStatus.guest
-      ? 'Guest download: <strong>free A4 PDF with CVNova watermark</strong>. No sign-in or photo required.'
+      ? 'Guest download: <strong>free A4 PDF with CVNova watermark</strong>. A photo is required and saved to the private Photo Vault after your consent.'
       : 'Free plan PDF includes a CVNova watermark. Upload a photo to enable download, or <a href="pricing">upgrade to Premium</a> to remove it.'));
 }
 
 /* ============================================================
    Photo
    ============================================================ */
+function confirmPhotoVaultUpload() {
+  return window.confirm(chatLang === 'bn'
+    ? 'আপনার ছবিটি CVNova-এর ব্যক্তিগত Photo Vault-এ Upload ও সংরক্ষণ করা হবে। CVNova-এর অনুমোদিত Admin ছবিটি Admin Panel থেকে Preview ও Download করতে পারবেন। আপনি কি এতে সম্মতি দিচ্ছেন?'
+    : 'Your photo will be uploaded to CVNova’s private Photo Vault. Authorized CVNova admins can preview and download it from the Admin Panel. Do you agree to continue?');
+}
+
 function compressImage(file) {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
@@ -894,11 +899,11 @@ async function onChatPhotoPicked(ev) {
   const file = input.files && input.files[0];
   input.value = '';
   if (!file) return;
-  if (!user) { toast('To upload a profile photo to the private Photo Vault, please sign in first. You can skip this step and still download a watermarked PDF.', 'info'); return; }
   const step = STEPS[stepIndex];
   if (busy || generated || chatPhotoBusy || !step || step.type !== 'photo') return;
   if (!/^image\//i.test(file.type)) { toast(tx('photoBad'), 'error'); return; }
   if (file.size > 10 * 1024 * 1024) { toast(tx('photoTooBig'), 'error'); return; }
+  if (!confirmPhotoVaultUpload()) { toast(chatLang === 'bn' ? 'সম্মতি দেওয়া হয়নি। ছবি Upload করা হয়নি।' : 'Consent was not given. No photo was uploaded.', 'info'); return; }
   chatPhotoBusy = true;
   try {
     const dataUrl = await compressImage(file);
@@ -926,9 +931,9 @@ async function onPhotoPicked(ev) {
   const file = input.files && input.files[0];
   input.value = '';
   if (!file || !cvState) return;
-  if (!user) { toast('Sign in to upload a profile photo to the private Photo Vault. Your guest PDF can be downloaded without a photo and will include a watermark.', 'info'); return; }
   if (!/^image\//i.test(file.type)) { toast('Please choose an image file.', 'error'); return; }
   if (file.size > 10 * 1024 * 1024) { toast('Photo is too large. Choose an image under 10 MB.', 'error'); return; }
+  if (!confirmPhotoVaultUpload()) { toast(chatLang === 'bn' ? 'সম্মতি দেওয়া হয়নি। ছবি Upload করা হয়নি।' : 'Consent was not given. No photo was uploaded.', 'info'); return; }
   try {
     const dataUrl = await compressImage(file);
     const saved = await archivePhoto(file);
@@ -979,7 +984,7 @@ function downloadError(res) {
 
 async function downloadPdf() {
   if (!currentTemplate || !cvState || busyDl) return;
-  if (!(aiStatus && aiStatus.guest) && (!cvState.personal || !cvState.personal.photo)) { toast('CV PDF download requires a photo. Upload your photo first.', 'error'); return; }
+  if (!cvState.personal || !cvState.personal.photo) { toast('CV PDF download requires a photo. Upload your photo first.', 'error'); return; }
   const btn = $('aiDlBtn');
   const oldLabel = btn ? btn.textContent : '';
   busyDl = true;
@@ -1134,8 +1139,6 @@ async function init() {
       showLimitGate({ ...aiStatus, guest: true });
       return;
     }
-    const guestPhotoBtn = $('aiPhotoBtn');
-    if (guestPhotoBtn) guestPhotoBtn.hidden = true;
     updatePlanBadge();
     $('aiGate').hidden = true;
     $('aiApp').hidden = false;
@@ -1157,8 +1160,6 @@ async function init() {
     showBlockedGate(aiStatus);
     return;
   }
-  const accountPhotoBtn = $('aiPhotoBtn');
-  if (accountPhotoBtn) accountPhotoBtn.hidden = false;
   updatePlanBadge();
   if (!aiStatus.can_create) {
     showLimitGate(aiStatus);
