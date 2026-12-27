@@ -70,7 +70,7 @@ function render(category) {
   if (noteEl) noteEl.innerHTML = '<b>' + esc(cat.label) + '</b> — ' + esc(cat.desc);
   if (moreEl) {
     moreEl.href = 'templates?lang=' + activeLang + '&cat=' + encodeURIComponent(cat.id);
-    moreEl.textContent = 'See all ' + cat.label + (activeLang === 'bn' ? ' বাংলা' : ' English') + ' templates →';
+    moreEl.textContent = activeLang === 'bn' ? 'সব ' + cat.label + ' বাংলা Template দেখুন →' : 'See all ' + cat.label + ' English templates →';
   }
   const browseAll = document.getElementById('homeBrowseAll');
   if (browseAll) {
