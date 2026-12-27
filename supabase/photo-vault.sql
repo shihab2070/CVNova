@@ -140,57 +140,51 @@ begin
 end;
 $$;
 
--- 6. Admin: delete one photo (file + row) ---------------------------------
+-- 6. Admin: delete one photo row ------------------------------------------
+-- Supabase blocks direct DELETE on storage.objects, so the admin panel
+-- removes the file with the Storage API first and then calls this function
+-- to delete the database row.
 create or replace function public.admin_delete_photo_vault(p_id bigint)
 returns jsonb
 language plpgsql
 security definer
-set search_path = public, auth, storage
+set search_path = public, auth
 as $$
-declare
-  v_path text;
 begin
   if not public.is_admin() then
     raise exception 'Admin only' using errcode = '42501';
   end if;
 
-  select storage_path into v_path from public.cv_photo_vault where id = p_id;
-  if v_path is null then
+  delete from public.cv_photo_vault where id = p_id;
+  if not found then
     return jsonb_build_object('ok', false, 'error', 'not_found');
   end if;
-
-  delete from storage.objects where bucket_id = 'cv-photos' and name = v_path;
-  delete from public.cv_photo_vault where id = p_id;
 
   return jsonb_build_object('ok', true);
 end;
 $$;
 
--- 7. Admin: delete every photo (files + rows) ----------------------------
--- Cleans the whole vault in one call. It also removes files that have no
--- table row (orphans), so the bucket starts empty.
+-- 7. Admin: delete every photo row ----------------------------------------
+-- The admin panel removes the files with the Storage API first, then calls
+-- this function to clear the vault table.
 create or replace function public.admin_clear_photo_vault()
 returns jsonb
 language plpgsql
 security definer
-set search_path = public, auth, storage
+set search_path = public, auth
 as $$
 declare
-  v_files int := 0;
   v_rows int := 0;
 begin
   if not public.is_admin() then
     raise exception 'Admin only' using errcode = '42501';
   end if;
 
-  delete from storage.objects where bucket_id = 'cv-photos';
-  get diagnostics v_files = row_count;
-
   -- "where true" is needed: Supabase blocks a DELETE without WHERE.
   delete from public.cv_photo_vault where true;
   get diagnostics v_rows = row_count;
 
-  return jsonb_build_object('ok', true, 'files', v_files, 'rows', v_rows);
+  return jsonb_build_object('ok', true, 'rows', v_rows);
 end;
 $$;
 

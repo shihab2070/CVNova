@@ -160,6 +160,16 @@ test('New guests are sent straight to the AI CV Maker from the home page', () =>
   assert.match(homePage, /if \(!signedIn\) location\.replace\('ai-cv'\)/);
 });
 
+test('Admin Photo vault removes files with the Storage API before deleting the row', () => {
+  const adminScript = readFileSync(path.join(root, 'js', 'admin.js'), 'utf8');
+  const fixSql = readFileSync(path.join(root, 'supabase', 'photo-vault-fix.sql'), 'utf8');
+  const setupSql = readFileSync(path.join(root, 'supabase', 'photo-vault.sql'), 'utf8');
+  assert.match(adminScript, /supabase\.storage\.from\(VAULT_BUCKET\)\.remove\(\[item\.storage_path\]\)/);
+  assert.match(fixSql, /grant execute on function public\.is_admin\(\) to authenticated/);
+  assert.doesNotMatch(fixSql, /delete from storage\.objects/);
+  assert.doesNotMatch(setupSql, /delete from storage\.objects/);
+});
+
 test('AI CV Maker escapes HTML special characters to the mapped entity, not an object', () => {
   const aiScript = readFileSync(path.join(root, 'js', 'ai-cv.js'), 'utf8');
   assert.match(aiScript, /'&': '&amp;',[^\n]*'&#39;' \}\[c\]\)\);/);

@@ -38,11 +38,12 @@ run `setup.sql` and skip straight to step 2 below.
 ## 3. Photo vault permission fix
 
 If Admin panel -> Photo vault shows **“permission denied for function is_admin”**
-when you open or download a photo, run one more file:
+when you open, download or delete a photo, or **“Direct deletion from storage
+tables is not allowed”** when you delete one, run one more file:
 
 | # | File | What it fixes |
 |---|------|----------------|
-| 18 | `supabase/photo-vault-fix.sql` | Gives `authenticated` EXECUTE on `public.is_admin()` and re-creates the vault read/delete policies. |
+| 18 | `supabase/photo-vault-fix.sql` | Gives `authenticated` EXECUTE on `public.is_admin()`, re-creates the vault read/delete policies, and changes the vault delete functions to delete only the table row. |
 
 This can happen after `setup.sql` or `admin-panel.sql` is run again, because
 those files remove the helper permission. Both files now keep the grant, and

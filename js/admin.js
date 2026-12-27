@@ -1102,8 +1102,16 @@ async function downloadVaultPhoto(id) {
 }
 
 async function deleteVaultPhoto(id) {
+  const item = vault.find((v) => String(v.id) === String(id));
+  if (!item) return;
   if (!window.confirm('Delete photo #' + id + ' from the vault? The file is removed for good.')) return;
   try {
+    // Supabase blocks SQL deletes on storage.objects, so remove the file
+    // through the Storage API first, then delete the vault row.
+    if (item.storage_path) {
+      const { error: rmErr } = await supabase.storage.from(VAULT_BUCKET).remove([item.storage_path]);
+      if (rmErr) throw rmErr;
+    }
     await adminDeletePhotoVault(id);
     vault = vault.filter((v) => String(v.id) !== String(id));
     vaultUrlCache.delete(String(id));
@@ -1121,6 +1129,12 @@ async function clearVault() {
   const label = btn ? btn.textContent : '';
   if (btn) { btn.disabled = true; btn.textContent = 'Deleting…'; }
   try {
+    // Delete the files through the Storage API in batches, then delete the rows.
+    const paths = vault.map((v) => v.storage_path).filter(Boolean);
+    for (let i = 0; i < paths.length; i += 100) {
+      const { error: rmErr } = await supabase.storage.from(VAULT_BUCKET).remove(paths.slice(i, i + 100));
+      if (rmErr) throw rmErr;
+    }
     await adminClearPhotoVault();
     vault = [];
     vaultUrlCache.clear();
@@ -1128,7 +1142,7 @@ async function clearVault() {
     renderVault();
     toast('All vault photos deleted.');
   } catch (err) {
-    toast(vaultCleanHint(err), 'error');
+    toast(vaultHint(err), 'error');
   } finally {
     if (btn) { btn.disabled = false; btn.textContent = label; }
   }
