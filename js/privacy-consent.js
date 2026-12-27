@@ -29,7 +29,7 @@ export function mountCvGalleryConsent(container) {
       <input type="checkbox" data-cv-gallery-consent-toggle>
       <span>
         <strong>Optional: share a copy with the CVNova admin gallery</strong>
-        <small>When enabled, future saves may share your CV details and photo with the site administrator for support and review. It is OFF by default.</small>
+        <small>When enabled, future CV Gallery saves may share your CV details with the site administrator for support and review. It is OFF by default. Photo Vault uploads are handled separately.</small>
       </span>
     </label>
     <p class="cvn-privacy-consent__note">Turning this off stops future sharing. It does not automatically delete copies already sent before this setting was changed.</p>
