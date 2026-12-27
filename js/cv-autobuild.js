@@ -205,6 +205,11 @@ export function buildCvFromAnswers(answers = {}, opts = {}) {
   const T = TITLES[lang];
   const a = answers || {};
   const get = (k) => (isSkip(a[k]) ? '' : String(a[k] ?? '').trim());
+  const linkValue = (label) => {
+    const part = get('links').split('|').map((value) => value.trim())
+      .find((value) => value.toLowerCase().startsWith(label.toLowerCase() + ':'));
+    return part ? part.slice(label.length + 1).trim() : '';
+  };
 
   const personal = {
     fullName: clean(get('fullName'), 100),
@@ -212,9 +217,9 @@ export function buildCvFromAnswers(answers = {}, opts = {}) {
     email: clean(get('email') || opts.email || '', 120),
     phone: clean(get('phone'), 60),
     location: clean(get('location'), 120),
-    linkedin: '',
-    github: '',
-    website: '',
+    linkedin: clean(linkValue('LinkedIn'), 240),
+    github: clean(linkValue('GitHub'), 240),
+    website: clean(linkValue('Website') || linkValue('Portfolio'), 240),
     photo: /^data:image\//i.test(String(a.photo || '')) ? a.photo : null
   };
 
@@ -226,9 +231,18 @@ export function buildCvFromAnswers(answers = {}, opts = {}) {
     String(get('skills')).split(/[,،;\n]+/).map((s) => clean(s, 60)).filter(Boolean)
   )).slice(0, 16);
   const extra = classifyExtras(get('extras'));
+  const simpleItems = (key) => splitEntries(get(key)).map((line) => {
+    const td = splitTitleDesc(line);
+    return { title: td.title, subtitle: '', meta: '', description: td.description };
+  });
+  const projects = simpleItems('projects').length ? simpleItems('projects') : extra.projects;
+  const certifications = simpleItems('certifications').length ? simpleItems('certifications') : extra.certifications;
+  const languages = simpleItems('languages').length ? simpleItems('languages') : extra.languages;
+  const awards = simpleItems('awards').length ? simpleItems('awards') : extra.awards;
+  const additional = [...simpleItems('volunteering'), ...simpleItems('interests'), ...simpleItems('references'), ...extra.custom];
 
   const sections = [];
-  const summary = buildSummary(lang, {
+  const summary = get('summary') || buildSummary(lang, {
     title: personal.title,
     skills,
     hasExp: experience.length > 0,
@@ -250,11 +264,11 @@ export function buildCvFromAnswers(answers = {}, opts = {}) {
       items: skills.map((s) => ({ title: s, subtitle: '', meta: '', description: '' }))
     });
   }
-  if (extra.projects.length) sections.push({ type: 'projects', title: T.projects, column: 'main', items: extra.projects });
-  if (extra.certifications.length) sections.push({ type: 'certifications', title: T.certifications, column: 'sidebar', items: extra.certifications });
-  if (extra.languages.length) sections.push({ type: 'languages', title: T.languages, column: 'sidebar', items: extra.languages });
-  if (extra.awards.length) sections.push({ type: 'awards', title: T.awards, column: 'main', items: extra.awards });
-  if (extra.custom.length) sections.push({ type: 'custom', title: T.custom, column: 'main', items: extra.custom });
+  if (projects.length) sections.push({ type: 'projects', title: T.projects, column: 'main', items: projects });
+  if (certifications.length) sections.push({ type: 'certifications', title: T.certifications, column: 'sidebar', items: certifications });
+  if (languages.length) sections.push({ type: 'languages', title: T.languages, column: 'sidebar', items: languages });
+  if (awards.length) sections.push({ type: 'awards', title: T.awards, column: 'main', items: awards });
+  if (additional.length) sections.push({ type: 'custom', title: T.custom, column: 'main', items: additional });
 
   return { lang, personal, sections };
 }
