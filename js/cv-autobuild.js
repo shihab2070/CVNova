@@ -226,9 +226,18 @@ export function buildCvFromAnswers(answers = {}, opts = {}) {
     String(get('skills')).split(/[,،;\n]+/).map((s) => clean(s, 60)).filter(Boolean)
   )).slice(0, 16);
   const extra = classifyExtras(get('extras'));
+  const simpleItems = (key) => splitEntries(get(key)).map((line) => {
+    const td = splitTitleDesc(line);
+    return { title: td.title, subtitle: '', meta: '', description: td.description };
+  });
+  const projects = simpleItems('projects').length ? simpleItems('projects') : extra.projects;
+  const certifications = simpleItems('certifications').length ? simpleItems('certifications') : extra.certifications;
+  const languages = simpleItems('languages').length ? simpleItems('languages') : extra.languages;
+  const awards = simpleItems('awards').length ? simpleItems('awards') : extra.awards;
+  const additional = [...simpleItems('volunteering'), ...simpleItems('interests'), ...simpleItems('references'), ...extra.custom];
 
   const sections = [];
-  const summary = buildSummary(lang, {
+  const summary = get('summary') || buildSummary(lang, {
     title: personal.title,
     skills,
     hasExp: experience.length > 0,
@@ -250,11 +259,11 @@ export function buildCvFromAnswers(answers = {}, opts = {}) {
       items: skills.map((s) => ({ title: s, subtitle: '', meta: '', description: '' }))
     });
   }
-  if (extra.projects.length) sections.push({ type: 'projects', title: T.projects, column: 'main', items: extra.projects });
-  if (extra.certifications.length) sections.push({ type: 'certifications', title: T.certifications, column: 'sidebar', items: extra.certifications });
-  if (extra.languages.length) sections.push({ type: 'languages', title: T.languages, column: 'sidebar', items: extra.languages });
-  if (extra.awards.length) sections.push({ type: 'awards', title: T.awards, column: 'main', items: extra.awards });
-  if (extra.custom.length) sections.push({ type: 'custom', title: T.custom, column: 'main', items: extra.custom });
+  if (projects.length) sections.push({ type: 'projects', title: T.projects, column: 'main', items: projects });
+  if (certifications.length) sections.push({ type: 'certifications', title: T.certifications, column: 'sidebar', items: certifications });
+  if (languages.length) sections.push({ type: 'languages', title: T.languages, column: 'sidebar', items: languages });
+  if (awards.length) sections.push({ type: 'awards', title: T.awards, column: 'main', items: awards });
+  if (additional.length) sections.push({ type: 'custom', title: T.custom, column: 'main', items: additional });
 
   return { lang, personal, sections };
 }
