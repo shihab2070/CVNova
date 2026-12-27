@@ -115,6 +115,7 @@ function renderTopics() {
 
 function init() {
   if (!topicsEl) return;
+  topicsEl.classList.add('home-topic-groups');
   topicsEl.removeAttribute('role');
   topicsEl.setAttribute('aria-label', 'CV templates grouped by topic');
   if (legacyGrid) legacyGrid.hidden = true;
