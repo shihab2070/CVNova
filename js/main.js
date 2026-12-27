@@ -60,7 +60,8 @@
 
     // -------- Theme toggle (with localStorage) --------
     const root = document.documentElement;
-    const stored = localStorage.getItem('cvnova-theme');
+    const readStoredTheme = () => { try { return localStorage.getItem('cvnova-theme'); } catch (e) { return null; } };
+    const stored = readStoredTheme();
     const prefersDark = () => !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
     const resolveTheme = (v) => (v === 'light' || v === 'dark') ? v : (prefersDark() ? 'dark' : 'light');
     root.setAttribute('data-theme', resolveTheme(stored));
@@ -68,7 +69,7 @@
     if (window.matchMedia) {
         const mq = window.matchMedia('(prefers-color-scheme: dark)');
         const onSystemChange = () => {
-            const cur = localStorage.getItem('cvnova-theme');
+            const cur = readStoredTheme();
             if (cur !== 'light' && cur !== 'dark') {
                 root.setAttribute('data-theme', resolveTheme(cur));
                 applyThemeIcons();
