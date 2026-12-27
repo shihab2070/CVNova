@@ -65,14 +65,16 @@ test('PWA manifest icon files exist', () => {
   }
 });
 
-test('builder and AI CV do not require a photo', () => {
+test('CV PDF downloads require a candidate photo', () => {
   const builder = readFileSync(path.join(root, 'builder.html'), 'utf8');
   const aiPage = readFileSync(path.join(root, 'ai-cv.html'), 'utf8');
   const aiScript = readFileSync(path.join(root, 'js', 'ai-cv.js'), 'utf8');
-  assert.match(builder, /Optional\. JPG \/ PNG/);
+  assert.match(builder, /Required for PDF download\. JPG \/ PNG/);
   assert.match(aiPage, /candidate photo is required for PDF download/);
   assert.match(aiScript, /archivePhoto/);
   assert.match(aiScript, /Photo Vault sharing/);
+  const pdfExport = readFileSync(path.join(root, 'js', 'pdf-export.js'), 'utf8');
+  assert.match(pdfExport, /CV PDF blocked: a candidate photo is required/);
 });
 
 
