@@ -847,7 +847,6 @@ async function onChatPhotoPicked(ev) {
     transcript.push({ role: 'user', content: tx('photoAdded') });
     stepIndex++;
     setChips([]);
-    toast(tx('photoAdded'), 'success');
     afterStepRecorded();
   } catch (err) {
     toast(tx('photoFail'), 'error');
