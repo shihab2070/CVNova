@@ -118,7 +118,7 @@ test('AI CV asks for optional personal details immediately after full name and p
   const photoAt = aiScript.indexOf("key: 'photo'");
   assert.ok(nameAt >= 0 && fatherAt > nameAt && photoAt > fatherAt, 'personal details must follow full name and precede photo');
   for (const key of ['fatherName','motherName','dateOfBirth','nationality','sex','maritalStatus','religion','bloodGroup','permanentAddress']) {
-    assert.match(aiScript, new RegExp("key: ['\\\\"]" + key + "['\\\\"]"));
+    assert.ok(aiScript.includes("key: '" + key + "'"), key + " interview step should exist");
   }
   assert.match(aiScript, /Shihab Hossain/);
   assert.match(aiScript, /stepLabel\(s\)/);
