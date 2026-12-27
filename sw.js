@@ -4,7 +4,7 @@
 // wait that a network-first page load leaves on a slow phone.
 // CSS, JS and icons are served from cache and refreshed in the background.
 // Bump CACHE when you deploy, so every phone drops the old pages.
-const CACHE = 'cvnova-v58';
+const CACHE = 'cvnova-v59';
 // Change this when css/phone.css changes: the new file then loads at once,
 // even when the CDN still holds the old copy under the plain URL.
 const PHONE_CSS = 'css/phone.css?v=54';
@@ -16,6 +16,7 @@ const CORE = [
     'css/styles.css',
     'css/performance.css',
     'css/professional.css',
+    'css/home-gallery-pro.css',
     'css/phone.css',
     'css/phone-tools.css',
     'css/page-fast.css',
@@ -71,106 +72,51 @@ async function addSiteFiles(res, url) {
     if (!html.includes('js/marketing-tabs.js')) {
         html = html.replace('</body>', '<script src="js/marketing-tabs.js' + ASSET_V + '" defer></script></body>');
     }
-    // History: record which CV template or letter was opened, and the edits.
-    if (!html.includes('js/activity.js')) {
-        html = html.replace('</body>', '<script type="module" src="js/activity.js' + ASSET_V + '"></script></body>');
-    }
-    // The letter preview always fits its column on phones.
-    if (!html.includes('js/letter-fit.js')) {
-        html = html.replace('</body>', '<script src="js/letter-fit.js' + ASSET_V + '" defer></script></body>');
-    }
-    // The builder gets a cleaner sidebar and the help panel.
-    if (/\/builder(\.html)?$/.test(url.pathname) && !html.includes('builder-guide.js')) {
-        html = html.replace('</body>', '<link rel="stylesheet" href="css/builder-guide.css"><script src="js/builder-guide.js" defer></script></body>');
-    }
-    // Short guided tour on both editors (a cached page may not have it yet).
-    if (/(\/builder|\/letter-builder)(\.html)?$/.test(url.pathname) && !html.includes('builder-tour.js')) {
-        html = html.replace('</body>', '<script src="js/builder-tour.js' + ASSET_V + '" defer></script></body>');
-    }
-    // First CV guide: one offer for new visitors, full guide in the builder.
-    if (!html.includes('js/first-cv.js')) {
-        html = html.replace('</body>', '<script src="js/first-cv.js' + ASSET_V + '" defer></script></body>');
-    }
-    // The body got longer, so drop length/encoding headers.
-    const headers = new Headers(res.headers);
-    ['content-length', 'content-encoding', 'transfer-encoding'].forEach((h) => headers.delete(h));
     return new Response(html, {
         status: res.status,
         statusText: res.statusText,
-        headers: headers
+        headers: res.headers
     });
 }
 
 self.addEventListener('fetch', (e) => {
     const req = e.request;
-    if (req.method !== 'GET') return;
-
     const url = new URL(req.url);
-    // Let Google Fonts, Supabase and other sites load directly.
-    if (url.origin !== self.location.origin) return;
+    if (req.method !== 'GET' || url.origin !== self.location.origin) return;
 
-    // Pages: show the saved copy at once, then refresh it in the background.
     if (req.mode === 'navigate') {
-        // Sign-in links carry a code or token. They must always hit the network.
-        const authReturn = /[?&#](code|access_token|refresh_token|error|error_description)=/.test(url.href);
-
         e.respondWith((async () => {
-            const cache = await caches.open(CACHE);
-
-            const fromNetwork = fetch(req)
-                .then(async (res) => {
-                    if (!res || !res.ok) return res;
-                    const out = await addSiteFiles(res, url);
-                    cache.put(req, out.clone()).catch(() => {});
-                    return out;
-                })
-                .catch(() => null);
-
-            if (authReturn) {
-                const res = await fromNetwork;
-                if (res) return res;
-                return (await cache.match(req)) || (await cache.match('./')) || Response.error();
+            const cached = await caches.match(req);
+            const network = fetch(req).then(async response => {
+                if (response && response.ok) {
+                    const cache = await caches.open(CACHE);
+                    cache.put(req, response.clone());
+                }
+                return addSiteFiles(response, url);
+            });
+            if (cached) {
+                e.waitUntil(network.catch(() => {}));
+                return cached;
             }
-
-            const saved = await cache.match(req);
-            if (saved) return saved; // opens at once; fromNetwork updates the cache
-
-            const res = await fromNetwork;
-            if (res) return res;
-            return (await cache.match('./')) || Response.error();
+            try { return await network; }
+            catch { return new Response('You are offline. Please reconnect and try again.', { status: 503, headers: { 'Content-Type': 'text/plain' } }); }
         })());
         return;
     }
 
-    // JavaScript: network first so code fixes load at once, cached copy offline.
-    if (url.pathname.endsWith('.js')) {
-        e.respondWith(
-            fetch(req)
-                .then((res) => {
-                    if (res && res.ok) {
-                        const copy = res.clone();
-                        caches.open(CACHE).then((c) => c.put(req, copy)).catch(() => {});
-                    }
-                    return res;
-                })
-                .catch(async () => (await caches.match(req)) || Response.error())
-        );
-        return;
-    }
-
-    // Other files: cached copy first (fast), refresh in the background.
-    e.respondWith(
-        caches.match(req).then((cached) => {
-            const fresh = fetch(req)
-                .then((res) => {
-                    if (res && res.ok) {
-                        const copy = res.clone();
-                        caches.open(CACHE).then((c) => c.put(req, copy)).catch(() => {});
-                    }
-                    return res;
-                })
-                .catch(() => cached || Response.error());
-            return cached || fresh;
-        })
-    );
+    e.respondWith((async () => {
+        const cached = await caches.match(req);
+        const network = fetch(req).then(async response => {
+            if (response && response.ok) {
+                const cache = await caches.open(CACHE);
+                cache.put(req, response.clone());
+            }
+            return response;
+        });
+        if (cached) {
+            e.waitUntil(network.catch(() => {}));
+            return cached;
+        }
+        return network;
+    })());
 });
