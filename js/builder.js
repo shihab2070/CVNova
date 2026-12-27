@@ -728,7 +728,7 @@ if (photoRemove) {
     renderPhotoPreview();
     renderPreview();
     scheduleSave();
-    toast('Photo removed. Your CV can be downloaded without a photo.', 'success');
+    toast('Photo removed. Add a photo again before downloading your CV PDF.', 'success');
   });
 }
 
