@@ -17,9 +17,11 @@ function isBase(t) {
 }
 
 /** Four designs for one topic: popular first, and four different layouts when possible. */
+let activeLang = 'en';
+
 function picksFor(category) {
   const list = TEMPLATES
-    .filter(t => t.category === category && isBase(t))
+    .filter(t => t.category === category && (t.lang || 'en') === activeLang && isBase(t))
     .sort((a, b) => b.popularity - a.popularity);
   const out = [];
   const layouts = new Set();
@@ -104,6 +106,15 @@ function init() {
     openTemplatePreview(c.dataset.previewTpl);
   });
 
+  const languageButtons = document.querySelectorAll('[data-home-lang]');
+  languageButtons.forEach(btn => btn.addEventListener('click', () => {
+    activeLang = btn.dataset.homeLang === 'bn' ? 'bn' : 'en';
+    languageButtons.forEach(b => { const on = b.dataset.homeLang === activeLang; b.classList.toggle('active', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+    const more = document.getElementById('homeTplMore');
+    if (more) more.href = 'templates?lang=' + activeLang + '&cat=' + encodeURIComponent(activeCat);
+    render(activeCat);
+  }));
+  languageButtons.forEach(btn => { const on = btn.dataset.homeLang === activeLang; btn.classList.toggle('active', on); btn.setAttribute('aria-pressed', on ? 'true' : 'false'); });
   render(activeCat);
 }
 
