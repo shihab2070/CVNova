@@ -94,3 +94,17 @@ test('English CV templates are the default and language switching is available',
   assert.match(homePage, /data-home-lang="bn"/);
   assert.match(homeScript, /activeLang = 'en'/);
 });
+
+test('AI CV interview collects full CV sections one step at a time and allows optional sections to be skipped', () => {
+  const aiScript = readFileSync(path.join(root, 'js', 'ai-cv.js'), 'utf8');
+  const builder = readFileSync(path.join(root, 'js', 'cv-autobuild.js'), 'utf8');
+  for (const key of ['summary', 'experience', 'education', 'skills', 'projects', 'certifications', 'languages', 'awards', 'volunteering', 'links', 'interests', 'references']) {
+    assert.match(aiScript, new RegExp("key: '" + key + "'"));
+  }
+  assert.match(aiScript, /if \(step\.skipAllowed\)/);
+  assert.match(aiScript, /answers\[step\.key\] = answer/);
+  assert.match(builder, /get\('summary'\) \|\| buildSummary/);
+  assert.match(builder, /simpleItems\('projects'\)/);
+  assert.match(builder, /simpleItems\('certifications'\)/);
+  assert.match(builder, /simpleItems\('volunteering'\)/);
+});
