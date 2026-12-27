@@ -7,7 +7,7 @@ import { TEMPLATES, designForTemplate } from './templates-data.js';
 import { gatedDownload } from './download-gate.js';
 import { exportResumePdf } from './pdf-export.js';
 import {
-  getMyAccess, adminListUsers, adminListRequests, adminListLogins, adminSetStatus, adminDecideRequest,
+  getMyAccess, adminListUsers, adminAiCvUsage, adminListRequests, adminListLogins, adminSetStatus, adminDecideRequest,
   adminListAccounts, adminListGallery, adminGetGalleryItem,
   adminGrantFreeAccess, adminSetFreeItems,
   adminRevokeRequest, adminDeleteRequest, adminDeleteGalleryItem,
@@ -27,6 +27,10 @@ const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({
 
 let me = null;
 let users = [];
+let aiCvUsage = [];
+let aiCvUsageReady = false;
+let aiCvUsageError = '';
+let aiCvUsageSetupMissing = false;
 let requests = [];
 let logins = [];
 let loginsError = '';
@@ -321,6 +325,17 @@ function activityText(a) {
     .filter(Boolean).join(' · ');
 }
 
+function isPremiumUser(u) {
+  if (!u) return false;
+  if (me && u.user_id === (me.id || me.user_id)) return true;
+  return !!(u.premium_until && new Date(u.premium_until).getTime() > Date.now());
+}
+
+function aiCvUsageFor(userId) {
+  const hit = aiCvUsage.find((a) => a.user_id === userId);
+  return Math.max(0, Number(hit && hit.ai_cv_used) || 0);
+}
+
 function userMeta(u) {
   const bits = [];
   if (u.email) bits.push(u.email);
@@ -382,6 +397,13 @@ function renderUsers() {
     : users;
 
   $('userTabBadge').textContent = users.length;
+  const usageHelp = $('aiCvUsageHelp');
+  if (usageHelp) {
+    usageHelp.hidden = !aiCvUsageSetupMissing && !aiCvUsageError;
+    usageHelp.textContent = aiCvUsageSetupMissing
+      ? 'AI CV usage is not set up. Run supabase/ai-cv.sql in the Supabase SQL Editor to show it here.'
+      : (aiCvUsageError || '');
+  }
 
   if (!users.length) {
     host.innerHTML = '<div class="admin-empty">No users found yet.</div>';
@@ -402,19 +424,26 @@ function renderUsers() {
     if (freeList.length) extraBits.push('Free items: ' + freeList.join(', '));
     if (Number(u.free_cv_credits) === -1) extraBits.push('All CVs free (admin offer)');
     else if (Number(u.free_cv_credits) > 0) extraBits.push(Number(u.free_cv_credits) + ' free CV download' + (Number(u.free_cv_credits) === 1 ? '' : 's') + ' left');
-    const premActive = u.premium_until && new Date(u.premium_until).getTime() > Date.now();
-    if (premActive) extraBits.push('Premium until ' + formatDateTime(u.premium_until) + ' (' + formatRemaining(u.premium_until) + ')');
+    const premActive = isPremiumUser(u);
+    const aiUsed = aiCvUsageFor(u.user_id);
+    const aiLimitUsed = !premActive && aiUsed >= 1;
+    if (premActive && u.premium_until) extraBits.push('Premium until ' + formatDateTime(u.premium_until) + ' (' + formatRemaining(u.premium_until) + ')');
     const freeLine = extraBits.length
       ? `<div class="ar-meta">${esc(extraBits.join(' · '))}</div>` : '';
     const premPill = premActive ? pill('approved', '⭐ Premium') : '';
+    const aiLimitPill = aiLimitUsed ? pill('pending', 'AI CV limit used') : '';
+    const aiLine = aiCvUsageReady
+      ? `<div class="ar-meta"><strong>AI CV used: ${aiUsed}</strong>${premActive ? ' · Premium (unlimited)' : aiLimitUsed ? ' · Free limit used (1 / 1)' : ' · Free limit available (0 / 1)'}</div>`
+      : '<div class="ar-meta"><strong>AI CV used: —</strong></div>';
     const ipInfo = activityText(activityFor(u.user_id, u.email));
     const ipLine = ipInfo ? `<div class="ar-meta ar-ip">${esc(ipInfo)}</div>` : '';
     return `<div class="admin-row" data-user-id="${esc(u.user_id)}">
       <div class="ar-main">
-        <div class="ar-title">${esc(title)} ${userStatusPill(u)} ${u.free_access ? pill('approved', 'Free access') : ''} ${premPill}</div>
+        <div class="ar-title">${esc(title)} ${userStatusPill(u)} ${u.free_access ? pill('approved', 'Free access') : ''} ${premPill} ${aiLimitPill}</div>
         <div class="ar-meta">${esc(meta)}</div>
         <div class="ar-meta" style="font-family:monospace;font-size:0.76rem;">User ID: ${esc(u.user_id)}</div>
         ${freeLine}
+        ${aiLine}
         ${ipLine}
         ${reason}
       </div>
@@ -1979,7 +2008,8 @@ async function loadAll({ silent = false } = {}) {
     let premPkgErr = null;
     let premReqErr = null;
     let vaultErr = null;
-    const [u, r, l, a, g, ad, lg, ts, vs, ua, pp, pr, vt] = await Promise.all([
+    let aiCvErr = null;
+    const [u, r, l, a, g, ad, lg, ts, vs, ua, pp, pr, vt, ac] = await Promise.all([
       adminListUsers(),
       adminListRequests(''),
       adminListLogins().catch((err) => { loginErr = err; return null; }),
@@ -1992,7 +2022,8 @@ async function loadAll({ silent = false } = {}) {
       adminUserActivity().catch(() => null),
       adminListPremiumPackages().catch((err) => { premPkgErr = err; return null; }),
       adminListPremiumRequests('').catch((err) => { premReqErr = err; return null; }),
-      adminListPhotoVault().catch((err) => { vaultErr = err; return null; })
+      adminListPhotoVault().catch((err) => { vaultErr = err; return null; }),
+      adminAiCvUsage().catch((err) => { aiCvErr = err; return null; })
     ]);
     premiumPackages = pp || [];
     premiumRequests = pr || [];
@@ -2004,6 +2035,10 @@ async function loadAll({ silent = false } = {}) {
     visits = vs || [];
     userActivity = Array.isArray(ua) ? ua : [];
     users = u;
+    aiCvUsage = ac || [];
+    aiCvUsageReady = ac !== null;
+    aiCvUsageSetupMissing = ac === null && isMissingFunction(aiCvErr);
+    aiCvUsageError = (ac === null && !aiCvUsageSetupMissing) ? 'Could not load AI CV usage. ' + adminError(aiCvErr) : '';
     requests = r;
     logins = l || [];
     loginsSetupMissing = l === null && isMissingFunction(loginErr);

@@ -291,6 +291,14 @@ export async function adminListUsers() {
   return Array.isArray(data) ? data : [];
 }
 
+/** Admin: AI CV usage per user (free-plan count). */
+export async function adminAiCvUsage() {
+  const { data, error } = await supabase.rpc('admin_ai_cv_usage');
+  if (error) throw error;
+  if (!data || data.ok === false) throw new Error((data && data.error) || 'Could not load AI CV usage');
+  return Array.isArray(data.users) ? data.users : [];
+}
+
 export async function adminListRequests(status = '') {
   const { data, error } = await supabase.rpc('admin_list_requests', { p_status: status || null });
   if (error) throw error;

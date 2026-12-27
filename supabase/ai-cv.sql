@@ -132,7 +132,7 @@ begin
 end;
 $$;
 
--- Admin panel helper: list AI CV usage per user.
+-- Admin panel helper: list AI CV usage for every user.
 create or replace function public.admin_ai_cv_usage()
 returns jsonb
 language plpgsql
@@ -152,7 +152,6 @@ begin
       'premium_active', (u.premium_until is not null and u.premium_until > now())
     ) order by coalesce(u.ai_cv_used, 0) desc, u.email)
     from public.user_access u
-    where coalesce(u.ai_cv_used, 0) > 0
   ), '[]'::jsonb));
 end;
 $$;

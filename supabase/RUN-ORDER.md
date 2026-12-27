@@ -60,11 +60,31 @@ Edge Function (Supabase Dashboard → Edge Functions → Deploy new function):
 
 | Name | File | Secrets |
 |------|------|---------|
-| `cv-ai` | `supabase/functions/cv-ai/index.ts` | `GROQ_KEY_1` (optional `GROQ_KEY_2`..`GROQ_KEY_7`, `GROQ_API_KEY`, `GROQ_MODEL`) |
+| `cv-ai` | `supabase/functions/cv-ai/index.ts` | `GROQ_KEY_1`..`GROQ_KEY_7` (optional `GROQ_API_KEY`, `GROQ_MODEL`) |
+
+Key rotation: the function uses the 7 Groq keys in round-robin order. If one
+key hits its rate limit (HTTP 429) or is rejected (401/403), it is put on a
+short cooldown and the next key is used automatically. Keys that have no
+requests or tokens left are also moved behind the healthy keys.
+
+Groq rate limits apply per organization, not per key. Keys from different Groq
+accounts give extra quota. Keys in the same account share one limit, so
+rotation cannot add quota there.
+
+Default models: `openai/gpt-oss-120b`, then `openai/gpt-oss-20b` and
+`qwen/qwen3.8-27b` as fallbacks. `llama-3.1-8b-instant` is not used because
+Groq shut it down on 16 Aug 2026.
 
 Enable JWT verification for `cv-ai` (the function also verifies the user
 token itself). Free-plan AI PDFs carry the CVNova watermark; Premium and
 admin users get a clean PDF through the normal download token flow.
+
+If the Edge Function returns `401` for signed-in users right after deploy,
+turn **Verify JWT** off for `cv-ai` and try again. The function still checks
+the user token itself, so it stays protected.
+
+To check the deployment, open `ai-cv`, sign in and generate one CV. A missing
+function shows `Requested function was not found` in the browser network tab.
 
 ## 5. Check it worked
 
