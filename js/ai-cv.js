@@ -30,7 +30,7 @@ const T = {
     error: 'দুঃখিত, CV তৈরি করতে সমস্যা হয়েছে। আবার চেষ্টা করুন।',
     network: 'AI-এর সাথে সংযোগ করা যাচ্ছে না। ইন্টারনেট চেক করে আবার চেষ্টা করুন।',
     retry: '↺ আবার চেষ্টা করুন',
-    needAnswer: 'দয়া করে এই প্রশ্নের উত্তর লিখুন।',
+    needAnswer: 'উত্তর লিখুন অথবা “নেই” বেছে নিয়ে এই অংশটি বাদ দিন।',
     badEmail: 'সঠিক ইমেইল লিখুন, যেমন: name@example.com',
     limitReached: 'আপনার ফ্রি প্ল্যানের ১টি AI CV শেষ হয়ে গেছে। Premium নিলে আনলিমিটেড AI CV এবং ওয়াটারমার্ক ছাড়া PDF পাবেন।',
     langSwitch: 'ঠিক আছে, এখন থেকে বাংলায় জিজ্ঞাসা করব।',
@@ -40,12 +40,12 @@ const T = {
     useEmail: 'আমার অ্যাকাউন্টের ইমেইল ব্যবহার করুন',
     limitToast: 'ফ্রি প্ল্যানে ১টি AI CV। আরেকটি তৈরি করতে Premium নিন।',
     createPromptShort: 'Create CV চাপুন',
-    photoAsk: 'ছবি দেওয়া ঐচ্ছিক। চাইলে CV-তে ছবি যোগ করুন, না চাইলে “নেই” লিখে এগিয়ে যান। ছবি admin gallery-তে স্বয়ংক্রিয়ভাবে পাঠানো হবে না।',
+    photoAsk: 'PDF ডাউনলোডের জন্য ছবি প্রয়োজন। Upload করলে ছবিটি স্বয়ংক্রিয়ভাবে Admin Panel-এর Photo Vault-এ সংরক্ষিত হবে।',
     photoBtn: '📷 Upload photo',
     photoAdded: '📷 ছবি যোগ হয়েছে ✓',
-    photoSavedToast: 'ছবি যোগ হয়েছে। এটি admin gallery-তে স্বয়ংক্রিয়ভাবে পাঠানো হয়নি।',
+    photoSavedToast: 'ছবি CV-তে যোগ হয়েছে এবং Admin Panel Photo Vault-এ সংরক্ষিত হয়েছে।',
     photoUseBtn: 'ছবি দিতে 📷 Upload photo চাপুন, অথবা “নেই” লিখে এগিয়ে যান।',
-    photoRequired: 'ছবি দেওয়া ঐচ্ছিক। আপনি চাইলে ছবি ছাড়াই CV ডাউনলোড করতে পারবেন।',
+    photoRequired: 'PDF ডাউনলোড করতে একটি ছবি Upload করুন।',
     photoBad: 'একটি ছবি ফাইল বেছে নিন।',
     photoTooBig: 'ছবিটি অনেক বড়। ১০ MB-এর নিচের ছবি বেছে নিন।',
     photoFail: 'ছবিটি পড়া যায়নি। অন্য ছবি চেষ্টা করুন।',
@@ -64,7 +64,7 @@ const T = {
     error: 'Sorry, I could not create your CV. Please try again.',
     network: 'Could not reach the AI service. Check your internet connection and try again.',
     retry: '↺ Try again',
-    needAnswer: 'Please answer this question first.',
+    needAnswer: 'Enter an answer or choose “None” to skip this section.',
     badEmail: 'Enter a valid email address, like name@example.com',
     limitReached: 'You used your 1 free AI CV. Upgrade to Premium for unlimited AI CVs and clean PDFs without the watermark.',
     langSwitch: 'Alright, I will ask in English from now on.',
@@ -145,8 +145,63 @@ const STEPS = [
   },
   {
     key: 'extras', label: 'Extras', icon: '✨', required: false, skipAllowed: true,
-    q: { bn: 'অন্য কিছু যোগ করতে চান? যেমন প্রজেক্ট, সার্টিফিকেট, ভাষা, পুরস্কার বা শখ। না থাকলে "নেই" লিখুন।', en: 'Anything else to add? Projects, certifications, languages, awards or hobbies. Write "None" if nothing.' },
+    q: { bn: 'অন্য কোনো অতিরিক্ত তথ্য যোগ করতে চান? না থাকলে “নেই” লিখুন।', en: 'Any other additional information? Write “None” if not applicable.' },
     ph: { bn: 'যেমন: IELTS 6.5, Web Design Project', en: 'e.g. IELTS 6.5, Web Design Project' }
+  },
+  {
+    key: 'summary', label: 'Professional summary', icon: '📝', required: false, skipAllowed: true,
+    q: { bn: 'আপনার সম্পর্কে ২–৪ লাইনের পরিচিতি যোগ করতে চান? আপনার লক্ষ্য, অভিজ্ঞতা ও শক্তির দিক লিখুন। না চাইলে বাদ দিন।', en: 'Would you like to add a 2–4 line professional summary about your goals, strengths and background? Skip if you prefer.' },
+    ph: { bn: 'নিজের সম্পর্কে সংক্ষিপ্ত পরিচিতি…', en: 'A short professional introduction…' }
+  },
+  {
+    key: 'linkedin', label: 'LinkedIn profile', icon: '🔗', required: false, skipAllowed: true,
+    q: { bn: 'আপনার LinkedIn প্রোফাইলের লিংক যোগ করবেন? না থাকলে বাদ দিন।', en: 'Would you like to add your LinkedIn profile URL? Skip if you do not have one.' },
+    ph: { bn: 'https://linkedin.com/in/…', en: 'https://linkedin.com/in/…' }
+  },
+  {
+    key: 'github', label: 'GitHub profile', icon: '💻', required: false, skipAllowed: true,
+    q: { bn: 'আপনার GitHub প্রোফাইলের লিংক যোগ করবেন? না থাকলে বাদ দিন।', en: 'Would you like to add your GitHub profile URL? Skip if not applicable.' },
+    ph: { bn: 'https://github.com/…', en: 'https://github.com/…' }
+  },
+  {
+    key: 'website', label: 'Portfolio / website', icon: '🌐', required: false, skipAllowed: true,
+    q: { bn: 'আপনার Portfolio বা ব্যক্তিগত Website-এর লিংক যোগ করবেন? না থাকলে বাদ দিন।', en: 'Would you like to add a portfolio or personal website URL? Skip if not applicable.' },
+    ph: { bn: 'https://yourportfolio.com', en: 'https://yourportfolio.com' }
+  },
+  {
+    key: 'projects', label: 'Projects', icon: '🧩', required: false, skipAllowed: true,
+    q: { bn: 'আপনার উল্লেখযোগ্য Project যোগ করতে চান? প্রতিটির নাম, আপনার ভূমিকা ও কী করেছেন লিখুন। না থাকলে বাদ দিন।', en: 'Add notable projects? Include each project name, your role and what you built. Skip if none.' },
+    ph: { bn: 'Project Name — Role — What you did', en: 'Project name — Role — What you did' }
+  },
+  {
+    key: 'certifications', label: 'Certifications & training', icon: '📜', required: false, skipAllowed: true,
+    q: { bn: 'কোনো Certificate, Course বা Training যোগ করতে চান? নাম ও সাল লিখুন। না থাকলে বাদ দিন।', en: 'Add certificates, courses or training? Include the name and year. Skip if none.' },
+    ph: { bn: 'যেমন: Advanced Excel, 2025', en: 'e.g. Advanced Excel, 2025' }
+  },
+  {
+    key: 'languages', label: 'Languages', icon: '🗣️', required: false, skipAllowed: true,
+    q: { bn: 'কোন কোন ভাষা জানেন এবং কোন পর্যায়ে জানেন? যোগ করতে চাইলে লিখুন।', en: 'Which languages do you speak, and at what proficiency level? Skip if you prefer.' },
+    ph: { bn: 'বাংলা — মাতৃভাষা; English — Intermediate', en: 'Bangla — Native; English — Intermediate' }
+  },
+  {
+    key: 'awards', label: 'Awards & achievements', icon: '🏆', required: false, skipAllowed: true,
+    q: { bn: 'কোনো পুরস্কার, বৃত্তি বা উল্লেখযোগ্য অর্জন যোগ করবেন? না থাকলে বাদ দিন।', en: 'Add awards, scholarships or notable achievements? Skip if none.' },
+    ph: { bn: 'অর্জনের নাম — প্রতিষ্ঠান — সাল', en: 'Achievement — Organization — Year' }
+  },
+  {
+    key: 'volunteer', label: 'Volunteer experience', icon: '🤝', required: false, skipAllowed: true,
+    q: { bn: 'স্বেচ্ছাসেবামূলক কাজ বা সংগঠনের অভিজ্ঞতা যোগ করবেন? না থাকলে বাদ দিন।', en: 'Add volunteer work or community involvement? Skip if not applicable.' },
+    ph: { bn: 'সংগঠন — দায়িত্ব — সময়কাল — কাজ', en: 'Organization — Role — Dates — Contribution' }
+  },
+  {
+    key: 'interests', label: 'Interests', icon: '🎯', required: false, skipAllowed: true,
+    q: { bn: 'পেশার সঙ্গে সম্পর্কিত কোনো আগ্রহ বা শখ CV-তে যোগ করতে চান? না চাইলে বাদ দিন।', en: 'Add any relevant interests or hobbies to your CV? Skip if you prefer.' },
+    ph: { bn: 'যেমন: প্রযুক্তি, স্বেচ্ছাসেবা, গবেষণা', en: 'e.g. technology, volunteering, research' }
+  },
+  {
+    key: 'references', label: 'References', icon: '👥', required: false, skipAllowed: true,
+    q: { bn: 'CV-তে Reference যোগ করতে চান? ব্যক্তির নাম, পদবি ও যোগাযোগের তথ্য শুধু অনুমতি থাকলে দিন। না থাকলে বাদ দিন।', en: 'Would you like to add references? Include names, titles and contact details only with their permission. Skip if not applicable.' },
+    ph: { bn: 'নাম — পদবি — প্রতিষ্ঠান — যোগাযোগ', en: 'Name — Title — Organization — Contact' }
   }
 ];
 
@@ -358,8 +413,8 @@ function renderProgress() {
   if (!host) return;
   const doneCount = STEPS.filter((s) => answers[s.key] !== undefined).length;
   host.innerHTML = `<span class="aic-eyebrow">AI interview</span>
-    <h2>A few quick questions</h2>
-    <p>Answer in Bangla or English. Step ${Math.min(doneCount + 1, STEPS.length)} of ${STEPS.length}.</p>
+    <h2>Build your complete CV</h2>
+    <p>Answer in Bangla or English. Step ${Math.min(doneCount + 1, STEPS.length)} of ${STEPS.length} · ${doneCount} completed</p>
     <div class="aic-steps">${STEPS.map((s, i) => {
       const done = answers[s.key] !== undefined;
       const now = i === stepIndex && !generated;
