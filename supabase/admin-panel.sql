@@ -848,6 +848,10 @@ $$;
 -- Internal helpers: not callable directly by site visitors.
 revoke all on function public.current_email() from public, anon, authenticated;
 revoke all on function public.is_admin() from public, anon, authenticated;
+-- Storage policies (Photo vault) run as the signed-in admin and call is_admin().
+-- Keep EXECUTE for authenticated or vault preview/download fails with
+-- "permission denied for function is_admin".
+grant execute on function public.is_admin() to authenticated;
 revoke all on function public.sync_user_access(uuid, text, text) from public, anon, authenticated;
 revoke all on function public.calc_download_quote(text, jsonb) from public, anon, authenticated;
 
