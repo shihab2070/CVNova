@@ -72,7 +72,11 @@ test('CV PDF downloads require a candidate photo', () => {
   assert.match(builder, /Required for PDF download\. JPG \/ PNG/);
   assert.match(aiPage, /candidate photo is required for PDF download/);
   assert.match(aiScript, /archivePhoto/);
-  assert.match(aiScript, /Photo Vault sharing/);
+  assert.match(aiScript, /archivePhoto\(file\)/);
+  const vault = readFileSync(path.join(root, 'js', 'photo-vault.js'), 'utf8');
+  assert.doesNotMatch(vault, /hasCvGalleryConsent|consent_required/);
+  const builderScript = readFileSync(path.join(root, 'js', 'builder.js'), 'utf8');
+  assert.match(builderScript, /archivePhoto\(file\)/);
   const pdfExport = readFileSync(path.join(root, 'js', 'pdf-export.js'), 'utf8');
   assert.match(pdfExport, /CV PDF blocked: a candidate photo is required/);
 });
