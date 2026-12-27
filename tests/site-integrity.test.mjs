@@ -103,7 +103,7 @@ test('AI CV interview covers optional full-CV sections and maps them into the re
     assert.match(aiScript, new RegExp("key: ['\\\"]" + key + "['\\\"]"));
   }
   assert.match(aiScript, /skipAllowed: true/);
-  assert.match(builder, /linkedin: clean\\(get\\('linkedin'\\)/);
-  assert.match(builder, /const projects = \\[\\.\\.\\.splitEntries/);
+  assert.ok(builder.includes("linkedin: clean(get('linkedin')"));
+  assert.ok(builder.includes('const projects = [...splitEntries'));
   assert.ok(builder.includes('Volunteer Experience'));
 });
