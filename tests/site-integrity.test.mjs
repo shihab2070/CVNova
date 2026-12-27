@@ -136,3 +136,19 @@ test('Builder has no gallery-sharing checkbox and CV Gallery sync is restored', 
   assert.match(gallery, /export function scheduleGallerySave/);
   assert.match(gallery, /export function saveGalleryNow/);
 });
+
+
+test('AI CV Maker supports a guest trial with a watermarked PDF and signup returns to AI CV Maker', () => {
+  const aiScript = readFileSync(path.join(root, 'js', 'ai-cv.js'), 'utf8');
+  const registerPage = readFileSync(path.join(root, 'register.html'), 'utf8');
+  const homePage = readFileSync(path.join(root, 'index.html'), 'utf8');
+  assert.match(aiScript, /GUEST_AI_CV_KEY/);
+  assert.match(aiScript, /guestCvUsed\(\)/);
+  assert.match(aiScript, /guest: true/);
+  assert.match(aiScript, /markGuestCvUsed\(\)/);
+  assert.match(aiScript, /watermark: true/);
+  assert.match(aiScript, /if \(!session \|\| !session\.user\)/);
+  assert.match(aiScript, /photoRequired = !\(aiStatus && aiStatus\.guest\)/);
+  assert.match(registerPage, /rememberNext\(new URLSearchParams\(location\.search\)\.get\('next'\) \|\| 'ai-cv'\)/);
+  assert.match(homePage, /href="ai-cv" class="btn btn-primary btn-lg"/);
+});
