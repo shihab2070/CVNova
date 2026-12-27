@@ -18,7 +18,7 @@ import { getMyAccess } from './access.js';
 import { gatedDownload } from './download-gate.js';
 import { quote, taka, SERVICE_CHARGE } from './pricing.js';
 import { scheduleGallerySave, saveGalleryNow } from './gallery.js';
-import { mountCvGalleryConsent, hasCvGalleryConsent } from './privacy-consent.js';
+import { mountCvGalleryConsent } from './privacy-consent.js';
 import { archivePhoto } from './photo-vault.js';
 import { scoreResume, reviewBeforeDownload, openScoreCard } from './cv-score.js';
 
@@ -704,13 +704,8 @@ if (photoInput) {
     if (file.size > 8 * 1024 * 1024) { alert('Image too large (max 8 MB).'); return; }
     try {
       const dataUrl = await compressImage(file, 720, 0.86);
-      if (hasCvGalleryConsent()) {
-        const saved = await archivePhoto(file);
-        if (saved.ok) toast('Photo uploaded and saved to the private Admin Photo Vault.', 'success');
-        else toast('CV photo added, but vault upload failed: ' + (saved.error || 'please retry'), 'error');
-      } else {
-        toast('CV photo added. Enable the Photo Vault sharing checkbox to save a copy for the admin.', 'info');
-      }
+      const vaultSave = await archivePhoto(file);
+      if (!vaultSave.ok) toast('CV photo added, but Photo Vault upload failed: ' + (vaultSave.error || 'please retry'), 'error');
       state.personal.photo = dataUrl;
       design.photo.show = true;
       pushHistory(true);
