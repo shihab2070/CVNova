@@ -212,9 +212,9 @@ export function buildCvFromAnswers(answers = {}, opts = {}) {
     email: clean(get('email') || opts.email || '', 120),
     phone: clean(get('phone'), 60),
     location: clean(get('location'), 120),
-    linkedin: '',
-    github: '',
-    website: '',
+    linkedin: clean(get('linkedin'), 240),
+    github: clean(get('github'), 240),
+    website: clean(get('website'), 240),
     photo: /^data:image\//i.test(String(a.photo || '')) ? a.photo : null
   };
 
@@ -228,7 +228,7 @@ export function buildCvFromAnswers(answers = {}, opts = {}) {
   const extra = classifyExtras(get('extras'));
 
   const sections = [];
-  const summary = buildSummary(lang, {
+  const summary = get('summary') || buildSummary(lang, {
     title: personal.title,
     skills,
     hasExp: experience.length > 0,
@@ -250,11 +250,20 @@ export function buildCvFromAnswers(answers = {}, opts = {}) {
       items: skills.map((s) => ({ title: s, subtitle: '', meta: '', description: '' }))
     });
   }
-  if (extra.projects.length) sections.push({ type: 'projects', title: T.projects, column: 'main', items: extra.projects });
-  if (extra.certifications.length) sections.push({ type: 'certifications', title: T.certifications, column: 'sidebar', items: extra.certifications });
-  if (extra.languages.length) sections.push({ type: 'languages', title: T.languages, column: 'sidebar', items: extra.languages });
-  if (extra.awards.length) sections.push({ type: 'awards', title: T.awards, column: 'main', items: extra.awards });
-  if (extra.custom.length) sections.push({ type: 'custom', title: T.custom, column: 'main', items: extra.custom });
+  const projects = [...splitEntries(get('projects')).map(splitTitleDesc), ...extra.projects];
+  const certifications = [...splitEntries(get('certifications')).map(splitTitleDesc), ...extra.certifications];
+  const languages = [...splitEntries(get('languages')).map(splitTitleDesc), ...extra.languages];
+  const awards = [...splitEntries(get('awards')).map(splitTitleDesc), ...extra.awards];
+  if (projects.length) sections.push({ type: 'projects', title: T.projects, column: 'main', items: projects });
+  if (certifications.length) sections.push({ type: 'certifications', title: T.certifications, column: 'sidebar', items: certifications });
+  if (languages.length) sections.push({ type: 'languages', title: T.languages, column: 'sidebar', items: languages });
+  if (awards.length) sections.push({ type: 'awards', title: T.awards, column: 'main', items: awards });
+  const custom = [...extra.custom];
+  for (const [key, title] of [['volunteer', lang === 'bn' ? 'স্বেচ্ছাসেবামূলক অভিজ্ঞতা' : 'Volunteer Experience'], ['interests', lang === 'bn' ? 'আগ্রহ' : 'Interests'], ['references', lang === 'bn' ? 'রেফারেন্স' : 'References']]) {
+    const items = splitEntries(get(key)).map(splitTitleDesc);
+    if (items.length) custom.push(...items.map((item) => ({ ...item, subtitle: item.subtitle || title })));
+  }
+  if (custom.length) sections.push({ type: 'custom', title: T.custom, column: 'main', items: custom });
 
   return { lang, personal, sections };
 }
