@@ -147,6 +147,12 @@ export function openPrintFrame(html) {
  * @returns {Promise<boolean>} true when the print dialog opened.
  */
 export async function exportResumePdf(resume, { watermark = true, token = '' } = {}) {
+  // CVNova policy: every downloadable CV must contain a candidate photo.
+  const candidateState = resume && (resume.data || resume.state || resume);
+  if (!candidateState || !candidateState.personal || !candidateState.personal.photo) {
+    console.warn('CV PDF blocked: a candidate photo is required.');
+    return false;
+  }
   let clean = false;
   if (watermark === false) {
     if (!token) {
