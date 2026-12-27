@@ -358,7 +358,7 @@ function renderChipsForStep() {
   const chips = [];
   if (step) {
     if (step.type === 'photo') {
-      chips.push({ label: tx('photoBtn'), action: 'photo' });
+      if (user) chips.push({ label: tx('photoBtn'), action: 'photo' });
     } else if (step.key === 'email' && user && user.email) {
       chips.push({ label: tx('useEmail'), value: user.email, title: user.email });
     }
@@ -849,7 +849,9 @@ function updateDlNote() {
   const clean = !!(aiStatus && (aiStatus.premium_active || aiStatus.is_admin));
   note.innerHTML = (clean
     ? 'Your plan downloads a <strong>clean A4 PDF without watermark</strong>.'
-    : 'Free plan PDF includes a CVNova watermark. <a href="pricing">Upgrade to Premium</a> to remove it.');
+    : (aiStatus && aiStatus.guest
+      ? 'Guest download: <strong>free A4 PDF with CVNova watermark</strong>. No sign-in or photo required.'
+      : 'Free plan PDF includes a CVNova watermark. Upload a photo to enable download, or <a href="pricing">upgrade to Premium</a> to remove it.'));
 }
 
 /* ============================================================
