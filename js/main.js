@@ -42,6 +42,22 @@
         document.head.appendChild(professionalCss);
     }
 
+    // -------- Load phone styles even before the service worker is active --------
+    const siteStyleUrls = [
+        ['phone-css', '../css/phone.css'],
+        ['phone-tools-css', '../css/phone-tools.css']
+    ];
+    siteStyleUrls.forEach(([key, path]) => {
+        if (document.querySelector('link[data-' + key + '], link[href*="' + path.split('/').pop() + '"]')) return;
+        const style = document.createElement('link');
+        style.rel = 'stylesheet';
+        style.href = MAIN_SRC
+            ? new URL(path, MAIN_SRC).href
+            : new URL('/css/' + path.split('/').pop(), window.location.origin).href;
+        style.setAttribute('data-' + key, '');
+        document.head.appendChild(style);
+    });
+
     // -------- Theme toggle (with localStorage) --------
     const root = document.documentElement;
     const stored = localStorage.getItem('cvnova-theme');
