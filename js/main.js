@@ -31,6 +31,17 @@
         document.head.appendChild(alink);
     }
 
+    // -------- Shared professional UI layer (all pages) --------
+    if (!document.querySelector('link[data-professional-css]')) {
+        const professionalCss = document.createElement('link');
+        professionalCss.rel = 'stylesheet';
+        professionalCss.href = MAIN_SRC
+            ? new URL('../css/professional.css', MAIN_SRC).href
+            : new URL('/css/professional.css', window.location.origin).href;
+        professionalCss.setAttribute('data-professional-css', '');
+        document.head.appendChild(professionalCss);
+    }
+
     // -------- Theme toggle (with localStorage) --------
     const root = document.documentElement;
     const stored = localStorage.getItem('cvnova-theme');
