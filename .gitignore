@@ -1,4 +1,23 @@
-# Secret files. Never commit these.
+# Environment secrets
 .env
 .env.*
 !.env.example
+
+# Dependencies and generated output
+node_modules/
+coverage/
+dist/
+.next/
+.vercel/
+
+# Logs and debug output
+*.log
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+
+# Operating system / editor files
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
