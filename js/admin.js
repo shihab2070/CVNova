@@ -1038,6 +1038,10 @@ function vaultHint(err) {
   if (isMissingFunction(err)) {
     return 'Photo vault is not set up yet. Run supabase/photo-vault.sql in Supabase SQL Editor, then refresh this page.';
   }
+  const raw = String((err && (err.message || err.error || err)) || '');
+  if (/permission denied for function is_admin/i.test(raw)) {
+    return 'Photo vault permission is missing. Run supabase/photo-vault-fix.sql in Supabase SQL Editor, then refresh this page.';
+  }
   return adminError(err);
 }
 

@@ -35,7 +35,19 @@ run `setup.sql` and skip straight to step 2 below.
 | 16 | `supabase/photo-vault.sql` | Private storage bucket `cv-photos`, its access rules, the `cv_photo_vault` table and three functions: save, admin list, admin delete. Turns on the **Photo vault** tab. |
 | 17 | `supabase/log-cleanup.sql` | `admin_delete_log(id)` and `admin_clear_logs()`. Turns on the **Delete** button and **Clear all logs** in the **Activity logs** tab. |
 
-## 3. Check it worked
+## 3. Photo vault permission fix
+
+If Admin panel -> Photo vault shows **“permission denied for function is_admin”**
+when you open or download a photo, run one more file:
+
+| # | File | What it fixes |
+|---|------|----------------|
+| 18 | `supabase/photo-vault-fix.sql` | Gives `authenticated` EXECUTE on `public.is_admin()` and re-creates the vault read/delete policies. |
+
+This can happen after `setup.sql` is run again, because that file removes
+the helper permission. The fix file is safe to run again any time.
+
+## 4. Check it worked
 
 1. Open the admin panel and click **↻ Refresh**.
 2. **Photo vault** must show “No photos yet.” instead of “not set up”.
