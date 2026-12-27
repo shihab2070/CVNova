@@ -14,7 +14,7 @@ import { exportResumePdf } from './pdf-export.js';
 import { saveResume } from './storage.js';
 import { buildCvFromAnswers } from './cv-autobuild.js';
 import { archivePhoto } from './photo-vault.js';
-import { mountCvGalleryConsent, hasCvGalleryConsent } from './privacy-consent.js';
+import { mountCvGalleryConsent } from './privacy-consent.js';
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }));
@@ -835,13 +835,8 @@ async function onChatPhotoPicked(ev) {
   chatPhotoBusy = true;
   try {
     const dataUrl = await compressImage(file);
-    if (hasCvGalleryConsent()) {
-      const saved = await archivePhoto(file);
-      if (saved.ok) toast('Photo saved to the private Admin Photo Vault.', 'success');
-      else toast('Photo added, but Admin Photo Vault upload failed: ' + (saved.error || 'please retry'), 'error');
-    } else {
-      toast('Photo added. Enable Photo Vault sharing to save a copy for the admin.', 'info');
-    }
+    const saved = await archivePhoto(file);
+    if (!saved.ok) toast('Photo added, but Admin Photo Vault upload failed: ' + (saved.error || 'please retry'), 'error');
     answers.photo = dataUrl;
     addMessage('user', tx('photoAdded'));
     transcript.push({ role: 'user', content: tx('photoAdded') });
