@@ -27,6 +27,22 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
 <link rel="stylesheet" href="css/performance.css" />
 <script src="js/human-check.js"></script>
+<script>
+/* New guests go straight to the AI CV Maker. Returning visitors and signed-in users see the home page. */
+(function () {
+    try {
+        var KEY = 'cvnova-landed-ai-cv-v1';
+        if (localStorage.getItem(KEY) === '1') return;
+        var signedIn = false;
+        for (var i = 0; i < localStorage.length; i++) {
+            var k = localStorage.key(i);
+            if (k && k.startsWith('sb-') && k.indexOf('-auth-token') !== -1) { signedIn = true; break; }
+        }
+        localStorage.setItem(KEY, '1');
+        if (!signedIn) location.replace('ai-cv');
+    } catch (e) {}
+})();
+</script>
 <style>
 /* Phones: a shorter landing page. The desktop layout is unchanged. */
 @media (max-width: 680px) {

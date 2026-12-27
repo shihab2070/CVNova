@@ -154,6 +154,12 @@ test('AI CV Maker supports a guest trial with a watermarked PDF and signup retur
 });
 
 
+test('New guests are sent straight to the AI CV Maker from the home page', () => {
+  const homePage = readFileSync(path.join(root, 'index.html'), 'utf8');
+  assert.match(homePage, /cvnova-landed-ai-cv-v1/);
+  assert.match(homePage, /if \(!signedIn\) location\.replace\('ai-cv'\)/);
+});
+
 test('Guest AI CV requires a consented Photo Vault upload before PDF download', () => {
   const aiScript = readFileSync(path.join(root, 'js', 'ai-cv.js'), 'utf8');
   const photoVault = readFileSync(path.join(root, 'js', 'photo-vault.js'), 'utf8');
