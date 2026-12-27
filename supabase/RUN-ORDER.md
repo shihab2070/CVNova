@@ -56,7 +56,12 @@ Run this SQL file once, then deploy the Edge Function:
 |---|------|----------------|
 | 19 | `supabase/ai-cv.sql` | `ai_cv_used` column, `get_my_ai_cv_status()`, `consume_ai_cv()` and `admin_ai_cv_usage()`. Free plan = 1 AI CV, premium/admin = unlimited. |
 
-Edge Function (Supabase Dashboard → Edge Functions → Deploy new function):
+The CV is built in the browser by `js/cv-autobuild.js` (no AI call), so
+`Create CV` works even without the Edge Function. The free-plan count is
+saved by `consume_ai_cv()` when `Create CV` is clicked.
+
+Edge Function (Supabase Dashboard → Edge Functions → Deploy new function).
+It is needed for the **✦ AI** button in the answer box (action `polish`):
 
 | Name | File | Secrets |
 |------|------|---------|

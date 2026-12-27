@@ -5,14 +5,15 @@
 // normal request_download -> complete_download -> exportResumePdf token flow.
 
 import { supabase, SUPABASE_URL, SUPABASE_ANON_KEY } from './supabaseClient.js';
-import { loadAvatar } from './auth.js';
-import { getAiCvStatus, requestDownload, completeDownload } from './access.js';
+import { getAiCvStatus, requestDownload, completeDownload, consumeAiCv } from './access.js';
 import { TEMPLATES, designForTemplate } from './templates-data.js';
 import { DEFAULT_LABELS } from './renderers.js';
 import { DEFAULT_LABELS_BN } from './sample-data.js';
 import { renderCvPreview, fitThumb } from './template-preview.js';
 import { exportResumePdf } from './pdf-export.js';
 import { saveResume } from './storage.js';
+import { buildCvFromAnswers } from './cv-autobuild.js';
+import { archivePhoto } from './photo-vault.js';
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -24,7 +25,7 @@ const SIDE_TYPES = new Set(['skills', 'languages', 'certifications', 'interests'
 const T = {
   bn: {
     greet: 'আসসালামু আলাইকুম! আমি CVNova AI। মাত্র কয়েকটি প্রশ্নের উত্তর দিলেই আমি আপনার সম্পূর্ণ CV তৈরি করে দেব। বাংলা বা English — যেভাবেই স্বাচ্ছন্দ্য, সেভাবেই লিখুন।',
-    done: 'আপনার CV তৈরি হয়ে গেছে! 🎉 ডান দিকে একটি ডিজাইন বেছে নিন, চাইলে ছবি যোগ করুন, তারপর "Download A4 PDF" চাপুন।',
+    done: 'আপনার CV তৈরি হয়ে গেছে! 🎉 ডান দিকে একটি ডিজাইন বেছে নিন, তারপর "Download A4 PDF" চাপুন।',
     writing: 'আপনার CV লেখা হচ্ছে…',
     error: 'দুঃখিত, CV তৈরি করতে সমস্যা হয়েছে। আবার চেষ্টা করুন।',
     network: 'AI-এর সাথে সংযোগ করা যাচ্ছে না। ইন্টারনেট চেক করে আবার চেষ্টা করুন।',
@@ -37,11 +38,28 @@ const T = {
     placeholder: 'এখানে আপনার উত্তর লিখুন…',
     skip: 'নেই / প্রযোজ্য নয়',
     useEmail: 'আমার অ্যাকাউন্টের ইমেইল ব্যবহার করুন',
-    limitToast: 'ফ্রি প্ল্যানে ১টি AI CV। আরেকটি তৈরি করতে Premium নিন।'
+    limitToast: 'ফ্রি প্ল্যানে ১টি AI CV। আরেকটি তৈরি করতে Premium নিন।',
+    createPromptShort: 'Create CV চাপুন',
+    photoAsk: 'আপনার ছবি আপলোড করুন (আবশ্যক)। ছবি দিলে CV-তে দেখা যাবে এবং অ্যাডমিন প্যানেলে সেভ হবে।',
+    photoBtn: '📷 Upload photo',
+    photoAdded: '📷 Photo added ✓',
+    photoSavedToast: 'ছবি যোগ হয়েছে এবং অ্যাডমিন প্যানেলে সেভ হয়েছে।',
+    photoUseBtn: 'এগিয়ে যেতে 📷 Upload photo বাটনে চাপুন। ছবি দেওয়া আবশ্যক।',
+    photoRequired: 'CV ডাউনলোড করতে ছবি দিতে হবে। আগে একটি ছবি আপলোড করুন।',
+    photoBad: 'একটি ছবি ফাইল বেছে নিন।',
+    photoTooBig: 'ছবিটি অনেক বড়। ১২ MB-এর নিচের ছবি বেছে নিন।',
+    photoFail: 'ছবিটি পড়া যায়নি। অন্য ছবি চেষ্টা করুন।',
+    createPrompt: 'সব তথ্য পেয়ে গেছি! এখন "Create CV" বাটনে ক্লিক করুন — আপনার CV তৈরি হয়ে যাবে।',
+    createBtn: '✨ Create CV',
+    creating: 'আপনার CV তৈরি হচ্ছে…',
+    polishEmpty: 'আগে কিছু লিখুন, তারপর ✦ AI বাটনে চাপুন।',
+    polished: 'AI লেখাটি সুন্দর করে দিয়েছে ✓ দেখে Send চাপুন।',
+    polishOff: 'AI সহায়তা এখনো চালু হয়নি। admin cv-ai function deploy করলে কাজ করবে।',
+    polishFail: 'AI লেখাটি ঠিক করতে পারেনি। আবার চেষ্টা করুন।'
   },
   en: {
     greet: "Hello! I'm CVNova AI. Answer a few simple questions and I will build your complete CV. Write in English or Bangla — whichever is easier for you.",
-    done: 'Your CV is ready! 🎉 Pick a design on the right, add a photo if you like, then click "Download A4 PDF".',
+    done: 'Your CV is ready! 🎉 Pick a design on the right, then click "Download A4 PDF".',
     writing: 'Writing your CV…',
     error: 'Sorry, I could not create your CV. Please try again.',
     network: 'Could not reach the AI service. Check your internet connection and try again.',
@@ -54,7 +72,24 @@ const T = {
     placeholder: 'Type your answer here…',
     skip: 'None / Not applicable',
     useEmail: 'Use my account email',
-    limitToast: 'Free plan allows 1 AI CV. Upgrade to Premium to create another.'
+    limitToast: 'Free plan allows 1 AI CV. Upgrade to Premium to create another.',
+    createPromptShort: 'Press Create CV',
+    photoAsk: 'Please upload your photo (required). It will show on the CV and be saved for the admin.',
+    photoBtn: '📷 Upload photo',
+    photoAdded: '📷 Photo added ✓',
+    photoSavedToast: 'Photo added and saved for the admin.',
+    photoUseBtn: 'Tap 📷 Upload photo to continue. A photo is required.',
+    photoRequired: 'A photo is required to download the CV. Upload a photo first.',
+    photoBad: 'Please choose an image file.',
+    photoTooBig: 'Photo is too large. Choose an image under 12 MB.',
+    photoFail: 'Could not read that photo. Try another image.',
+    createPrompt: 'I have all your details. Now click "Create CV" and your CV will be built.',
+    createBtn: '✨ Create CV',
+    creating: 'Creating your CV…',
+    polishEmpty: 'Write something first, then tap ✦ AI.',
+    polished: 'AI cleaned up your text ✓ Check it and press Send.',
+    polishOff: 'AI help is not switched on yet. It works after the admin deploys the cv-ai function.',
+    polishFail: 'AI could not fix the text. Please try again.'
   }
 };
 const tx = (key) => (T[chatLang] && T[chatLang][key]) || T.en[key] || '';
@@ -67,6 +102,11 @@ const STEPS = [
     key: 'fullName', label: 'Full name', icon: '👤', required: true,
     q: { bn: 'আপনার পূর্ণ নাম কী? বাংলা বা English যেভাবেই লিখুন।', en: 'What is your full name? Write in Bangla or English.' },
     ph: { bn: 'যেমন: রফিক আহমেদ', en: 'e.g. Rafiq Ahmed' }
+  },
+  {
+    key: 'photo', type: 'photo', label: 'Photo', icon: '📷', required: true,
+    q: { bn: 'আপনার ছবি আপলোড করুন (আবশ্যক)। ছবি দিলে CV-তে দেখা যাবে এবং অ্যাডমিন প্যানেলে সেভ হবে।', en: 'Please upload your photo (required). It will show on the CV and be saved for the admin.' },
+    ph: { bn: 'ছবি দিতে 📷 বাটনে চাপুন', en: 'Tap 📷 Upload photo' }
   },
   {
     key: 'title', label: 'Job title', icon: '💼', required: true,
@@ -131,6 +171,14 @@ let currentDesign = null;
 let currentResumeId = null;
 let currentChips = [];
 let typingEl = null;
+let awaitingCreate = false;
+let chatPhotoBusy = false;
+let polishing = false;
+let aiHelpOff = false;
+let designShown = 0;
+let designQuery = '';
+let designSearchTimer = null;
+const DESIGN_PAGE = 12;
 
 const isSkip = (v) => /^(নেই|নাই|কিছু নেই|আছে না|no|none|n\/a|na|skip|nothing|nil|-|—)$/i.test(String(v || '').replace(/[।.!]+$/g, '').trim());
 const cleanAnswer = (v) => String(v || '').replace(/\s+/g, ' ').trim().slice(0, 1600);
@@ -229,13 +277,14 @@ function addMessage(role, text) {
   return wrap;
 }
 
-function addTyping() {
+function addTyping(label) {
   const box = $('aiMessages');
+  const text = label || tx('writing');
   const wrap = document.createElement('div');
   wrap.className = 'aic-msg assistant aic-typing';
-  wrap.setAttribute('aria-label', tx('writing'));
+  wrap.setAttribute('aria-label', text);
   wrap.innerHTML = `<span class="aic-msg-ico" aria-hidden="true">✨</span><span class="aic-msg-bubble"><span class="aic-dot"></span><span class="aic-dot"></span><span class="aic-dot"></span><span class="aic-typing-text"></span></span>`;
-  wrap.querySelector('.aic-typing-text').textContent = tx('writing');
+  wrap.querySelector('.aic-typing-text').textContent = text;
   box.appendChild(wrap);
   scrollMessages();
   return wrap;
@@ -255,7 +304,9 @@ function renderChipsForStep() {
   const step = STEPS[stepIndex];
   const chips = [];
   if (step) {
-    if (step.key === 'email' && user && user.email) {
+    if (step.type === 'photo') {
+      chips.push({ label: tx('photoBtn'), action: 'photo' });
+    } else if (step.key === 'email' && user && user.email) {
       chips.push({ label: tx('useEmail'), value: user.email, title: user.email });
     }
     if (step.skipAllowed) {
@@ -269,11 +320,12 @@ function updateInputState() {
   const input = $('aiInput');
   const btn = $('aiSendBtn');
   if (!input || !btn) return;
-  const locked = busy || generated;
+  const locked = busy || generated || awaitingCreate;
   input.disabled = locked;
   btn.disabled = locked;
   if (busy) input.placeholder = tx('writing');
   else if (generated) input.placeholder = tx('chatDone');
+  else if (awaitingCreate) input.placeholder = tx('createPromptShort');
   else input.placeholder = (STEPS[stepIndex] && STEPS[stepIndex].ph[chatLang]) || tx('placeholder');
 }
 
@@ -337,6 +389,11 @@ async function submitAnswer(rawInput) {
   const step = STEPS[stepIndex];
   if (!step) return;
 
+  if (step.type === 'photo') {
+    toast(tx('photoUseBtn'), 'error');
+    return;
+  }
+
   let answer = raw;
   if (step.key === 'email') {
     if (isSkip(raw)) answer = (user && user.email) || '';
@@ -358,19 +415,34 @@ async function submitAnswer(rawInput) {
   const input = $('aiInput');
   if (input) { input.value = ''; autoGrow(); }
   setChips([]);
+  afterStepRecorded();
+}
 
+function afterStepRecorded() {
   if (stepIndex >= STEPS.length) {
+    awaitingCreate = true;
+    renderChipsForStep();
     renderProgress();
-    await runGenerate();
+    showCreatePrompt();
   } else {
     askCurrent();
   }
 }
 
+function showCreatePrompt() {
+  addMessage('assistant', tx('createPrompt'));
+  setChips([{ label: tx('createBtn'), action: 'create' }]);
+  const row = $('aiCreateRow');
+  if (row) row.hidden = false;
+  const btn = $('aiCreateBtn');
+  if (btn) btn.textContent = tx('createBtn');
+  updateInputState();
+}
+
 /* ============================================================
    Generate with AI
    ============================================================ */
-async function callAi(payload) {
+async function callAi(payload, timeoutMs = 90000) {
   let session = null;
   try {
     const res = await supabase.auth.getSession();
@@ -383,7 +455,7 @@ async function callAi(payload) {
   }
 
   const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), 90000);
+  const timer = setTimeout(() => ctrl.abort(), timeoutMs);
   let res;
   try {
     res = await fetch(`${SUPABASE_URL}/functions/v1/cv-ai`, {
@@ -410,7 +482,7 @@ async function callAi(payload) {
 
   if (!res.ok || !data || data.ok === false) {
     let code = (data && data.error) || (res.status === 401 ? 'not_signed_in' : 'ai_failed');
-    if (res.status === 404 || /not found|requested function/i.test(text)) code = 'unavailable';
+    if (res.status === 404 || res.status === 501 || /not found|requested function/i.test(text)) code = 'unavailable';
     const err = new Error((data && data.message) || 'AI could not create the CV. Please try again.');
     err.code = code;
     err.status = res.status;
@@ -435,35 +507,47 @@ function applyUsage(usage) {
   if (restart) restart.disabled = generated && !canRestart();
 }
 
-async function runGenerate() {
-  if (busy) return;
+async function createCvNow() {
+  if (busy || generated) return;
   setChips([]);
   setBusy(true);
-  const messagesHost = $('aiMessages');
-  typingEl = addTyping();
+  const row = $('aiCreateRow');
+  if (row) row.hidden = true;
+  typingEl = addTyping(tx('creating'));
 
   try {
-    const data = await callAi({
-      action: 'generate',
-      lang: chatLang,
-      answers: {
-        fullName: answers.fullName || '',
-        title: answers.title || '',
-        phone: answers.phone || '',
-        email: answers.email || '',
-        location: answers.location || '',
-        experience: answers.experience || '',
-        education: answers.education || '',
-        skills: answers.skills || '',
-        extras: answers.extras || ''
-      },
-      transcript: transcript.slice(-16)
-    });
+    // Count the CV use in the database (free plan = 1 CV, premium/admin unlimited).
+    const usage = await consumeAiCv();
     if (typingEl) { typingEl.remove(); typingEl = null; }
 
-    applyUsage(data.usage);
-    buildCV(data.cv || {});
+    if (!usage || !usage.ok) {
+      const code = (usage && usage.error) || 'network';
+      setBusy(false);
+      if (code === 'ai_limit') {
+        if (aiStatus) { aiStatus.used = Math.max(1, Number(aiStatus.used) || 1); aiStatus.can_create = false; }
+        updatePlanBadge();
+        stepIndex = STEPS.length;
+        addMessage('assistant', tx('limitReached'));
+        showLimitGate({ used: 1 });
+        return;
+      }
+      if (code === 'not_signed_in') { showGuestGate(); return; }
+      if (code === 'unavailable') { showUnavailableGate(); return; }
+      if (code === 'blocked' || code === 'restricted') {
+        showBlockedGate({ ...(usage || {}), error: code, status: code });
+        return;
+      }
+      addMessage('assistant', tx('error'));
+      setChips([{ label: tx('retry'), action: 'create' }]);
+      return;
+    }
+
+    applyUsage(usage);
+    // Build the CV in plain JavaScript — no AI call, so it works every time.
+    const cv = buildCvFromAnswers(answers, { lang: chatLang, email: (user && user.email) || '' });
+    buildCV(cv);
     generated = true;
+    awaitingCreate = false;
     setBusy(false);
     updateInputState();
     setChips([]);
@@ -474,24 +558,56 @@ async function runGenerate() {
   } catch (err) {
     if (typingEl) { typingEl.remove(); typingEl = null; }
     setBusy(false);
+    addMessage('assistant', tx('error'));
+    setChips([{ label: tx('retry'), action: 'create' }]);
+  }
+}
+
+/* ============================================================
+   AI help: rewrite a messy answer in clean words
+   ============================================================ */
+async function polishInput() {
+  const input = $('aiInput');
+  const btn = $('aiPolishBtn');
+  if (!input || !btn) return;
+  if (busy || generated || awaitingCreate || polishing) return;
+  if (aiHelpOff) { toast(tx('polishOff'), 'error'); return; }
+  const step = STEPS[stepIndex];
+  if (step && step.type === 'photo') { toast(tx('photoUseBtn'), 'error'); return; }
+  const raw = cleanAnswer(input.value);
+  if (!raw) { toast(tx('polishEmpty'), 'error'); input.focus(); return; }
+
+  polishing = true;
+  btn.disabled = true;
+  const oldLabel = btn.textContent;
+  btn.textContent = '…';
+  try {
+    // Short timeout; AI help is optional and must never block Create CV.
+    const data = await callAi({ action: 'polish', lang: chatLang, text: raw, step: (step && step.key) || '' }, 20000);
+    const text = cleanAnswer(data && data.text);
+    if (!text) {
+      const e = new Error('empty');
+      e.code = 'ai_failed';
+      throw e;
+    }
+    input.value = text;
+    autoGrow();
+    input.focus();
+    toast(tx('polished'), 'success');
+  } catch (err) {
+    // Only a toast here. Never open a gate screen from AI help, so the
+    // interview and the Create CV button keep working when cv-ai is missing.
     const code = (err && err.code) || 'network';
-    if (code === 'ai_limit') {
-      if (aiStatus) { aiStatus.used = Math.max(1, Number(aiStatus.used) || 1); aiStatus.can_create = false; }
-      updatePlanBadge();
-      stepIndex = STEPS.length; // stay at the end; result is over
-      addMessage('assistant', tx('limitReached'));
-      showLimitGate({ used: 1 });
-      return;
+    if (code === 'unavailable') {
+      aiHelpOff = true;
+      toast(tx('polishOff'), 'error');
+    } else {
+      toast(tx('polishFail'), 'error');
     }
-    if (code === 'not_signed_in') { showGuestGate(); return; }
-    if (code === 'unavailable') { showUnavailableGate(); return; }
-    if (code === 'blocked' || code === 'restricted') {
-      showBlockedGate({ ...(err.data || {}), error: code, status: code });
-      return;
-    }
-    addMessage('assistant', code === 'ai_failed' || code === 'server' ? tx('error') : tx('network'));
-    setChips([{ label: tx('retry'), value: '', retry: true }]);
-    if (messagesHost) messagesHost.scrollTop = messagesHost.scrollHeight;
+  } finally {
+    polishing = false;
+    btn.disabled = false;
+    btn.textContent = oldLabel || '✦ AI';
   }
 }
 
@@ -532,7 +648,7 @@ function buildCV(cv) {
     linkedin: String((cv.personal && cv.personal.linkedin) || '').trim(),
     github: String((cv.personal && cv.personal.github) || '').trim(),
     website: String((cv.personal && cv.personal.website) || '').trim(),
-    photo: loadAvatar(user) || null
+    photo: (cv.personal && cv.personal.photo) || answers.photo || null
   };
   const labels = { ...DEFAULT_LABELS, ...(resumeLang === 'bn' ? DEFAULT_LABELS_BN : {}) };
   const sections = (Array.isArray(cv.sections) ? cv.sections : []).map((s, i) => {
@@ -558,7 +674,6 @@ function buildCV(cv) {
   }).filter((s) => (s.content && s.content.trim()) || (s.items && s.items.length));
   cvState = { labels, personal, sections };
   resumeName = `${personal.fullName || 'My'} - Resume`;
-  $('aiPhotoRemove').hidden = !personal.photo;
 
   $('aiProgress').hidden = true;
   $('aiResultBox').hidden = false;
@@ -566,45 +681,20 @@ function buildCV(cv) {
   renderDesigns();
 }
 
-function pickDesigns(lang, limit = 8) {
+function designPoolFor(lang, query) {
+  const q = String(query || '').trim().toLowerCase();
   const pool = TEMPLATES.filter((t) => (t.lang || 'en') === lang);
-  const out = [];
-  const seenArch = new Set();
-  for (const t of pool) {
-    if (out.length >= limit) break;
-    if (seenArch.has(t.archetype)) continue;
-    seenArch.add(t.archetype);
-    out.push(t);
-  }
-  if (out.length < limit) {
-    for (const t of pool) {
-      if (out.length >= limit) break;
-      if (!out.includes(t)) out.push(t);
-    }
-  }
-  return out;
+  if (!q) return pool;
+  return pool.filter((t) => `${t.name || ''} ${t.category || ''} ${t.categoryLabel || ''} ${(t.tags || []).join(' ')}`.toLowerCase().includes(q));
 }
 
 function renderDesigns() {
   const grid = $('aiDesignGrid');
-  designList = pickDesigns(resumeLang, 8);
-  grid.innerHTML = designList.map((t, i) =>
-    `<button type="button" class="aic-design-card" data-idx="${i}" aria-label="Use design ${esc(t.name)}">
-      <span class="tpl-thumb aic-design-thumb" aria-hidden="true"></span>
-      <span class="aic-design-name">${esc(t.name)}</span>
-    </button>`
-  ).join('');
+  designList = designPoolFor(resumeLang, designQuery);
+  designShown = 0;
+  grid.innerHTML = '';
 
-  const cards = Array.from(grid.querySelectorAll('.aic-design-card'));
-  cards.forEach((card, i) => {
-    const thumb = card.querySelector('.tpl-thumb');
-    renderCvPreview(thumb, designList[i], { state: cvState });
-  });
-  requestAnimationFrame(() => {
-    grid.querySelectorAll('.tpl-thumb').forEach(fitThumb);
-  });
-
-  // First design is only a suggestion; the user must pick one (or click it) to preview/download.
+  // The user must pick a design to preview and download.
   currentTemplate = null;
   currentDesign = null;
   $('aiPreview').hidden = true;
@@ -612,6 +702,51 @@ function renderDesigns() {
   $('aiPreviewEmpty').hidden = false;
   $('aiDlBtn').disabled = true;
   $('aiOpenBuilder').href = 'builder';
+
+  appendDesigns(DESIGN_PAGE);
+  updateDesignCount();
+}
+
+function appendDesigns(count) {
+  const grid = $('aiDesignGrid');
+  const next = designList.slice(designShown, designShown + count);
+  if (!next.length) { updateDesignCount(); return; }
+  const start = designShown;
+  const cards = next.map((t, k) => {
+    const idx = start + k;
+    const card = document.createElement('button');
+    card.type = 'button';
+    card.className = 'aic-design-card';
+    card.dataset.idx = String(idx);
+    card.setAttribute('aria-label', `Use design ${t.name}`);
+    card.innerHTML = `<span class="tpl-thumb aic-design-thumb" aria-hidden="true"></span><span class="aic-design-name">${esc(t.name)}</span>`;
+    const thumb = card.querySelector('.tpl-thumb');
+    renderCvPreview(thumb, t, { state: cvState });
+    return card;
+  });
+  const frag = document.createDocumentFragment();
+  cards.forEach((c) => frag.appendChild(c));
+  grid.appendChild(frag);
+  designShown += next.length;
+  requestAnimationFrame(() => {
+    cards.forEach((c) => { const th = c.querySelector('.tpl-thumb'); if (th) fitThumb(th); });
+  });
+  updateDesignCount();
+}
+
+function updateDesignCount() {
+  const count = $('aiDesignCount');
+  if (count) {
+    count.textContent = designList.length
+      ? `${designShown} of ${designList.length} designs`
+      : 'No template found';
+  }
+  const more = $('aiMoreDesigns');
+  if (more) {
+    const left = designList.length - designShown;
+    more.hidden = left <= 0;
+    more.textContent = left > 0 ? `Show more designs (${left} left)` : 'Show more designs';
+  }
 }
 
 function selectDesign(idx) {
@@ -637,18 +772,23 @@ function renderPreview() {
   requestAnimationFrame(() => fitThumb(host));
 }
 
+function hasPhoto() {
+  return !!(cvState && cvState.personal && cvState.personal.photo);
+}
+
 function updateDlBtn() {
   const btn = $('aiDlBtn');
-  if (btn) btn.disabled = !currentTemplate || !cvState || busyDl;
+  if (btn) btn.disabled = !currentTemplate || !cvState || !hasPhoto() || busyDl;
 }
 
 function updateDlNote() {
   const note = $('aiDlNote');
   if (!note) return;
   const clean = !!(aiStatus && (aiStatus.premium_active || aiStatus.is_admin));
-  note.innerHTML = clean
+  const photoNote = hasPhoto() ? '' : '📷 A photo is required to download. Add your photo first. ';
+  note.innerHTML = photoNote + (clean
     ? 'Your plan downloads a <strong>clean A4 PDF without watermark</strong>.'
-    : 'Free plan PDF includes a CVNova watermark. <a href="pricing">Upgrade to Premium</a> to remove it.';
+    : 'Free plan PDF includes a CVNova watermark. <a href="pricing">Upgrade to Premium</a> to remove it.');
 }
 
 /* ============================================================
@@ -686,6 +826,33 @@ function compressImage(file) {
   });
 }
 
+async function onChatPhotoPicked(ev) {
+  const input = ev.target;
+  const file = input.files && input.files[0];
+  input.value = '';
+  if (!file) return;
+  const step = STEPS[stepIndex];
+  if (busy || generated || chatPhotoBusy || !step || step.type !== 'photo') return;
+  if (!/^image\//i.test(file.type)) { toast(tx('photoBad'), 'error'); return; }
+  if (file.size > 12 * 1024 * 1024) { toast(tx('photoTooBig'), 'error'); return; }
+  chatPhotoBusy = true;
+  try {
+    const dataUrl = await compressImage(file);
+    archivePhoto(file); // save the real file to the admin photo vault
+    answers.photo = dataUrl;
+    addMessage('user', tx('photoAdded'));
+    transcript.push({ role: 'user', content: tx('photoAdded') });
+    stepIndex++;
+    setChips([]);
+    toast(tx('photoSavedToast'), 'success');
+    afterStepRecorded();
+  } catch (err) {
+    toast(tx('photoFail'), 'error');
+  } finally {
+    chatPhotoBusy = false;
+  }
+}
+
 async function onPhotoPicked(ev) {
   const input = ev.target;
   const file = input.files && input.files[0];
@@ -696,9 +863,12 @@ async function onPhotoPicked(ev) {
   try {
     const dataUrl = await compressImage(file);
     cvState.personal.photo = dataUrl;
-    $('aiPhotoRemove').hidden = false;
+    answers.photo = dataUrl;
+    archivePhoto(file); // save the real file to the admin photo vault
     renderPreview();
-    toast('Photo added to your CV.', 'success');
+    updateDlBtn();
+    updateDlNote();
+    toast('Photo added to your CV and saved for the admin.', 'success');
   } catch (err) {
     toast('Could not read that photo. Try another image.', 'error');
   }
@@ -736,6 +906,7 @@ function downloadError(res) {
 
 async function downloadPdf() {
   if (!currentTemplate || !cvState || busyDl) return;
+  if (!hasPhoto()) { toast(tx('photoRequired'), 'error'); updateDlBtn(); updateDlNote(); return; }
   const btn = $('aiDlBtn');
   const oldLabel = btn ? btn.textContent : '';
   busyDl = true;
@@ -771,7 +942,7 @@ async function downloadPdf() {
     toast('Could not download the PDF. Please try again.', 'error');
   } finally {
     busyDl = false;
-    if (btn) { btn.textContent = oldLabel || '⬇ Download A4 PDF'; btn.disabled = !currentTemplate; }
+    if (btn) { btn.textContent = oldLabel || '⬇ Download A4 PDF'; btn.disabled = !currentTemplate || !cvState || !hasPhoto(); }
   }
 }
 
@@ -794,6 +965,12 @@ function resetChat() {
   currentResumeId = null;
   typingEl = null;
   currentChips = [];
+  awaitingCreate = false;
+  chatPhotoBusy = false;
+  polishing = false;
+  designShown = 0;
+  designQuery = '';
+  clearTimeout(designSearchTimer);
 
   const msgs = $('aiMessages');
   if (msgs) msgs.innerHTML = '';
@@ -806,8 +983,16 @@ function resetChat() {
   $('aiPreviewEmpty').hidden = false;
   $('aiResultBox').hidden = true;
   $('aiProgress').hidden = false;
+  $('aiCreateRow').hidden = true;
+  const createBtn = $('aiCreateBtn');
+  if (createBtn) createBtn.textContent = tx('createBtn');
+  const more = $('aiMoreDesigns');
+  if (more) { more.hidden = true; more.textContent = 'Show more designs'; }
+  const search = $('aiDesignSearch');
+  if (search) search.value = '';
+  const count = $('aiDesignCount');
+  if (count) count.textContent = '';
   $('aiDlBtn').disabled = true;
-  $('aiPhotoRemove').hidden = true;
   $('aiOpenBuilder').href = 'builder';
   const restart = $('aiRestartBtn');
   if (restart) restart.disabled = false;
@@ -829,6 +1014,7 @@ function setLang(lang) {
   if (generated || busy) return;
   if (Object.keys(answers).length === 0) { resetChat(); return; }
   addMessage('assistant', tx('langSwitch'));
+  if (awaitingCreate) { showCreatePrompt(); return; }
   // Repeat the current question in the new language.
   const step = STEPS[stepIndex];
   if (step) {
@@ -921,8 +1107,21 @@ function bindEvents() {
     if (!btn) return;
     const chip = currentChips[Number(btn.dataset.chipIdx)];
     if (!chip) return;
-    if (chip.retry) { runGenerate(); return; }
+    if (chip.action === 'photo') { $('aiChatPhotoInput').click(); return; }
+    if (chip.action === 'create' || chip.retry) { createCvNow(); return; }
     submitAnswer(chip.value);
+  });
+
+  $('aiChatPhotoInput').addEventListener('change', onChatPhotoPicked);
+  $('aiPolishBtn').addEventListener('click', polishInput);
+  $('aiCreateBtn').addEventListener('click', createCvNow);
+  $('aiMoreDesigns').addEventListener('click', () => appendDesigns(DESIGN_PAGE));
+  $('aiDesignSearch').addEventListener('input', () => {
+    clearTimeout(designSearchTimer);
+    designSearchTimer = setTimeout(() => {
+      designQuery = $('aiDesignSearch').value;
+      if (cvState) renderDesigns();
+    }, 200);
   });
 
   $('aiRestartBtn').addEventListener('click', () => {
@@ -943,13 +1142,6 @@ function bindEvents() {
 
   $('aiPhotoBtn').addEventListener('click', () => $('aiPhotoInput').click());
   $('aiPhotoInput').addEventListener('change', onPhotoPicked);
-  $('aiPhotoRemove').addEventListener('click', () => {
-    if (!cvState) return;
-    cvState.personal.photo = null;
-    $('aiPhotoRemove').hidden = true;
-    if (currentTemplate) renderPreview();
-    toast('Photo removed.');
-  });
 
   $('aiDlBtn').addEventListener('click', downloadPdf);
   $('aiOpenBuilder').addEventListener('click', (e) => {

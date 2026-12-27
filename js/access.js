@@ -569,6 +569,20 @@ export async function getAiCvStatus() {
   }
 }
 
+/** AI CV Maker: count one CV use for the signed-in user (free plan = 1). */
+export async function consumeAiCv() {
+  try {
+    const { data, error } = await supabase.rpc('consume_ai_cv');
+    if (error) {
+      if (isMissingFunction(error)) return { ok: false, error: 'unavailable' };
+      return { ok: false, error: 'network', message: error.message || '' };
+    }
+    return data && typeof data === 'object' ? data : { ok: false, error: 'network' };
+  } catch (err) {
+    return { ok: false, error: 'network', message: (err && err.message) || '' };
+  }
+}
+
 /** Admin: last IP and visit count for each signed-in user. */
 export async function adminUserActivity() {
   const { data, error } = await supabase.rpc('admin_user_activity');

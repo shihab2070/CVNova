@@ -38,8 +38,8 @@
     <header class="aic-hero">
         <div>
             <span class="aic-eyebrow">✨ AI CV Maker</span>
-            <h1>Tell us about you. <span class="aic-grad">AI writes your CV.</span></h1>
-            <p>Answer a few simple questions in Bangla or English. AI builds your full CV, you pick a design, then download an A4 PDF.</p>
+            <h1>Tell us about you. <span class="aic-grad">We build your CV.</span></h1>
+            <p>Answer a few simple questions in Bangla or English. Tap Create CV, pick any design, then download an A4 PDF.</p>
         </div>
         <div class="aic-plan" id="aiPlanBadge" hidden></div>
     </header>
@@ -73,9 +73,13 @@
             <div class="aic-chips" id="aiChips"></div>
 
             <form class="aic-input-row" id="aiForm" autocomplete="off">
-                <textarea id="aiInput" rows="1" maxlength="1600" placeholder="আপনার উত্তর লিখুন…" aria-label="Your answer"></textarea>
+                <div class="aic-input-box">
+                    <textarea id="aiInput" rows="1" maxlength="1600" placeholder="আপনার উত্তর লিখুন…" aria-label="Your answer"></textarea>
+                    <button type="button" class="aic-ai-btn" id="aiPolishBtn" title="Let AI write your answer nicely" aria-label="Rewrite my answer with AI">✦ AI</button>
+                </div>
                 <button type="submit" class="btn btn-primary btn-sm" id="aiSendBtn">Send</button>
             </form>
+            <input type="file" id="aiChatPhotoInput" accept="image/*" hidden />
             <div class="aic-chat-foot">
                 <span class="aic-chat-note">Free plan: 1 AI CV · PDF has watermark. Premium: unlimited · clean PDF.</span>
                 <button type="button" class="aic-restart" id="aiRestartBtn">↺ Start over</button>
@@ -90,16 +94,26 @@
                 <div class="aic-steps"></div>
             </div>
 
+            <div id="aiCreateRow" class="aic-create-row" hidden>
+                <p>All answers are ready. Tap below to build your CV now.</p>
+                <button type="button" class="btn btn-primary aic-dl-btn" id="aiCreateBtn">✨ Create CV</button>
+            </div>
+
             <div id="aiResultBox" class="aic-result-box" hidden>
                 <div class="aic-result-head">
                     <div>
                         <span class="aic-eyebrow">Your CV is ready</span>
-                        <h2>Choose a design</h2>
-                        <p>Pick a design, add a photo if you like, then download your A4 PDF.</p>
+                        <h2>Choose any design</h2>
+                        <p>All templates for your language are here. Pick one, then download your A4 PDF. A photo is required on every CV.</p>
                     </div>
                 </div>
 
+                <div class="aic-design-tools">
+                    <input type="search" id="aiDesignSearch" placeholder="Search template name or type" aria-label="Search CV designs" autocomplete="off" />
+                    <span class="aic-design-count" id="aiDesignCount"></span>
+                </div>
                 <div class="aic-design-grid" id="aiDesignGrid" role="group" aria-label="CV designs"></div>
+                <button type="button" class="btn btn-secondary btn-sm aic-more-btn" id="aiMoreDesigns" hidden>Show more designs</button>
 
                 <div class="aic-preview-wrap">
                     <div class="aic-preview-stage">
@@ -114,8 +128,7 @@
 
                 <div class="aic-actions">
                     <input type="file" id="aiPhotoInput" accept="image/*" hidden />
-                    <button type="button" class="btn btn-secondary btn-sm" id="aiPhotoBtn">📷 Add photo</button>
-                    <button type="button" class="btn btn-ghost btn-sm" id="aiPhotoRemove" hidden>Remove photo</button>
+                    <button type="button" class="btn btn-secondary btn-sm" id="aiPhotoBtn">📷 Change photo</button>
                     <a class="btn btn-ghost btn-sm" id="aiOpenBuilder" href="builder">Open in builder</a>
                 </div>
 

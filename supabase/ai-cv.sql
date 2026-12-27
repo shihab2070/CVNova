@@ -3,7 +3,7 @@
 -- Run once in Supabase Dashboard -> SQL Editor -> New query -> Run.
 -- Safe to run again.
 --
--- Free plan   : 1 AI CV (counted when the AI successfully builds the CV).
+-- Free plan   : 1 AI CV (counted when the CV is built after Create CV).
 -- Premium plan: unlimited AI CVs (premium_until > now()), admin also unlimited.
 -- Free plan PDF has a CVNova watermark; premium/admin can download a clean PDF.
 -- ============================================================

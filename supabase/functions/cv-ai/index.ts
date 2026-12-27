@@ -3,9 +3,18 @@
 //   name: cv-ai   (paste this file)
 // Secrets: GROQ_KEY_1..GROQ_KEY_7 (and optionally GROQ_API_KEY, GROQ_MODEL)
 //
+// Actions (JSON body.action):
+//   generate (default) — build a structured CV with Groq, then consume the
+//                        free-plan AI CV count.
+//   polish             — rewrite one messy answer in clean words. Does not use
+//                        the free CV count. Used by the "AI" button in the
+//                        answer box of ai-cv.html.
+// The AI CV Maker page now builds the CV in plain browser JavaScript
+// (js/cv-autobuild.js), so the generate action is optional. The polish action
+// needs this function to be deployed.
+//
 // The function checks the signed-in user's access through the database RPCs
-// from supabase/ai-cv.sql, builds a structured CV with Groq, and only then
-// consumes the free-plan AI CV count.
+// from supabase/ai-cv.sql.
 //
 // Key rotation: the 7 keys are used in round-robin order. If a key hits its
 // rate limit (HTTP 429) or is rejected (401/403), it gets a cooldown and the
@@ -419,7 +428,9 @@ Deno.serve(async (req: Request) => {
     let body: any = {};
     try { body = JSON.parse(rawBody || '{}'); } catch { return json({ ok: false, error: 'bad_request' }, 400); }
 
-    // 1) Check account status + AI CV allowance before spending AI tokens.
+    const action = body.action === 'polish' ? 'polish' : 'generate';
+
+    // 1) Check account status before spending AI tokens.
     const status = await rpc('get_my_ai_cv_status', token);
     if (!status || status.ok === false) {
       if (status && status.error === 'unavailable') {
@@ -434,6 +445,27 @@ Deno.serve(async (req: Request) => {
     if (status.status === 'restricted') {
       return json({ ok: false, error: 'restricted', reason: status.reason || '' }, 403);
     }
+
+    // 2) AI helper: rewrite one messy answer in clean words. No CV count is used.
+    if (action === 'polish') {
+      const text = cleanMulti(body.text, 1600);
+      if (!text) return json({ ok: false, error: 'bad_request', message: 'Write something first.' }, 400);
+      const lang = body.lang === 'en' ? 'en' : 'bn';
+      const messages = [
+        {
+          role: 'system',
+          content: `You are CVNova's writing helper. Rewrite the user's note as clean, short, professional CV wording in ${lang === 'en' ? 'English' : 'natural Bangla'}. Keep every fact, name, number, date and skill. Do not add new facts. Reply with only the rewritten text. No quotes, no markdown, no notes.`,
+        },
+        { role: 'user', content: text },
+      ];
+      try {
+        const fixed = await askGroq(messages, 700, 0.3);
+        return json({ ok: true, text: fixed.slice(0, 1800) });
+      } catch (err) {
+        return json({ ok: false, error: 'ai_failed', message: err instanceof Error ? err.message : 'AI could not fix the text.' }, 502);
+      }
+    }
+
     if (!status.can_create) {
       return json({ ok: false, error: 'ai_limit', status, message: 'Free plan allows 1 AI CV. Upgrade to Premium for unlimited AI CVs.' }, 403);
     }

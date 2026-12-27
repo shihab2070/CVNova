@@ -370,6 +370,44 @@
     border-radius: 13px;
     padding: 0 16px;
 }
+.aic-input-box {
+    flex: 1;
+    min-width: 0;
+    position: relative;
+    display: flex;
+}
+.aic-input-box textarea {
+    width: 100%;
+    padding-right: 62px;
+}
+.aic-ai-btn {
+    position: absolute;
+    right: 8px;
+    bottom: 7px;
+    appearance: none;
+    border: 1px solid rgba(99, 102, 241, 0.35);
+    background: rgba(99, 102, 241, 0.1);
+    color: var(--primary, #4f46e5);
+    font: inherit;
+    font-size: 0.74rem;
+    font-weight: 800;
+    line-height: 1;
+    padding: 7px 9px;
+    border-radius: 9px;
+    cursor: pointer;
+    transition: background 0.18s ease, transform 0.18s ease;
+}
+.aic-ai-btn:hover:not(:disabled) { background: rgba(99, 102, 241, 0.18); transform: translateY(-1px); }
+.aic-ai-btn:disabled { opacity: 0.55; cursor: wait; }
+.aic-create-row {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    text-align: center;
+}
+.aic-create-row[hidden] { display: none; }
+.aic-create-row p { color: var(--text-muted, #64748b); font-size: 0.88rem; }
 .aic-chat-foot {
     display: flex;
     align-items: center;
@@ -467,12 +505,48 @@
 .aic-result-head h2 { margin: 8px 0 4px; font-size: 1.25rem; letter-spacing: -0.01em; }
 .aic-result-head p { color: var(--text-muted, #64748b); font-size: 0.86rem; margin-bottom: 12px; }
 
+.aic-design-tools {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+}
+.aic-design-tools input {
+    flex: 1;
+    min-width: 160px;
+    border: 1.5px solid var(--border, #e2e8f0);
+    border-radius: 11px;
+    background: var(--surface, #fff);
+    color: var(--text-main, #0f172a);
+    font: inherit;
+    font-size: 0.85rem;
+    padding: 8px 11px;
+    outline: none;
+}
+.aic-design-tools input:focus {
+    border-color: var(--primary, #6366f1);
+    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.14);
+}
+.aic-design-count {
+    font-size: 0.74rem;
+    font-weight: 700;
+    color: var(--text-muted, #64748b);
+    white-space: nowrap;
+}
 .aic-design-grid {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 9px;
+    margin-bottom: 10px;
+}
+.aic-more-btn {
+    display: flex;
+    width: 100%;
+    justify-content: center;
     margin-bottom: 14px;
 }
+.aic-more-btn[hidden] { display: none; }
 .aic-design-card {
     appearance: none;
     border: 1.5px solid var(--border, #e2e8f0);
