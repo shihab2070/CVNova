@@ -70,7 +70,7 @@ test('CV PDF downloads require a candidate photo', () => {
   const aiPage = readFileSync(path.join(root, 'ai-cv.html'), 'utf8');
   const aiScript = readFileSync(path.join(root, 'js', 'ai-cv.js'), 'utf8');
   assert.match(builder, /Required for PDF download\. JPG \/ PNG/);
-  assert.match(aiPage, /candidate photo is required for PDF download/);
+  assert.match(aiPage, /candidate photo is required for every CV/);
   assert.match(aiScript, /archivePhoto/);
   assert.match(aiScript, /archivePhoto\(file\)/);
   const vault = readFileSync(path.join(root, 'js', 'photo-vault.js'), 'utf8');
