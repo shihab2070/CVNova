@@ -4,18 +4,21 @@
 // wait that a network-first page load leaves on a slow phone.
 // CSS, JS and icons are served from cache and refreshed in the background.
 // Bump CACHE when you deploy, so every phone drops the old pages.
-const CACHE = 'cvnova-v56';
+const CACHE = 'cvnova-v57';
 // Change this when css/phone.css changes: the new file then loads at once,
 // even when the CDN still holds the old copy under the plain URL.
-const PHONE_CSS = 'css/phone.css?v=53';
+const PHONE_CSS = 'css/phone.css?v=54';
 // Same reason for the injected scripts: a versioned URL skips the CDN cache.
-const ASSET_V = '?v=54';
+const ASSET_V = '?v=55';
 const CORE = [
     './',
     'manifest.json',
     'css/styles.css',
     'css/performance.css',
+    'css/professional.css',
     'css/phone.css',
+    'css/phone-tools.css',
+    'css/page-fast.css',
     'css/sidebar.css',
     'css/access.css',
     'js/main.js',
@@ -47,6 +50,10 @@ async function addSiteFiles(res, url) {
     // Skip drawing off-screen blocks: lighter pages on phones.
     if (!html.includes('css/page-fast.css')) {
         html = html.replace('</head>', '<link rel="stylesheet" href="css/page-fast.css"></head>');
+    }
+    // Shared professional UI layer (including builder pages without main.js).
+    if (!html.includes('css/professional.css')) {
+        html = html.replace('</head>', '<link rel="stylesheet" href="css/professional.css"></head>');
     }
     // Phone app shell: the page fits every phone size.
     if (!html.includes('css/phone.css')) {

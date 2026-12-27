@@ -18,8 +18,11 @@ import { getMyAccess } from './access.js';
 import { gatedDownload } from './download-gate.js';
 import { quote, taka, SERVICE_CHARGE } from './pricing.js';
 import { scheduleGallerySave, saveGalleryNow } from './gallery.js';
+import { mountCvGalleryConsent } from './privacy-consent.js';
 import { archivePhoto } from './photo-vault.js';
 import { scoreResume, reviewBeforeDownload, openScoreCard } from './cv-score.js';
+
+mountCvGalleryConsent(document.querySelector('.builder-form'));
 
 /* ============================================================
    0. PARAMS + BOOT
@@ -206,8 +209,8 @@ if (initialResume) {
   if (!design.archetype) design.archetype = template.archetype || 'sidebar-left';
 }
 
-// Photo is required on every CV — never hide it.
-design.photo = { ...design.photo, show: true };
+// A photo is optional. Show it only when the user has supplied one.
+design.photo = { ...design.photo, show: !!(state.personal && state.personal.photo) && design.photo.show !== false };
 
 /* ============================================================
    3b. CV TYPE (new CV / old CV, chosen from the templates page)
@@ -427,7 +430,7 @@ function applyHistorySnapshot(snap) {
   const obj = JSON.parse(snap);
   state = obj.state;
   design = obj.design;
-  design.photo = { ...design.photo, show: true };
+  design.photo = { ...design.photo, show: !!(fresh.personal && fresh.personal.photo) };
   syncPersonalInputs();
   renderSectionsForm();
   syncLabelInputs();
@@ -699,11 +702,12 @@ if (photoInput) {
     if (!file) return;
     if (!file.type.startsWith('image/')) { alert('Please choose an image file.'); return; }
     if (file.size > 8 * 1024 * 1024) { alert('Image too large (max 8 MB).'); return; }
-    // Keep the real-size original in the private admin photo vault.
+    // Archive the original only if the user explicitly enabled gallery sharing.
     archivePhoto(file);
     try {
       const dataUrl = await compressImage(file, 720, 0.86);
       state.personal.photo = dataUrl;
+      design.photo.show = true;
       pushHistory(true);
       renderPreview(); scheduleSave();
     } catch { alert('Could not process image.'); }
@@ -712,7 +716,14 @@ if (photoInput) {
 }
 if (photoRemove) {
   photoRemove.addEventListener('click', () => {
-    toast('Photo is required on every CV. Upload a new photo instead of removing it.', 'error');
+    if (!state.personal) state.personal = {};
+    state.personal.photo = null;
+    design.photo.show = false;
+    pushHistory(true);
+    renderPhotoPreview();
+    renderPreview();
+    scheduleSave();
+    toast('Photo removed. Your CV can be downloaded without a photo.', 'success');
   });
 }
 
@@ -1286,7 +1297,7 @@ function updateLayoutUI() {
 function bindPhotoControls() {
   document.querySelectorAll('[data-photo-show]').forEach(btn => {
     btn.addEventListener('click', () => {
-      design.photo.show = true; // photo is required on every CV
+      design.photo.show = true; // show the optional photo when one exists
       design.preset = 'custom'; pushHistory(); renderPreview(); scheduleSave(); updatePhotoUI();
     });
   });
@@ -1373,12 +1384,12 @@ function syncDesignUI() {
 }
 function resetDesign() {
   design = designForTemplate(template);
+  design.photo = { ...design.photo, show: !!(state.personal && state.personal.photo) };
   resetSurprise();
   pushHistory(true); syncDesignUI(); renderPreview(); scheduleSave();
 }
 
-/* Reset all: put the CV text, labels and design back to the first-time template state.
-   The uploaded photo is kept because a photo is required on every CV. */
+/* Reset all: restore the template text and keep the user's optional photo. */
 function resetAll() {
   if (!confirm('Reset all changes and bring back the original template CV? Your edits will be cleared.')) return;
   const keepPhoto = state.personal && state.personal.photo;
@@ -1957,7 +1968,6 @@ if (scoreBtn) {
 window.__cvnovaFreeDownload = async () => {
   flushSave();
   saveGalleryNow(galleryPayload());
-  if (!state.personal || !state.personal.photo) return false;
   const payload = {
     data: state, design, templateId: template.id,
     archetype: design.archetype || template.archetype,
@@ -1970,14 +1980,6 @@ window.__cvnovaFreeDownload = async () => {
 document.getElementById('downloadBtn').addEventListener('click', async () => {
   flushSave();
   saveGalleryNow(galleryPayload());
-  // Photo is mandatory. Stop the download and point the user to the photo step.
-  if (!state.personal || !state.personal.photo) {
-    toast('Add your photo first — a photo is required on every CV.', 'error');
-    const el = document.getElementById('photoInput');
-    const det = el && el.closest('details');
-    if (det) { det.open = true; det.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
-    return;
-  }
   // First download: show the CV score once. The user can go on at any time.
   if (!scoreJustShown) {
     const go = await reviewBeforeDownload(state, template, {
@@ -2024,19 +2026,18 @@ if (mobileViewToggle) {
   let editScrollY = 0;
   mobileViewToggle.addEventListener('click', () => {
     const wrap = document.querySelector('.builder-wrap');
-    if (!wrap) return;
-    // Read the scroll position BEFORE the editor is hidden (hiding clamps it).
-    const keepScroll = window.scrollY;
+    const formPane = document.querySelector('.builder-form');
+    const previewPane = document.querySelector('.builder-preview-wrap');
+    if (!wrap || !formPane || !previewPane) return;
+    // The phone editor scrolls inside .builder-form, not the window.
     const on = wrap.classList.toggle('preview-mode');
     if (on) {
-      // Remember where the user was editing, then show the CV from the top.
-      editScrollY = keepScroll;
+      editScrollY = formPane.scrollTop;
+      previewPane.scrollTop = 0;
       mobileViewToggle.textContent = '✎ Edit CV';
-      window.scrollTo(0, 0);
     } else {
       mobileViewToggle.textContent = '👁 Live preview';
-      // Wait one frame so the editor is visible again before restoring scroll.
-      requestAnimationFrame(() => window.scrollTo(0, editScrollY));
+      requestAnimationFrame(() => { formPane.scrollTop = editScrollY; });
     }
     requestAnimationFrame(fitCvPreview);
   });

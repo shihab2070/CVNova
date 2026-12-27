@@ -13,7 +13,6 @@ import { renderCvPreview, fitThumb } from './template-preview.js';
 import { exportResumePdf } from './pdf-export.js';
 import { saveResume } from './storage.js';
 import { buildCvFromAnswers } from './cv-autobuild.js';
-import { archivePhoto } from './photo-vault.js';
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -40,12 +39,12 @@ const T = {
     useEmail: 'আমার অ্যাকাউন্টের ইমেইল ব্যবহার করুন',
     limitToast: 'ফ্রি প্ল্যানে ১টি AI CV। আরেকটি তৈরি করতে Premium নিন।',
     createPromptShort: 'Create CV চাপুন',
-    photoAsk: 'আপনার ছবি আপলোড করুন (আবশ্যক)। ছবি দিলে CV-তে দেখা যাবে এবং অ্যাডমিন প্যানেলে সেভ হবে।',
+    photoAsk: 'ছবি দেওয়া ঐচ্ছিক। চাইলে CV-তে ছবি যোগ করুন, না চাইলে “নেই” লিখে এগিয়ে যান। ছবি admin gallery-তে স্বয়ংক্রিয়ভাবে পাঠানো হবে না।',
     photoBtn: '📷 Upload photo',
-    photoAdded: '📷 Photo added ✓',
-    photoSavedToast: 'ছবি যোগ হয়েছে এবং অ্যাডমিন প্যানেলে সেভ হয়েছে।',
-    photoUseBtn: 'এগিয়ে যেতে 📷 Upload photo বাটনে চাপুন। ছবি দেওয়া আবশ্যক।',
-    photoRequired: 'CV ডাউনলোড করতে ছবি দিতে হবে। আগে একটি ছবি আপলোড করুন।',
+    photoAdded: '📷 ছবি যোগ হয়েছে ✓',
+    photoSavedToast: 'ছবি যোগ হয়েছে। এটি admin gallery-তে স্বয়ংক্রিয়ভাবে পাঠানো হয়নি।',
+    photoUseBtn: 'ছবি দিতে 📷 Upload photo চাপুন, অথবা “নেই” লিখে এগিয়ে যান।',
+    photoRequired: 'ছবি দেওয়া ঐচ্ছিক। আপনি চাইলে ছবি ছাড়াই CV ডাউনলোড করতে পারবেন।',
     photoBad: 'একটি ছবি ফাইল বেছে নিন।',
     photoTooBig: 'ছবিটি অনেক বড়। ১২ MB-এর নিচের ছবি বেছে নিন।',
     photoFail: 'ছবিটি পড়া যায়নি। অন্য ছবি চেষ্টা করুন।',
@@ -74,12 +73,12 @@ const T = {
     useEmail: 'Use my account email',
     limitToast: 'Free plan allows 1 AI CV. Upgrade to Premium to create another.',
     createPromptShort: 'Press Create CV',
-    photoAsk: 'Please upload your photo (required). It will show on the CV and be saved for the admin.',
+    photoAsk: 'A photo is optional. Upload one if you want it on your CV, or type “None” to continue without a photo. It will not be sent to the admin gallery automatically.',
     photoBtn: '📷 Upload photo',
     photoAdded: '📷 Photo added ✓',
-    photoSavedToast: 'Photo added and saved for the admin.',
-    photoUseBtn: 'Tap 📷 Upload photo to continue. A photo is required.',
-    photoRequired: 'A photo is required to download the CV. Upload a photo first.',
+    photoSavedToast: 'Photo added. It is not automatically sent to the admin gallery.',
+    photoUseBtn: 'Tap 📷 Upload photo, or type “None” to continue without a photo.',
+    photoRequired: 'A photo is optional. You can download your CV without one.',
     photoBad: 'Please choose an image file.',
     photoTooBig: 'Photo is too large. Choose an image under 12 MB.',
     photoFail: 'Could not read that photo. Try another image.',
@@ -104,9 +103,9 @@ const STEPS = [
     ph: { bn: 'যেমন: রফিক আহমেদ', en: 'e.g. Rafiq Ahmed' }
   },
   {
-    key: 'photo', type: 'photo', label: 'Photo', icon: '📷', required: true,
-    q: { bn: 'আপনার ছবি আপলোড করুন (আবশ্যক)। ছবি দিলে CV-তে দেখা যাবে এবং অ্যাডমিন প্যানেলে সেভ হবে।', en: 'Please upload your photo (required). It will show on the CV and be saved for the admin.' },
-    ph: { bn: 'ছবি দিতে 📷 বাটনে চাপুন', en: 'Tap 📷 Upload photo' }
+    key: 'photo', type: 'photo', label: 'Photo (optional)', icon: '📷', required: false, skipAllowed: true,
+    q: { bn: 'ছবি দেওয়া ঐচ্ছিক। চাইলে আপলোড করুন, অথবা “নেই” লিখে এগিয়ে যান।', en: 'A photo is optional. Upload one if you want, or type “None” to continue.' },
+    ph: { bn: 'ছবি দিতে 📷 বাটনে চাপুন, না হলে “নেই” লিখুন', en: 'Tap 📷 Upload photo, or type “None”' }
   },
   {
     key: 'title', label: 'Job title', icon: '💼', required: true,
@@ -389,12 +388,12 @@ async function submitAnswer(rawInput) {
   const step = STEPS[stepIndex];
   if (!step) return;
 
-  if (step.type === 'photo') {
+  if (step.type === 'photo' && !isSkip(raw)) {
     toast(tx('photoUseBtn'), 'error');
     return;
   }
 
-  let answer = raw;
+  let answer = step.type === 'photo' && isSkip(raw) ? '' : raw;
   if (step.key === 'email') {
     if (isSkip(raw)) answer = (user && user.email) || '';
     else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(raw)) {
@@ -772,21 +771,16 @@ function renderPreview() {
   requestAnimationFrame(() => fitThumb(host));
 }
 
-function hasPhoto() {
-  return !!(cvState && cvState.personal && cvState.personal.photo);
-}
-
 function updateDlBtn() {
   const btn = $('aiDlBtn');
-  if (btn) btn.disabled = !currentTemplate || !cvState || !hasPhoto() || busyDl;
+  if (btn) btn.disabled = !currentTemplate || !cvState || busyDl;
 }
 
 function updateDlNote() {
   const note = $('aiDlNote');
   if (!note) return;
   const clean = !!(aiStatus && (aiStatus.premium_active || aiStatus.is_admin));
-  const photoNote = hasPhoto() ? '' : '📷 A photo is required to download. Add your photo first. ';
-  note.innerHTML = photoNote + (clean
+  note.innerHTML = (clean
     ? 'Your plan downloads a <strong>clean A4 PDF without watermark</strong>.'
     : 'Free plan PDF includes a CVNova watermark. <a href="pricing">Upgrade to Premium</a> to remove it.');
 }
@@ -838,13 +832,12 @@ async function onChatPhotoPicked(ev) {
   chatPhotoBusy = true;
   try {
     const dataUrl = await compressImage(file);
-    archivePhoto(file); // save the real file to the admin photo vault
     answers.photo = dataUrl;
     addMessage('user', tx('photoAdded'));
     transcript.push({ role: 'user', content: tx('photoAdded') });
     stepIndex++;
     setChips([]);
-    toast(tx('photoSavedToast'), 'success');
+    toast(tx('photoAdded'), 'success');
     afterStepRecorded();
   } catch (err) {
     toast(tx('photoFail'), 'error');
@@ -864,11 +857,10 @@ async function onPhotoPicked(ev) {
     const dataUrl = await compressImage(file);
     cvState.personal.photo = dataUrl;
     answers.photo = dataUrl;
-    archivePhoto(file); // save the real file to the admin photo vault
     renderPreview();
     updateDlBtn();
     updateDlNote();
-    toast('Photo added to your CV and saved for the admin.', 'success');
+    toast('Photo added to your CV. It was not automatically sent to the admin gallery.', 'success');
   } catch (err) {
     toast('Could not read that photo. Try another image.', 'error');
   }
@@ -906,7 +898,6 @@ function downloadError(res) {
 
 async function downloadPdf() {
   if (!currentTemplate || !cvState || busyDl) return;
-  if (!hasPhoto()) { toast(tx('photoRequired'), 'error'); updateDlBtn(); updateDlNote(); return; }
   const btn = $('aiDlBtn');
   const oldLabel = btn ? btn.textContent : '';
   busyDl = true;
@@ -942,7 +933,7 @@ async function downloadPdf() {
     toast('Could not download the PDF. Please try again.', 'error');
   } finally {
     busyDl = false;
-    if (btn) { btn.textContent = oldLabel || '⬇ Download A4 PDF'; btn.disabled = !currentTemplate || !cvState || !hasPhoto(); }
+    if (btn) { btn.textContent = oldLabel || '⬇ Download A4 PDF'; btn.disabled = !currentTemplate || !cvState; }
   }
 }
 
