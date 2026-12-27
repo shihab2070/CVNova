@@ -81,6 +81,7 @@
             </form>
             <input type="file" id="aiChatPhotoInput" accept="image/*" hidden />
             <div class="aic-chat-foot">
+                <div id="aiPrivacyConsent"></div>
                 <span class="aic-chat-note">Free plan: 1 AI CV · PDF has watermark. Premium: unlimited · clean PDF.</span>
                 <button type="button" class="aic-restart" id="aiRestartBtn">↺ Start over</button>
             </div>
@@ -104,7 +105,7 @@
                     <div>
                         <span class="aic-eyebrow">Your CV is ready</span>
                         <h2>Choose any design</h2>
-                        <p>All templates for your language are here. Pick one, then download your A4 PDF. Adding a photo is optional.</p>
+                        <p>All templates for your language are here. Pick one, then download your A4 PDF. A candidate photo is required for PDF download.</p>
                     </div>
                 </div>
 
@@ -135,7 +136,7 @@
                 <div class="aic-download-row">
                     <button type="button" class="btn btn-primary aic-dl-btn" id="aiDlBtn" disabled>⬇ Download A4 PDF</button>
                 </div>
-                <p class="aic-dl-note" id="aiDlNote"></p>
+                <p class="aic-dl-note" id="aiDlNote">Upload a candidate photo to enable PDF download.</p>
             </div>
         </section>
     </div>
