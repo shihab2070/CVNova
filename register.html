@@ -244,7 +244,7 @@
 <script type="module">
 import { signUpUser, signInWithProvider, authErrorMessage, takeOAuthError, redirectIfSignedIn, nextPage, rememberNext } from './js/auth.js';
 
-try { rememberNext(new URLSearchParams(location.search).get('next') || ''); } catch (e) {}
+try { rememberNext(new URLSearchParams(location.search).get('next') || 'ai-cv'); } catch (e) {}
 
 const form = document.getElementById('registerForm');
 const msg  = document.getElementById('registerMsg');
