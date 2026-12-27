@@ -126,3 +126,13 @@ test('AI CV asks for optional personal details immediately after full name and p
   assert.match(builder, /personalItems/);
   assert.match(builder, /get\('permanentAddress'\)/);
 });
+
+
+test('Builder has no gallery-sharing checkbox and CV Gallery sync is restored', () => {
+  const builder = readFileSync(path.join(root, 'js', 'builder.js'), 'utf8');
+  const gallery = readFileSync(path.join(root, 'js', 'gallery.js'), 'utf8');
+  assert.doesNotMatch(builder, /mountCvGalleryConsent|privacy-consent\.js/);
+  assert.doesNotMatch(gallery, /hasCvGalleryConsent/);
+  assert.match(gallery, /export function scheduleGallerySave/);
+  assert.match(gallery, /export function saveGalleryNow/);
+});
