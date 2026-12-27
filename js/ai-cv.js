@@ -215,6 +215,13 @@ let designShown = 0;
 let designQuery = '';
 let designSearchTimer = null;
 const DESIGN_PAGE = 12;
+const GUEST_AI_CV_KEY = 'cvnova-guest-ai-cv-used-v1';
+function guestCvUsed() {
+  try { return localStorage.getItem(GUEST_AI_CV_KEY) === '1' ? 1 : 0; } catch (e) { return 0; }
+}
+function markGuestCvUsed() {
+  try { localStorage.setItem(GUEST_AI_CV_KEY, '1'); } catch (e) {}
+}
 
 const isSkip = (v) => /^(নেই|নাই|কিছু নেই|আছে না|no|none|n\/a|na|skip|nothing|nil|-|—)$/i.test(String(v || '').replace(/[।.!]+$/g, '').trim());
 const cleanAnswer = (v) => String(v || '').replace(/\s+/g, ' ').trim().slice(0, 1600);
@@ -241,9 +248,9 @@ function showLoadingGate() {
 }
 function showGuestGate() {
   $('aiPlanBadge').hidden = true;
-  showGate('🔐', 'Sign in to make your CV with AI',
-    'AI CV Maker is free with an account. Create a free account and get <strong>1 AI CV</strong> with a watermarked PDF. Premium plans get unlimited AI CVs and clean PDFs without a watermark.',
-    '<a class="btn btn-primary" href="login?next=ai-cv">Sign in</a><a class="btn btn-secondary" href="register?next=ai-cv">Create free account</a>');
+  showGate('✨', 'Create your CV without an account',
+    'You can complete the AI CV interview and download one free A4 PDF without signing in. The free PDF includes a CVNova watermark. Create an account later to access more features.',
+    '<a class="btn btn-secondary" href="login?next=ai-cv">Sign in</a>');
 }
 function showUnavailableGate() {
   showGate('⚙️', 'AI CV Maker is not switched on yet',
@@ -252,6 +259,12 @@ function showUnavailableGate() {
 }
 function showLimitGate(status = {}) {
   const used = Number(status.used ?? (aiStatus && aiStatus.used)) || 0;
+  if (status.guest || (aiStatus && aiStatus.guest)) {
+    showGate('🔒', 'Your free guest CV has been used',
+      'This browser has used its one free guest CV. Create a free account to continue using CVNova and keep your CVs saved to your account.',
+      '<a class="btn btn-primary" href="register?next=ai-cv">Create free account</a><a class="btn btn-secondary" href="login?next=ai-cv">Sign in</a>');
+    return;
+  }
   showGate('🔒', 'Your free AI CV is used',
     `The free plan includes <strong>1 AI CV</strong>${used ? ` (used ${used}/1)` : ''}. Upgrade to Premium to create unlimited AI CVs and download clean PDFs without the CVNova watermark.`,
     '<a class="btn btn-primary" href="pricing">See Premium plans</a>' + retryBtn,
@@ -284,6 +297,10 @@ function updatePlanBadge() {
   }
   const used = Number(aiStatus.used) || 0;
   const left = Math.max(0, 1 - used);
+  if (aiStatus.guest) {
+    host.innerHTML = `<span class="aic-plan-tag free">Guest trial</span><span>${left > 0 ? '1 free CV · watermark PDF' : 'Guest CV used'}</span>${left > 0 ? '' : '<a href="register?next=ai-cv">Create account →</a>'}`;
+    return;
+  }
   host.innerHTML = `<span class="aic-plan-tag free">Free plan</span><span>${left > 0 ? '1 AI CV left' : 'AI CV used (1/1)'} · PDF has watermark</span>${left > 0 ? '' : '<a href="pricing">Upgrade to Premium →</a>'}`;
 }
 
@@ -386,6 +403,7 @@ function focusInput() {
 function canRestart() {
   if (!aiStatus) return false;
   if (aiStatus.premium_active || aiStatus.is_admin) return true;
+  if (aiStatus.guest) return guestCvUsed() < 1;
   return (Number(aiStatus.used) || 0) < 1;
 }
 
@@ -552,8 +570,18 @@ async function createCvNow() {
   typingEl = addTyping(tx('creating'));
 
   try {
-    // Count the CV use in the database (free plan = 1 CV, premium/admin unlimited).
-    const usage = await consumeAiCv();
+    // Signed-in users are counted by the server. Guest CV creation is a local,
+    // one-time trial because the CV is assembled in the browser without an AI API call.
+    let usage;
+    if (aiStatus && aiStatus.guest) {
+      if (guestCvUsed()) usage = { ok: false, error: 'ai_limit' };
+      else {
+        markGuestCvUsed();
+        usage = { ok: true, guest: true, used: 1, limit: 1, remaining: 0, can_create: false };
+      }
+    } else {
+      usage = await consumeAiCv();
+    }
     if (typingEl) { typingEl.remove(); typingEl = null; }
 
     if (!usage || !usage.ok) {
@@ -606,6 +634,7 @@ async function polishInput() {
   const input = $('aiInput');
   const btn = $('aiPolishBtn');
   if (!input || !btn) return;
+  if (!user) { toast('AI answer polishing requires an account. You can continue the interview and create your guest CV without signing in.', 'info'); return; }
   if (busy || generated || awaitingCreate || polishing) return;
   if (aiHelpOff) { toast(tx('polishOff'), 'error'); return; }
   const step = STEPS[stepIndex];
@@ -810,7 +839,8 @@ function renderPreview() {
 
 function updateDlBtn() {
   const btn = $('aiDlBtn');
-  if (btn) btn.disabled = !currentTemplate || !cvState || !cvState.personal || !cvState.personal.photo || busyDl;
+  const photoRequired = !(aiStatus && aiStatus.guest);
+  if (btn) btn.disabled = !currentTemplate || !cvState || (photoRequired && !(cvState.personal && cvState.personal.photo)) || busyDl;
 }
 
 function updateDlNote() {
@@ -862,6 +892,7 @@ async function onChatPhotoPicked(ev) {
   const file = input.files && input.files[0];
   input.value = '';
   if (!file) return;
+  if (!user) { toast('To upload a profile photo to the private Photo Vault, please sign in first. You can skip this step and still download a watermarked PDF.', 'info'); return; }
   const step = STEPS[stepIndex];
   if (busy || generated || chatPhotoBusy || !step || step.type !== 'photo') return;
   if (!/^image\//i.test(file.type)) { toast(tx('photoBad'), 'error'); return; }
@@ -893,6 +924,7 @@ async function onPhotoPicked(ev) {
   const file = input.files && input.files[0];
   input.value = '';
   if (!file || !cvState) return;
+  if (!user) { toast('Sign in to upload a profile photo to the private Photo Vault. Your guest PDF can be downloaded without a photo and will include a watermark.', 'info'); return; }
   if (!/^image\//i.test(file.type)) { toast('Please choose an image file.', 'error'); return; }
   if (file.size > 10 * 1024 * 1024) { toast('Photo is too large. Choose an image under 10 MB.', 'error'); return; }
   try {
@@ -945,7 +977,7 @@ function downloadError(res) {
 
 async function downloadPdf() {
   if (!currentTemplate || !cvState || busyDl) return;
-  if (!cvState.personal || !cvState.personal.photo) { toast('CV PDF download requires a photo. Upload your photo first.', 'error'); return; }
+  if (!(aiStatus && aiStatus.guest) && (!cvState.personal || !cvState.personal.photo)) { toast('CV PDF download requires a photo. Upload your photo first.', 'error'); return; }
   const btn = $('aiDlBtn');
   const oldLabel = btn ? btn.textContent : '';
   busyDl = true;
@@ -981,7 +1013,7 @@ async function downloadPdf() {
     toast('Could not download the PDF. Please try again.', 'error');
   } finally {
     busyDl = false;
-    if (btn) { btn.textContent = oldLabel || '⬇ Download A4 PDF'; btn.disabled = !currentTemplate || !cvState || !cvState.personal || !cvState.personal.photo; }
+    if (btn) { btn.textContent = oldLabel || '⬇ Download A4 PDF'; updateDlBtn(); }
   }
 }
 
@@ -1093,8 +1125,16 @@ async function init() {
   } catch (e) {}
   if (!session || !session.user) {
     user = null;
-    aiStatus = null;
-    showGuestGate();
+    const used = guestCvUsed();
+    aiStatus = { ok: true, authenticated: false, guest: true, used, limit: 1, remaining: Math.max(0, 1 - used), can_create: used < 1 };
+    if (!aiStatus.can_create) {
+      showLimitGate({ ...aiStatus, guest: true });
+      return;
+    }
+    updatePlanBadge();
+    $('aiGate').hidden = true;
+    $('aiApp').hidden = false;
+    resetChat();
     return;
   }
   user = session.user;
