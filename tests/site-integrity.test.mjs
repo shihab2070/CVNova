@@ -124,7 +124,7 @@ test('AI CV asks for optional personal details immediately after full name and p
   assert.match(aiScript, /stepLabel\(s\)/);
   assert.match(builder, /type: 'personal'/);
   assert.match(builder, /personalItems/);
-  assert.match(builder, /get\('permanentAddress'\)/);
+  assert.match(builder, /permanentAddress: 'স্থায়ী ঠিকানা'/);
 });
 
 
