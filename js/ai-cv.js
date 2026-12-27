@@ -1071,6 +1071,7 @@ function resetChat() {
   if (restart) restart.disabled = false;
 
   updatePlanBadge();
+  updateDlNote();
   addMessage('assistant', tx('greet'));
   askCurrent();
 }
