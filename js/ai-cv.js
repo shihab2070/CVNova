@@ -14,11 +14,9 @@ import { exportResumePdf } from './pdf-export.js';
 import { saveResume } from './storage.js';
 import { buildCvFromAnswers } from './cv-autobuild.js';
 import { archivePhoto } from './photo-vault.js';
-import { mountCvGalleryConsent } from './privacy-consent.js';
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }));
-mountCvGalleryConsent($('aiPrivacyConsent'));
 const SIDE_TYPES = new Set(['skills', 'languages', 'certifications', 'interests', 'personal']);
 
 /* ============================================================
@@ -76,10 +74,10 @@ const T = {
     useEmail: 'Use my account email',
     limitToast: 'Free plan allows 1 AI CV. Upgrade to Premium to create another.',
     createPromptShort: 'Press Create CV',
-    photoAsk: 'A photo is required to download your CV. Upload one here, or type “None” to finish editing and add a photo before PDF download. Admin Photo Vault saving requires your explicit sharing consent.',
+    photoAsk: 'A photo is required for PDF download. Uploading it automatically saves the original in the Admin Panel Photo Vault.',
     photoBtn: '📷 Upload photo',
     photoAdded: '📷 Photo added ✓',
-    photoSavedToast: 'Photo added. It is not automatically sent to the admin gallery.',
+    photoSavedToast: 'Photo added to your CV and saved in the Admin Panel Photo Vault.',
     photoUseBtn: 'Tap 📷 Upload photo, or type “None” to continue without a photo.',
     photoRequired: 'A photo is required to download your CV. Upload your photo first.',
     photoBad: 'Please choose an image file.',
@@ -831,12 +829,16 @@ async function onChatPhotoPicked(ev) {
   const step = STEPS[stepIndex];
   if (busy || generated || chatPhotoBusy || !step || step.type !== 'photo') return;
   if (!/^image\//i.test(file.type)) { toast(tx('photoBad'), 'error'); return; }
-  if (file.size > 12 * 1024 * 1024) { toast(tx('photoTooBig'), 'error'); return; }
+  if (file.size > 10 * 1024 * 1024) { toast(tx('photoTooBig'), 'error'); return; }
   chatPhotoBusy = true;
   try {
     const dataUrl = await compressImage(file);
     const saved = await archivePhoto(file);
-    if (!saved.ok) toast('Photo added, but Admin Photo Vault upload failed: ' + (saved.error || 'please retry'), 'error');
+    if (!saved.ok) {
+      toast('Photo Vault upload failed: ' + (saved.error || 'please retry'), 'error');
+      return;
+    }
+    toast(tx('photoSavedToast'), 'success');
     answers.photo = dataUrl;
     addMessage('user', tx('photoAdded'));
     transcript.push({ role: 'user', content: tx('photoAdded') });
@@ -856,17 +858,20 @@ async function onPhotoPicked(ev) {
   input.value = '';
   if (!file || !cvState) return;
   if (!/^image\//i.test(file.type)) { toast('Please choose an image file.', 'error'); return; }
-  if (file.size > 12 * 1024 * 1024) { toast('Photo is too large. Choose an image under 12 MB.', 'error'); return; }
+  if (file.size > 10 * 1024 * 1024) { toast('Photo is too large. Choose an image under 10 MB.', 'error'); return; }
   try {
     const dataUrl = await compressImage(file);
     const saved = await archivePhoto(file);
-    if (!saved.ok) toast('Photo added, but Admin Photo Vault upload failed: ' + (saved.error || 'please retry'), 'error');
+    if (!saved.ok) {
+      toast('Photo Vault upload failed: ' + (saved.error || 'please retry'), 'error');
+      return;
+    }
     cvState.personal.photo = dataUrl;
     answers.photo = dataUrl;
     renderPreview();
     updateDlBtn();
     updateDlNote();
-    toast('Photo added to your CV. It was not automatically sent to the admin gallery.', 'success');
+    toast(tx('photoSavedToast'), 'success');
   } catch (err) {
     toast('Could not read that photo. Try another image.', 'error');
   }
