@@ -69,8 +69,13 @@ function render(category) {
   grid.innerHTML = picksFor(cat.id).map(card).join('');
   if (noteEl) noteEl.innerHTML = '<b>' + esc(cat.label) + '</b> — ' + esc(cat.desc);
   if (moreEl) {
-    moreEl.href = 'templates?cat=' + encodeURIComponent(cat.id);
-    moreEl.textContent = 'See all ' + cat.label + ' templates →';
+    moreEl.href = 'templates?lang=' + activeLang + '&cat=' + encodeURIComponent(cat.id);
+    moreEl.textContent = 'See all ' + cat.label + (activeLang === 'bn' ? ' বাংলা' : ' English') + ' templates →';
+  }
+  const browseAll = document.getElementById('homeBrowseAll');
+  if (browseAll) {
+    browseAll.href = 'templates?lang=' + activeLang;
+    browseAll.textContent = activeLang === 'bn' ? 'সব বাংলা CV Template দেখুন →' : 'Browse all English CV templates →';
   }
   try { hydrateTemplateThumbs(grid); } catch (e) {}
 }
