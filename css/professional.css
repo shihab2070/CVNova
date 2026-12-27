@@ -1,0 +1,92 @@
+/* CVNova professional UI refresh
+   Loaded after the existing page styles. Keep this file presentation-only. */
+:root {
+  --cvn-brand: #5146e5;
+  --cvn-brand-strong: #4338ca;
+  --cvn-ink: #111827;
+  --cvn-muted: #64748b;
+  --cvn-line: rgba(148, 163, 184, .24);
+  --cvn-glass: rgba(255, 255, 255, .82);
+  --cvn-soft-shadow: 0 14px 38px rgba(15, 23, 42, .075);
+  --cvn-card-radius: 20px;
+}
+html { scroll-padding-top: 88px; }
+body {
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+::selection { color: #fff; background: var(--cvn-brand); }
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 3px solid rgba(99, 102, 241, .72);
+  outline-offset: 3px;
+}
+:where(button, .btn, [role="button"]) { -webkit-tap-highlight-color: transparent; }
+.btn {
+  min-height: 44px;
+  font-weight: 650;
+  letter-spacing: -.01em;
+  transition: transform .18s ease, box-shadow .2s ease, background-color .2s ease, border-color .2s ease;
+}
+.btn-primary {
+  background-image: linear-gradient(135deg, #5b5ce2 0%, #7956e8 100%);
+  box-shadow: 0 8px 20px rgba(91, 92, 226, .20);
+}
+.btn-primary:hover {
+  box-shadow: 0 13px 28px rgba(91, 92, 226, .27);
+}
+.btn-secondary, .btn-ghost { transition: transform .18s ease, box-shadow .2s ease, background .2s ease; }
+:where(.feature-card, .template-card, .step, .home-perk, .pricing-card, .testimonial-card, .faq-item, .cv-start-card) {
+  transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease;
+}
+:where(.feature-card, .template-card, .step, .pricing-card, .testimonial-card, .faq-item, .cv-start-card):hover {
+  box-shadow: var(--cvn-soft-shadow);
+}
+:where(input:not([type="checkbox"]):not([type="radio"]), textarea, select) {
+  max-width: 100%;
+  border-color: var(--cvn-line);
+  border-radius: 12px;
+}
+:where(input:not([type="checkbox"]):not([type="radio"]), textarea, select):focus {
+  border-color: rgba(99, 102, 241, .72);
+  box-shadow: 0 0 0 4px rgba(99, 102, 241, .10);
+}
+:where(.section-head, .page-header) p { text-wrap: pretty; }
+:where(.hero, .page-header, .cta-band) { isolation: isolate; }
+img { height: auto; }
+@media (hover: hover) and (pointer: fine) {
+  .feature-card:hover, .step:hover, .cv-start-card:hover { transform: translateY(-4px); }
+  .template-card:hover { transform: translateY(-5px); }
+}
+@media (max-width: 768px) {
+  html { scroll-padding-top: 72px; }
+  .container { padding-left: 18px; padding-right: 18px; }
+  .section { padding-top: 56px; padding-bottom: 56px; }
+  .section-sm { padding-top: 44px; padding-bottom: 44px; }
+  .section-head { margin-bottom: 30px; }
+  .hero { padding-top: 52px; padding-bottom: 42px; }
+  .hero-actions { gap: 10px; }
+  .hero-actions .btn { flex: 1 1 160px; }
+  .stats-band { padding: 32px 20px; }
+  .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 14px; }
+  .stat-num { font-size: clamp(1.7rem, 7vw, 2.25rem); }
+  .feature-grid, .steps { grid-template-columns: 1fr; }
+  .template-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  .template-preview { padding: 14px; }
+  .template-info { gap: 8px; padding: 12px; }
+  .btn-lg { min-height: 48px; padding: 13px 20px; }
+}
+@media (max-width: 420px) {
+  .container { padding-left: 14px; padding-right: 14px; }
+  .template-grid { gap: 10px; }
+  .template-info .name { font-size: .84rem; }
+  .template-info .cat { font-size: .7rem; }
+  .hero-actions .btn { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
