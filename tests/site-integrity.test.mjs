@@ -148,7 +148,7 @@ test('AI CV Maker supports a guest trial with a watermarked PDF and signup retur
   assert.match(aiScript, /markGuestCvUsed\(\)/);
   assert.match(aiScript, /watermark: true/);
   assert.match(aiScript, /if \(!session \|\| !session\.user\)/);
-  assert.match(aiScript, /photoRequired = !\(aiStatus && aiStatus\.guest\)/);
+  assert.match(aiScript, /btn\.disabled = !currentTemplate \|\| !cvState \|\| !\(cvState\.personal && cvState\.personal\.photo\)/);
   assert.match(registerPage, /rememberNext\(new URLSearchParams\(location\.search\)\.get\('next'\) \|\| 'ai-cv'\)/);
   assert.match(homePage, /href="ai-cv" class="btn btn-primary btn-lg"/);
 });
