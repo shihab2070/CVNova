@@ -14,6 +14,17 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
 }[c]));
 
+const BN_TOPICS = {
+  modern: ['আধুনিক CV', 'পরিষ্কার ও সমসাময়িক ডিজাইন, আধুনিক কর্মক্ষেত্রের জন্য।'],
+  professional: ['প্রফেশনাল CV', 'কর্পোরেট, ব্যাংক, ফাইন্যান্স ও অফিসের চাকরির জন্য।'],
+  minimal: ['মিনিমাল CV', 'সহজ, পরিচ্ছন্ন এবং পড়তে সুবিধাজনক ডিজাইন।'],
+  creative: ['ক্রিয়েটিভ CV', 'ডিজাইন, মার্কেটিং ও পোর্টফোলিওভিত্তিক কাজের জন্য।'],
+  executive: ['এক্সিকিউটিভ CV', 'সিনিয়র পদ, নেতৃত্ব ও ম্যানেজমেন্টের জন্য।'],
+  student: ['স্টুডেন্ট ও ফ্রেশার CV', 'শিক্ষার্থী, নতুন গ্র্যাজুয়েট ও প্রথম চাকরির জন্য।'],
+  academic: ['একাডেমিক CV', 'শিক্ষকতা, গবেষণা ও উচ্চশিক্ষার জন্য।'],
+  ats: ['ATS-Friendly CV', 'নিয়োগ সফটওয়্যারে সহজে পড়ার উপযোগী সরল ডিজাইন।']
+};
+
 function isBase(t) {
   return !/^(bd|en|bk|bn)-/.test(t.id);
 }
@@ -25,7 +36,6 @@ function picksFor(category) {
     .filter(t => t.category === category && (t.lang || 'en') === activeLang && isBase(t))
     .sort((a, b) => (b.popularity || 0) - (a.popularity || 0));
 
-  // Show a balanced preview: four popular designs with different layouts.
   const selected = [];
   const layouts = new Set();
   for (const template of list) {
@@ -42,34 +52,42 @@ function picksFor(category) {
 }
 
 function card(template) {
+  const name = activeLang === 'bn' ? 'প্রিভিউ' : 'Preview';
+  const use = activeLang === 'bn' ? 'ব্যবহার করুন' : 'Use template';
+  const category = activeLang === 'bn' ? (BN_TOPICS[template.category]?.[0] || template.categoryLabel) : template.categoryLabel;
+  const popularity = template.popularity >= 95
+    ? (activeLang === 'bn' ? ' · সেরা পছন্দ' : ' · Top pick')
+    : template.popularity >= 85 ? (activeLang === 'bn' ? ' · জনপ্রিয়' : ' · Popular') : '';
   return `
     <article class="template-card home-topic-card" data-preview-tpl="${esc(template.id)}"
-      tabindex="0" role="button" aria-label="Preview ${esc(template.name)} template">
+      tabindex="0" role="button" aria-label="${esc(name)}: ${esc(template.name)}">
       <div class="tpl-thumb" data-tpl-id="${esc(template.id)}">
-        <span class="tpl-live-badge">Live preview</span>
-        <span class="tpl-zoom-hint">Click to see full CV</span>
+        <span class="tpl-live-badge">${activeLang === 'bn' ? 'লাইভ প্রিভিউ' : 'Live preview'}</span>
+        <span class="tpl-zoom-hint">${activeLang === 'bn' ? 'সম্পূর্ণ CV দেখতে ক্লিক করুন' : 'Click to see full CV'}</span>
       </div>
       <div class="template-info">
         <div>
           <div class="name">${esc(template.name)}</div>
-          <div class="cat">${esc(template.categoryLabel)} · ${activeLang === 'bn' ? 'বাংলা' : 'English'}</div>
+          <div class="cat">${esc(category)} · ${activeLang === 'bn' ? 'বাংলা' : 'English'}</div>
         </div>
-        <span class="tpl-pop">★ ${esc(template.popularity)}${template.popularity >= 95 ? ' · Top pick' : template.popularity >= 85 ? ' · Popular' : ''}</span>
+        <span class="tpl-pop">★ ${esc(template.popularity)}${popularity}</span>
       </div>
       <div class="template-cta">
-        <button type="button" class="btn btn-secondary btn-sm" data-preview-tpl="${esc(template.id)}">Preview</button>
-        <a href="builder?t=${encodeURIComponent(template.id)}" class="btn btn-primary btn-sm">Use template</a>
+        <button type="button" class="btn btn-secondary btn-sm" data-preview-tpl="${esc(template.id)}">${name}</button>
+        <a href="builder?t=${encodeURIComponent(template.id)}" class="btn btn-primary btn-sm">${use}</a>
       </div>
     </article>`;
 }
 
 function renderTopics() {
   if (!topicsEl) return;
-
   const languageTemplates = TEMPLATES.filter(t => (t.lang || 'en') === activeLang);
   topicsEl.innerHTML = CATEGORIES.map(category => {
     const count = languageTemplates.filter(t => t.category === category.id).length;
     const templates = picksFor(category.id);
+    const topic = activeLang === 'bn'
+      ? (BN_TOPICS[category.id] || [category.label, category.desc])
+      : [category.heading, category.desc];
     return `
       <section class="home-topic-section" aria-labelledby="home-topic-${esc(category.id)}">
         <div class="home-topic-heading">
@@ -77,18 +95,16 @@ function renderTopics() {
             <span class="home-topic-kicker">${activeLang === 'bn' ? 'বিষয়ভিত্তিক CV সংগ্রহ' : 'CURATED CV COLLECTION'}</span>
             <h3 id="home-topic-${esc(category.id)}">
               <span class="home-topic-icon" aria-hidden="true">${category.icon}</span>
-              ${esc(activeLang === 'bn' ? category.label : category.heading)}
+              ${esc(topic[0])}
             </h3>
-            <p>${esc(category.desc)}</p>
+            <p>${esc(topic[1])}</p>
           </div>
           <a class="home-topic-all" href="templates?lang=${activeLang}&amp;cat=${encodeURIComponent(category.id)}">
             ${activeLang === 'bn' ? 'সব দেখুন' : 'View all'} <span aria-hidden="true">→</span>
             <small>${count.toLocaleString()} ${activeLang === 'bn' ? 'টি ডিজাইন' : 'designs'}</small>
           </a>
         </div>
-        <div class="template-grid home-topic-card-grid">
-          ${templates.map(card).join('')}
-        </div>
+        <div class="template-grid home-topic-card-grid">${templates.map(card).join('')}</div>
       </section>`;
   }).join('');
 
@@ -99,8 +115,6 @@ function renderTopics() {
 
 function init() {
   if (!topicsEl) return;
-
-  // Keep the existing language controls, but show every topic simultaneously.
   topicsEl.removeAttribute('role');
   topicsEl.setAttribute('aria-label', 'CV templates grouped by topic');
   if (legacyGrid) legacyGrid.hidden = true;
@@ -142,7 +156,6 @@ function init() {
     button.classList.toggle('active', selected);
     button.setAttribute('aria-pressed', selected ? 'true' : 'false');
   });
-
   renderTopics();
 }
 
