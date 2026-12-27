@@ -76,12 +76,12 @@ const T = {
     useEmail: 'Use my account email',
     limitToast: 'Free plan allows 1 AI CV. Upgrade to Premium to create another.',
     createPromptShort: 'Press Create CV',
-    photoAsk: 'A photo is optional. Upload one if you want it on your CV, or type “None” to continue without a photo. It will not be sent to the admin gallery automatically.',
+    photoAsk: 'A photo is required to download your CV. Upload one here, or type “None” to finish editing and add a photo before PDF download. Admin Photo Vault saving requires your explicit sharing consent.',
     photoBtn: '📷 Upload photo',
     photoAdded: '📷 Photo added ✓',
     photoSavedToast: 'Photo added. It is not automatically sent to the admin gallery.',
     photoUseBtn: 'Tap 📷 Upload photo, or type “None” to continue without a photo.',
-    photoRequired: 'A photo is optional. You can download your CV without one.',
+    photoRequired: 'A photo is required to download your CV. Upload your photo first.',
     photoBad: 'Please choose an image file.',
     photoTooBig: 'Photo is too large. Choose an image under 12 MB.',
     photoFail: 'Could not read that photo. Try another image.',
@@ -107,7 +107,7 @@ const STEPS = [
   },
   {
     key: 'photo', type: 'photo', label: 'Photo (optional)', icon: '📷', required: false, skipAllowed: true,
-    q: { bn: 'ছবি দেওয়া ঐচ্ছিক। চাইলে আপলোড করুন, অথবা “নেই” লিখে এগিয়ে যান।', en: 'A photo is optional. Upload one if you want, or type “None” to continue.' },
+    q: { bn: 'PDF ডাউনলোড করতে ছবি আবশ্যক। চাইলে এখন আপলোড করুন, অথবা “নেই” লিখে পরে যোগ করুন।', en: 'A photo is required for PDF download. Upload one now, or type “None” and add it before downloading.' },
     ph: { bn: 'ছবি দিতে 📷 বাটনে চাপুন, না হলে “নেই” লিখুন', en: 'Tap 📷 Upload photo, or type “None”' }
   },
   {
