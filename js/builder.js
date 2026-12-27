@@ -18,11 +18,9 @@ import { getMyAccess } from './access.js';
 import { gatedDownload } from './download-gate.js';
 import { quote, taka, SERVICE_CHARGE } from './pricing.js';
 import { scheduleGallerySave, saveGalleryNow } from './gallery.js';
-import { mountCvGalleryConsent } from './privacy-consent.js';
 import { archivePhoto } from './photo-vault.js';
 import { scoreResume, reviewBeforeDownload, openScoreCard } from './cv-score.js';
 
-mountCvGalleryConsent(document.querySelector('.builder-form'));
 
 /* ============================================================
    0. PARAMS + BOOT
