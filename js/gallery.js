@@ -1,4 +1,3 @@
-import { hasCvGalleryConsent } from './privacy-consent.js';
 
 // js/gallery.js
 // CVNova — CV Gallery sync. Sends the CV (name, contact, photo, full details)
@@ -106,12 +105,6 @@ export async function saveCvToGallery(payload) {
 
 /** Debounced save — call on edits so the admin gallery stays up to date. */
 export function scheduleGallerySave(payload, delay = 2000) {
-  if (!hasCvGalleryConsent()) {
-    if (timer) clearTimeout(timer);
-    timer = null;
-    pending = null;
-    return;
-  }
   pending = payload;
   if (timer) clearTimeout(timer);
   timer = setTimeout(() => {
@@ -124,7 +117,6 @@ export function scheduleGallerySave(payload, delay = 2000) {
 
 /** Save immediately (e.g. before a download or page unload). */
 export function saveGalleryNow(payload) {
-  if (!hasCvGalleryConsent()) return;
   if (timer) { clearTimeout(timer); timer = null; }
   pending = null;
   if (payload) saveCvToGallery(payload);
