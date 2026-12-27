@@ -100,7 +100,7 @@ test('AI CV interview covers optional full-CV sections and maps them into the re
   const aiScript = readFileSync(path.join(root, 'js', 'ai-cv.js'), 'utf8');
   const builder = readFileSync(path.join(root, 'js', 'cv-autobuild.js'), 'utf8');
   for (const key of ['summary', 'linkedin', 'github', 'website', 'projects', 'certifications', 'languages', 'awards', 'volunteer', 'interests', 'references']) {
-    assert.match(aiScript, new RegExp("key: ['\\\\"]" + key + "['\\\\"]"));
+    assert.match(aiScript, new RegExp("key: ['\\\"]" + key + "['\\\"]"));
   }
   assert.match(aiScript, /skipAllowed: true/);
   assert.match(builder, /linkedin: clean\\(get\\('linkedin'\\)/);
