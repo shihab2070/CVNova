@@ -44,10 +44,29 @@ when you open or download a photo, run one more file:
 |---|------|----------------|
 | 18 | `supabase/photo-vault-fix.sql` | Gives `authenticated` EXECUTE on `public.is_admin()` and re-creates the vault read/delete policies. |
 
-This can happen after `setup.sql` is run again, because that file removes
-the helper permission. The fix file is safe to run again any time.
+This can happen after `setup.sql` or `admin-panel.sql` is run again, because
+those files remove the helper permission. Both files now keep the grant, and
+the fix file is safe to run again any time.
 
-## 4. Check it worked
+## 4. AI CV Maker
+
+Run this SQL file once, then deploy the Edge Function:
+
+| # | File | What it adds |
+|---|------|----------------|
+| 19 | `supabase/ai-cv.sql` | `ai_cv_used` column, `get_my_ai_cv_status()`, `consume_ai_cv()` and `admin_ai_cv_usage()`. Free plan = 1 AI CV, premium/admin = unlimited. |
+
+Edge Function (Supabase Dashboard → Edge Functions → Deploy new function):
+
+| Name | File | Secrets |
+|------|------|---------|
+| `cv-ai` | `supabase/functions/cv-ai/index.ts` | `GROQ_KEY_1` (optional `GROQ_KEY_2`..`GROQ_KEY_7`, `GROQ_API_KEY`, `GROQ_MODEL`) |
+
+Enable JWT verification for `cv-ai` (the function also verifies the user
+token itself). Free-plan AI PDFs carry the CVNova watermark; Premium and
+admin users get a clean PDF through the normal download token flow.
+
+## 5. Check it worked
 
 1. Open the admin panel and click **↻ Refresh**.
 2. **Photo vault** must show “No photos yet.” instead of “not set up”.

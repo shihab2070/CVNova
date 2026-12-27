@@ -547,6 +547,20 @@ export async function getMyPremiumRequest(id) {
   } catch (err) { return null; }
 }
 
+/** AI CV Maker: current user's allowance (1 free AI CV, unlimited for premium/admin). */
+export async function getAiCvStatus() {
+  try {
+    const { data, error } = await supabase.rpc('get_my_ai_cv_status');
+    if (error) {
+      if (isMissingFunction(error)) return { ok: false, error: 'unavailable' };
+      return { ok: false, error: 'network', message: error.message || '' };
+    }
+    return data && typeof data === 'object' ? data : { ok: false, error: 'network' };
+  } catch (err) {
+    return { ok: false, error: 'network', message: (err && err.message) || '' };
+  }
+}
+
 /** Admin: last IP and visit count for each signed-in user. */
 export async function adminUserActivity() {
   const { data, error } = await supabase.rpc('admin_user_activity');

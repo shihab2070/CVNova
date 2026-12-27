@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+<meta name="theme-color" content="#0f172a" media="(prefers-color-scheme: dark)" />
+<title>AI CV Maker — CVNova</title>
+<meta name="description" content="Answer a few simple questions in Bangla or English. CVNova AI builds your full CV, you pick a design, and download an A4 PDF." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..800&family=Noto+Sans+Bengali:wght@400..700&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@400;500;600;700&family=Montserrat:wght@400;500;600;700&family=DM+Sans:wght@400;500;700&family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=Source+Sans+3:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700&family=Manrope:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600;700;800&family=Merriweather:wght@400;700&family=Lora:wght@400;500;600;700&family=Cormorant+Garamond:wght@400;500;600;700&family=Libre+Baskerville:wght@400;700&family=Roboto+Slab:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Hind+Siliguri:wght@400;500;600;700&family=Noto+Serif+Bengali:wght@400;500;600;700&family=Baloo+Da+2:wght@400;500;600;700&family=Anek+Bangla:wght@400;500;600;700&family=Tiro+Bangla&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="css/styles.css" />
+<link rel="stylesheet" href="css/sidebar.css" data-sidebar-css="" />
+<link rel="stylesheet" href="css/access.css" data-access-css="" />
+<link rel="stylesheet" href="css/cv-archetypes.css" />
+<link rel="stylesheet" href="css/performance.css" />
+<link rel="stylesheet" href="css/ai-cv.css" />
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%236366f1'/%3E%3Cstop offset='1' stop-color='%238b5cf6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect rx='22' width='100' height='100' fill='url(%23g)'/%3E%3Ctext x='50' y='66' text-anchor='middle' font-family='Inter,Arial' font-size='46' font-weight='800' fill='white'%3ECV%3C/text%3E%3C/svg%3E" />
+<link rel="manifest" href="manifest.json" />
+<script>
+(function () {
+    try {
+        var t = localStorage.getItem('cvnova-theme');
+        var dark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        if (t === 'dark' || ((!t || t === 'system') && dark)) document.documentElement.setAttribute('data-theme', 'dark');
+        else if (t === 'light') document.documentElement.setAttribute('data-theme', 'light');
+        else if (t === 'system' && !dark) document.documentElement.setAttribute('data-theme', 'light');
+    } catch (e) {}
+})();
+</script>
+<script src="js/human-check.js"></script>
+</head>
+<body class="page-app page-ai-cv">
+
+<main class="aic-wrap">
+    <header class="aic-hero">
+        <div>
+            <span class="aic-eyebrow">✨ AI CV Maker</span>
+            <h1>Tell us about you. <span class="aic-grad">AI writes your CV.</span></h1>
+            <p>Answer a few simple questions in Bangla or English. AI builds your full CV, you pick a design, then download an A4 PDF.</p>
+        </div>
+        <div class="aic-plan" id="aiPlanBadge" hidden></div>
+    </header>
+
+    <div id="aiGate" class="aic-gate" aria-live="polite">
+        <div class="aic-gate-card">
+            <div class="aic-gate-ico" aria-hidden="true">✨</div>
+            <h2>Checking your account…</h2>
+            <p>Please wait a moment.</p>
+        </div>
+    </div>
+
+    <div id="aiApp" class="aic-grid" hidden>
+        <section class="aic-card aic-chat" aria-label="AI CV interview">
+            <div class="aic-chat-top">
+                <div class="aic-bot">
+                    <span class="aic-bot-ico" aria-hidden="true">✨</span>
+                    <div>
+                        <strong>CVNova AI</strong>
+                        <span id="aiChatHint">Answer in Bangla or English</span>
+                    </div>
+                </div>
+                <div class="aic-lang" role="group" aria-label="Chat language">
+                    <button type="button" class="aic-lang-btn on" data-lang="bn" aria-pressed="true">বাংলা</button>
+                    <button type="button" class="aic-lang-btn" data-lang="en" aria-pressed="false">English</button>
+                </div>
+            </div>
+
+            <div class="aic-messages" id="aiMessages" aria-live="polite"></div>
+
+            <div class="aic-chips" id="aiChips"></div>
+
+            <form class="aic-input-row" id="aiForm" autocomplete="off">
+                <textarea id="aiInput" rows="1" maxlength="1600" placeholder="আপনার উত্তর লিখুন…" aria-label="Your answer"></textarea>
+                <button type="submit" class="btn btn-primary btn-sm" id="aiSendBtn">Send</button>
+            </form>
+            <div class="aic-chat-foot">
+                <span class="aic-chat-note">Free plan: 1 AI CV · PDF has watermark. Premium: unlimited · clean PDF.</span>
+                <button type="button" class="aic-restart" id="aiRestartBtn">↺ Start over</button>
+            </div>
+        </section>
+
+        <section class="aic-card aic-result" aria-label="Your CV">
+            <div id="aiProgress" class="aic-progress">
+                <span class="aic-eyebrow">AI interview</span>
+                <h2>A few quick questions</h2>
+                <p>Answer in Bangla or English. Step 1 of 9.</p>
+                <div class="aic-steps"></div>
+            </div>
+
+            <div id="aiResultBox" class="aic-result-box" hidden>
+                <div class="aic-result-head">
+                    <div>
+                        <span class="aic-eyebrow">Your CV is ready</span>
+                        <h2>Choose a design</h2>
+                        <p>Pick a design, add a photo if you like, then download your A4 PDF.</p>
+                    </div>
+                </div>
+
+                <div class="aic-design-grid" id="aiDesignGrid" role="group" aria-label="CV designs"></div>
+
+                <div class="aic-preview-wrap">
+                    <div class="aic-preview-stage">
+                        <div class="aic-preview-empty" id="aiPreviewEmpty">
+                            <span aria-hidden="true">🎨</span>
+                            <strong>Pick a design above</strong>
+                            <small>Your CV preview will appear here.</small>
+                        </div>
+                        <div id="aiPreview" class="tpl-thumb aic-preview-thumb" hidden></div>
+                    </div>
+                </div>
+
+                <div class="aic-actions">
+                    <input type="file" id="aiPhotoInput" accept="image/*" hidden />
+                    <button type="button" class="btn btn-secondary btn-sm" id="aiPhotoBtn">📷 Add photo</button>
+                    <button type="button" class="btn btn-ghost btn-sm" id="aiPhotoRemove" hidden>Remove photo</button>
+                    <a class="btn btn-ghost btn-sm" id="aiOpenBuilder" href="builder">Open in builder</a>
+                </div>
+
+                <div class="aic-download-row">
+                    <button type="button" class="btn btn-primary aic-dl-btn" id="aiDlBtn" disabled>⬇ Download A4 PDF</button>
+                </div>
+                <p class="aic-dl-note" id="aiDlNote"></p>
+            </div>
+        </section>
+    </div>
+</main>
+
+<div class="aic-toasts" id="aiToasts" aria-live="polite" aria-atomic="true"></div>
+
+<script src="js/main.js"></script>
+<script>CVNova.init('ai-cv');</script>
+<script type="module" src="js/ai-cv.js"></script>
+</body>
+</html>
