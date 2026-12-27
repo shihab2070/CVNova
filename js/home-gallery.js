@@ -1,126 +1,149 @@
 // js/home-gallery.js
-// CVNova — the home page CV gallery.
-// It shows the best designs of one topic at a time (Modern, Professional,
-// Minimal, …), so all example CVs sit in one section and stay sorted by topic.
+// CVNova — all CV topics are shown together on the homepage.
+// Each topic previews four popular, visually distinct designs; the full
+// category link opens the complete searchable library without loading 5,400
+// heavy preview cards on the landing page.
 import { TEMPLATES, CATEGORIES } from './templates-data.js';
 import { hydrateTemplateThumbs, openTemplatePreview, bindPreviewTriggers } from './template-preview.js';
 
-const tabsEl = document.getElementById('homeTplTabs');
-const grid = document.getElementById('homeTemplateGrid');
+const topicsEl = document.getElementById('homeTplTabs');
+const legacyGrid = document.getElementById('homeTemplateGrid');
 const noteEl = document.getElementById('homeTplNote');
-const moreEl = document.getElementById('homeTplMore');
 
-const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({
+  '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+}[c]));
 
 function isBase(t) {
-  return !/^(bd|en|bk)-/.test(t.id);
+  return !/^(bd|en|bk|bn)-/.test(t.id);
 }
 
-/** Four designs for one topic: popular first, and four different layouts when possible. */
 let activeLang = 'en';
 
 function picksFor(category) {
   const list = TEMPLATES
     .filter(t => t.category === category && (t.lang || 'en') === activeLang && isBase(t))
-    .sort((a, b) => b.popularity - a.popularity);
-  const out = [];
+    .sort((a, b) => (b.popularity || 0) - (a.popularity || 0));
+
+  // Show a balanced preview: four popular designs with different layouts.
+  const selected = [];
   const layouts = new Set();
-  for (const t of list) {
-    if (layouts.has(t.archetype)) continue;
-    layouts.add(t.archetype);
-    out.push(t);
-    if (out.length === 4) break;
+  for (const template of list) {
+    if (layouts.has(template.archetype)) continue;
+    layouts.add(template.archetype);
+    selected.push(template);
+    if (selected.length === 4) break;
   }
-  for (const t of list) {
-    if (out.length === 4) break;
-    if (!out.includes(t)) out.push(t);
+  for (const template of list) {
+    if (selected.length === 4) break;
+    if (!selected.includes(template)) selected.push(template);
   }
-  return out;
+  return selected;
 }
 
-function card(t) {
-  return '<article class="template-card" data-preview-tpl="' + esc(t.id) + '" tabindex="0" role="button" aria-label="Preview ' + esc(t.name) + ' template">' +
-      '<div class="tpl-thumb" data-tpl-id="' + esc(t.id) + '">' +
-        '<span class="tpl-live-badge">Live preview</span>' +
-        '<span class="tpl-zoom-hint">Click to see full CV</span>' +
-      '</div>' +
-      '<div class="template-info">' +
-        '<div><div class="name">' + esc(t.name) + '</div><div class="cat">' + esc(t.categoryLabel) + '</div></div>' +
-        '<span class="tpl-pop">★ ' + esc(t.popularity) + '</span>' +
-      '</div>' +
-      '<div class="template-cta">' +
-        '<button type="button" class="btn btn-secondary btn-sm" data-preview-tpl="' + esc(t.id) + '">Preview</button>' +
-        '<a href="builder?t=' + esc(t.id) + '" class="btn btn-primary btn-sm">Use template</a>' +
-      '</div>' +
-    '</article>';
+function card(template) {
+  return `
+    <article class="template-card home-topic-card" data-preview-tpl="${esc(template.id)}"
+      tabindex="0" role="button" aria-label="Preview ${esc(template.name)} template">
+      <div class="tpl-thumb" data-tpl-id="${esc(template.id)}">
+        <span class="tpl-live-badge">Live preview</span>
+        <span class="tpl-zoom-hint">Click to see full CV</span>
+      </div>
+      <div class="template-info">
+        <div>
+          <div class="name">${esc(template.name)}</div>
+          <div class="cat">${esc(template.categoryLabel)} · ${activeLang === 'bn' ? 'বাংলা' : 'English'}</div>
+        </div>
+        <span class="tpl-pop">★ ${esc(template.popularity)}${template.popularity >= 95 ? ' · Top pick' : template.popularity >= 85 ? ' · Popular' : ''}</span>
+      </div>
+      <div class="template-cta">
+        <button type="button" class="btn btn-secondary btn-sm" data-preview-tpl="${esc(template.id)}">Preview</button>
+        <a href="builder?t=${encodeURIComponent(template.id)}" class="btn btn-primary btn-sm">Use template</a>
+      </div>
+    </article>`;
 }
 
-let activeCat = 'modern';
+function renderTopics() {
+  if (!topicsEl) return;
 
-function render(category) {
-  const cat = CATEGORIES.find(c => c.id === category) || CATEGORIES[0];
-  activeCat = cat.id;
-  tabsEl.querySelectorAll('[data-home-cat]').forEach(btn => {
-    const on = btn.dataset.homeCat === cat.id;
-    btn.setAttribute('aria-selected', on ? 'true' : 'false');
-    btn.tabIndex = on ? 0 : -1;
-    if (on) btn.scrollIntoView({ block: 'nearest', inline: 'nearest' });
-  });
-  grid.innerHTML = picksFor(cat.id).map(card).join('');
-  if (noteEl) noteEl.innerHTML = '<b>' + esc(cat.label) + '</b> — ' + esc(cat.desc);
-  if (moreEl) {
-    moreEl.href = 'templates?lang=' + activeLang + '&cat=' + encodeURIComponent(cat.id);
-    moreEl.textContent = activeLang === 'bn' ? 'সব ' + cat.label + ' বাংলা Template দেখুন →' : 'See all ' + cat.label + ' English templates →';
+  const languageTemplates = TEMPLATES.filter(t => (t.lang || 'en') === activeLang);
+  topicsEl.innerHTML = CATEGORIES.map(category => {
+    const count = languageTemplates.filter(t => t.category === category.id).length;
+    const templates = picksFor(category.id);
+    return `
+      <section class="home-topic-section" aria-labelledby="home-topic-${esc(category.id)}">
+        <div class="home-topic-heading">
+          <div class="home-topic-heading-copy">
+            <span class="home-topic-kicker">${activeLang === 'bn' ? 'বিষয়ভিত্তিক CV সংগ্রহ' : 'CURATED CV COLLECTION'}</span>
+            <h3 id="home-topic-${esc(category.id)}">
+              <span class="home-topic-icon" aria-hidden="true">${category.icon}</span>
+              ${esc(activeLang === 'bn' ? category.label : category.heading)}
+            </h3>
+            <p>${esc(category.desc)}</p>
+          </div>
+          <a class="home-topic-all" href="templates?lang=${activeLang}&amp;cat=${encodeURIComponent(category.id)}">
+            ${activeLang === 'bn' ? 'সব দেখুন' : 'View all'} <span aria-hidden="true">→</span>
+            <small>${count.toLocaleString()} ${activeLang === 'bn' ? 'টি ডিজাইন' : 'designs'}</small>
+          </a>
+        </div>
+        <div class="template-grid home-topic-card-grid">
+          ${templates.map(card).join('')}
+        </div>
+      </section>`;
+  }).join('');
+
+  try { hydrateTemplateThumbs(topicsEl); } catch (error) {
+    console.warn('CVNova homepage previews could not be hydrated.', error);
   }
-  const browseAll = document.getElementById('homeBrowseAll');
-  if (browseAll) {
-    browseAll.href = 'templates?lang=' + activeLang;
-    browseAll.textContent = activeLang === 'bn' ? 'সব বাংলা CV Template দেখুন →' : 'Browse all English CV templates →';
-  }
-  try { hydrateTemplateThumbs(grid); } catch (e) {}
 }
 
 function init() {
-  tabsEl.innerHTML = CATEGORIES.map((c, i) =>
-    '<button type="button" class="home-tpl-tab" role="tab" data-home-cat="' + c.id + '"' +
-    ' aria-selected="false" tabindex="-1" id="homeTab-' + c.id + '">' +
-      '<span aria-hidden="true">' + c.icon + '</span> ' + esc(c.label) +
-    '</button>'
-  ).join('');
+  if (!topicsEl) return;
 
-  tabsEl.addEventListener('click', e => {
-    const btn = e.target.closest('[data-home-cat]');
-    if (btn) render(btn.dataset.homeCat);
-  });
-  tabsEl.addEventListener('keydown', e => {
-    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
-    const i = CATEGORIES.findIndex(c => c.id === activeCat);
-    const next = CATEGORIES[(i + (e.key === 'ArrowRight' ? 1 : CATEGORIES.length - 1)) % CATEGORIES.length];
-    e.preventDefault();
-    render(next.id);
-    const btn = tabsEl.querySelector('[data-home-cat="' + next.id + '"]');
-    if (btn) btn.focus();
-  });
+  // Keep the existing language controls, but show every topic simultaneously.
+  topicsEl.removeAttribute('role');
+  topicsEl.setAttribute('aria-label', 'CV templates grouped by topic');
+  if (legacyGrid) legacyGrid.hidden = true;
+  if (noteEl) noteEl.hidden = true;
 
-  bindPreviewTriggers(grid);
-  grid.addEventListener('keydown', e => {
-    if (e.key !== 'Enter' && e.key !== ' ') return;
-    const c = e.target.closest('.template-card');
-    if (!c || e.target !== c) return;
-    e.preventDefault();
-    openTemplatePreview(c.dataset.previewTpl);
+  const style = document.createElement('link');
+  style.rel = 'stylesheet';
+  style.href = 'css/home-gallery-pro.css';
+  document.head.appendChild(style);
+
+  bindPreviewTriggers(topicsEl);
+  topicsEl.addEventListener('keydown', event => {
+    if (event.key !== 'Enter' && event.key !== ' ') return;
+    const cardEl = event.target.closest('.home-topic-card');
+    if (!cardEl || event.target !== cardEl) return;
+    event.preventDefault();
+    openTemplatePreview(cardEl.dataset.previewTpl);
   });
 
-  const languageButtons = document.querySelectorAll('[data-home-lang]');
-  languageButtons.forEach(btn => btn.addEventListener('click', () => {
-    activeLang = btn.dataset.homeLang === 'bn' ? 'bn' : 'en';
-    languageButtons.forEach(b => { const on = b.dataset.homeLang === activeLang; b.classList.toggle('active', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
-    const more = document.getElementById('homeTplMore');
-    if (more) more.href = 'templates?lang=' + activeLang + '&cat=' + encodeURIComponent(activeCat);
-    render(activeCat);
-  }));
-  languageButtons.forEach(btn => { const on = btn.dataset.homeLang === activeLang; btn.classList.toggle('active', on); btn.setAttribute('aria-pressed', on ? 'true' : 'false'); });
-  render(activeCat);
+  document.querySelectorAll('[data-home-lang]').forEach(button => {
+    button.addEventListener('click', () => {
+      activeLang = button.dataset.homeLang === 'bn' ? 'bn' : 'en';
+      document.querySelectorAll('[data-home-lang]').forEach(item => {
+        const selected = item.dataset.homeLang === activeLang;
+        item.classList.toggle('active', selected);
+        item.setAttribute('aria-pressed', selected ? 'true' : 'false');
+      });
+      renderTopics();
+      const browseAll = document.getElementById('homeBrowseAll');
+      if (browseAll) {
+        browseAll.href = 'templates?lang=' + activeLang;
+        browseAll.textContent = activeLang === 'bn' ? 'সব বাংলা CV Template দেখুন →' : 'Browse all English CV templates →';
+      }
+    });
+  });
+
+  document.querySelectorAll('[data-home-lang]').forEach(button => {
+    const selected = button.dataset.homeLang === activeLang;
+    button.classList.toggle('active', selected);
+    button.setAttribute('aria-pressed', selected ? 'true' : 'false');
+  });
+
+  renderTopics();
 }
 
-if (tabsEl && grid) init();
+init();
