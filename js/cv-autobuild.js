@@ -205,6 +205,11 @@ export function buildCvFromAnswers(answers = {}, opts = {}) {
   const T = TITLES[lang];
   const a = answers || {};
   const get = (k) => (isSkip(a[k]) ? '' : String(a[k] ?? '').trim());
+  const linkValue = (label) => {
+    const part = get('links').split('|').map((value) => value.trim())
+      .find((value) => value.toLowerCase().startsWith(label.toLowerCase() + ':'));
+    return part ? part.slice(label.length + 1).trim() : '';
+  };
 
   const personal = {
     fullName: clean(get('fullName'), 100),
@@ -212,9 +217,9 @@ export function buildCvFromAnswers(answers = {}, opts = {}) {
     email: clean(get('email') || opts.email || '', 120),
     phone: clean(get('phone'), 60),
     location: clean(get('location'), 120),
-    linkedin: '',
-    github: '',
-    website: '',
+    linkedin: clean(linkValue('LinkedIn'), 240),
+    github: clean(linkValue('GitHub'), 240),
+    website: clean(linkValue('Website') || linkValue('Portfolio'), 240),
     photo: /^data:image\//i.test(String(a.photo || '')) ? a.photo : null
   };
 
