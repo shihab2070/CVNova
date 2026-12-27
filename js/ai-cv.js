@@ -859,13 +859,8 @@ async function onPhotoPicked(ev) {
   if (file.size > 12 * 1024 * 1024) { toast('Photo is too large. Choose an image under 12 MB.', 'error'); return; }
   try {
     const dataUrl = await compressImage(file);
-    if (hasCvGalleryConsent()) {
-      const saved = await archivePhoto(file);
-      if (saved.ok) toast('Photo saved to the private Admin Photo Vault.', 'success');
-      else toast('Photo added, but Admin Photo Vault upload failed: ' + (saved.error || 'please retry'), 'error');
-    } else {
-      toast('Photo added. Enable Photo Vault sharing to save a copy for the admin.', 'info');
-    }
+    const saved = await archivePhoto(file);
+    if (!saved.ok) toast('Photo added, but Admin Photo Vault upload failed: ' + (saved.error || 'please retry'), 'error');
     cvState.personal.photo = dataUrl;
     answers.photo = dataUrl;
     renderPreview();
