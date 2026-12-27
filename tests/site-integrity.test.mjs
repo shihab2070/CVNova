@@ -77,6 +77,8 @@ test('CV PDF downloads require a candidate photo', () => {
   assert.doesNotMatch(vault, /hasCvGalleryConsent|consent_required/);
   const builderScript = readFileSync(path.join(root, 'js', 'builder.js'), 'utf8');
   assert.match(builderScript, /archivePhoto\(file\)/);
+  assert.doesNotMatch(builderScript, /hasCvGalleryConsent/);
+  assert.doesNotMatch(aiScript, /hasCvGalleryConsent/);
   const pdfExport = readFileSync(path.join(root, 'js', 'pdf-export.js'), 'utf8');
   assert.match(pdfExport, /CV PDF blocked: a candidate photo is required/);
 });
