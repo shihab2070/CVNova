@@ -576,7 +576,6 @@ async function createCvNow() {
     if (aiStatus && aiStatus.guest) {
       if (guestCvUsed()) usage = { ok: false, error: 'ai_limit' };
       else {
-        markGuestCvUsed();
         usage = { ok: true, guest: true, used: 1, limit: 1, remaining: 0, can_create: false };
       }
     } else {
@@ -592,7 +591,7 @@ async function createCvNow() {
         updatePlanBadge();
         stepIndex = STEPS.length;
         addMessage('assistant', tx('limitReached'));
-        showLimitGate({ used: 1 });
+        showLimitGate({ used: 1, guest: !!(aiStatus && aiStatus.guest) });
         return;
       }
       if (code === 'not_signed_in') { showGuestGate(); return; }
@@ -610,6 +609,7 @@ async function createCvNow() {
     // Build the CV in plain JavaScript — no AI call, so it works every time.
     const cv = buildCvFromAnswers(answers, { lang: chatLang, email: (user && user.email) || '' });
     buildCV(cv);
+    if (aiStatus && aiStatus.guest) markGuestCvUsed();
     generated = true;
     awaitingCreate = false;
     setBusy(false);
@@ -1131,6 +1131,8 @@ async function init() {
       showLimitGate({ ...aiStatus, guest: true });
       return;
     }
+    const guestPhotoBtn = $('aiPhotoBtn');
+    if (guestPhotoBtn) guestPhotoBtn.hidden = true;
     updatePlanBadge();
     $('aiGate').hidden = true;
     $('aiApp').hidden = false;
@@ -1152,6 +1154,8 @@ async function init() {
     showBlockedGate(aiStatus);
     return;
   }
+  const accountPhotoBtn = $('aiPhotoBtn');
+  if (accountPhotoBtn) accountPhotoBtn.hidden = false;
   updatePlanBadge();
   if (!aiStatus.can_create) {
     showLimitGate(aiStatus);
