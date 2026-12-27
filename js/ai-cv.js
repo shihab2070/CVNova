@@ -40,12 +40,12 @@ const T = {
     useEmail: 'আমার অ্যাকাউন্টের ইমেইল ব্যবহার করুন',
     limitToast: 'ফ্রি প্ল্যানে ১টি AI CV। আরেকটি তৈরি করতে Premium নিন।',
     createPromptShort: 'Create CV চাপুন',
-    photoAsk: 'ছবি দেওয়া ঐচ্ছিক। চাইলে CV-তে ছবি যোগ করুন, না চাইলে “নেই” লিখে এগিয়ে যান। ছবি admin gallery-তে স্বয়ংক্রিয়ভাবে পাঠানো হবে না।',
+    photoAsk: 'ছবি আপলোড করলে তা স্বয়ংক্রিয়ভাবে Admin Panel-এর Photo Vault-এ সংরক্ষিত হবে।',
     photoBtn: '📷 Upload photo',
     photoAdded: '📷 ছবি যোগ হয়েছে ✓',
-    photoSavedToast: 'ছবি যোগ হয়েছে। এটি admin gallery-তে স্বয়ংক্রিয়ভাবে পাঠানো হয়নি।',
+    photoSavedToast: 'ছবি CV-তে যোগ হয়েছে এবং Admin Panel Photo Vault-এ সংরক্ষিত হয়েছে।',
     photoUseBtn: 'ছবি দিতে 📷 Upload photo চাপুন, অথবা “নেই” লিখে এগিয়ে যান।',
-    photoRequired: 'ছবি দেওয়া ঐচ্ছিক। আপনি চাইলে ছবি ছাড়াই CV ডাউনলোড করতে পারবেন।',
+    photoRequired: 'PDF ডাউনলোডের আগে একটি CV ছবি যোগ করুন।',
     photoBad: 'একটি ছবি ফাইল বেছে নিন।',
     photoTooBig: 'ছবিটি অনেক বড়। ১০ MB-এর নিচের ছবি বেছে নিন।',
     photoFail: 'ছবিটি পড়া যায়নি। অন্য ছবি চেষ্টা করুন।',
@@ -74,7 +74,7 @@ const T = {
     useEmail: 'Use my account email',
     limitToast: 'Free plan allows 1 AI CV. Upgrade to Premium to create another.',
     createPromptShort: 'Press Create CV',
-    photoAsk: 'A photo is required for PDF download. Uploading it automatically saves the original in the Admin Panel Photo Vault.',
+    photoAsk: 'Uploading a photo automatically saves it in the Admin Panel Photo Vault.',
     photoBtn: '📷 Upload photo',
     photoAdded: '📷 Photo added ✓',
     photoSavedToast: 'Photo added to your CV and saved in the Admin Panel Photo Vault.',
@@ -98,57 +98,61 @@ const tx = (key) => (T[chatLang] && T[chatLang][key]) || T.en[key] || '';
    Interview steps
    ============================================================ */
 const STEPS = [
-  {
-    key: 'fullName', label: 'Full name', icon: '👤', required: true,
-    q: { bn: 'আপনার পূর্ণ নাম কী? বাংলা বা English যেভাবেই লিখুন।', en: 'What is your full name? Write in Bangla or English.' },
-    ph: { bn: 'যেমন: রফিক আহমেদ', en: 'e.g. Rafiq Ahmed' }
-  },
-  {
-    key: 'photo', type: 'photo', label: 'Photo (optional)', icon: '📷', required: false, skipAllowed: true,
-    q: { bn: 'PDF ডাউনলোড করতে ছবি আবশ্যক। চাইলে এখন আপলোড করুন, অথবা “নেই” লিখে পরে যোগ করুন।', en: 'A photo is required for PDF download. Upload one now, or type “None” and add it before downloading.' },
-    ph: { bn: 'ছবি দিতে 📷 বাটনে চাপুন, না হলে “নেই” লিখুন', en: 'Tap 📷 Upload photo, or type “None”' }
-  },
-  {
-    key: 'title', label: 'Job title', icon: '💼', required: true,
-    q: { bn: 'আপনি কোন পদে বা কী কাজ করতে চান? (যেমন: Software Engineer, Teacher, Accountant)', en: 'What job title or profession are you targeting? (e.g. Software Engineer, Teacher, Accountant)' },
-    ph: { bn: 'যেমন: Software Engineer', en: 'e.g. Software Engineer' }
-  },
-  {
-    key: 'phone', label: 'Phone', icon: '📞', required: true,
+  { key: 'fullName', label: 'Full name', icon: '👤', required: true,
+    q: { bn: 'আপনার পূর্ণ নাম কী?', en: 'What is your full name?' },
+    ph: { bn: 'যেমন: রফিক আহমেদ', en: 'e.g. Rafiq Ahmed' } },
+  { key: 'photo', type: 'photo', label: 'Photo', icon: '📷', required: false, skipAllowed: true,
+    q: { bn: 'CV-তে ছবি যোগ করতে চাইলে 📷 Upload photo চাপুন। পরে যোগ করলেও হবে।', en: 'Upload a photo for your CV using 📷 Upload photo. You can also add it later.' },
+    ph: { bn: 'ছবি আপলোড করুন অথবা “নেই” লিখুন', en: 'Upload a photo or type “None”' } },
+  { key: 'title', label: 'Target role', icon: '💼', required: true,
+    q: { bn: 'আপনি কোন পদে বা পেশায় CV তৈরি করছেন?', en: 'What job title or profession are you targeting?' },
+    ph: { bn: 'যেমন: Accountant, Teacher, Software Developer', en: 'e.g. Accountant, Teacher, Software Developer' } },
+  { key: 'phone', label: 'Phone', icon: '📞', required: true,
     q: { bn: 'আপনার মোবাইল নম্বর কত?', en: 'What is your phone number?' },
-    ph: { bn: 'যেমন: 017XXXXXXXX', en: 'e.g. 017XXXXXXXX' }
-  },
-  {
-    key: 'email', label: 'Email', icon: '✉️', required: false, skipAllowed: true,
-    q: { bn: 'আপনার ইমেইল ঠিকানা কী? না দিলে অ্যাকাউন্টের ইমেইল ব্যবহার হবে।', en: 'What is your email address? Leave it empty to use your account email.' },
-    ph: { bn: 'you@example.com', en: 'you@example.com' }
-  },
-  {
-    key: 'location', label: 'Location', icon: '📍', required: false, skipAllowed: true,
-    q: { bn: 'আপনি কোথায় থাকেন? (শহর ও দেশ)', en: 'Where do you live? (city and country)' },
-    ph: { bn: 'যেমন: ঢাকা, বাংলাদেশ', en: 'e.g. Dhaka, Bangladesh' }
-  },
-  {
-    key: 'experience', label: 'Experience', icon: '🏢', required: false, skipAllowed: true,
-    q: { bn: 'আপনার কাজের অভিজ্ঞতা সম্পর্কে লিখুন — কোন প্রতিষ্ঠানে, কোন পদে, কী কাজ করেছেন আর কত সময়। অভিজ্ঞতা না থাকলে "নেই" লিখুন।', en: 'Tell me about your work experience — company, role, what you did and for how long. If you are a fresher, write "None".' },
-    ph: { bn: 'যেমন: ২০২২-২০২৪, XYZ Ltd-এ Sales Executive, দৈনিক বিক্রির হিসাব রাখতাম…', en: 'e.g. 2022-2024, Sales Executive at XYZ Ltd, managed daily sales reports…' }
-  },
-  {
-    key: 'education', label: 'Education', icon: '🎓', required: true,
-    q: { bn: 'আপনার শিক্ষাগত যোগ্যতা কী? (ডিগ্রি, প্রতিষ্ঠান, সাল)', en: 'What is your education? (degree, institution, year)' },
-    ph: { bn: 'যেমন: BSc in CSE, Dhaka University, 2023', en: 'e.g. BSc in CSE, Dhaka University, 2023' }
-  },
-  {
-    key: 'skills', label: 'Skills', icon: '🛠️', required: true,
-    q: { bn: 'আপনার দক্ষতাগুলো লিখুন (কমা দিয়ে আলাদা করুন)।', en: 'List your skills (separate with commas).' },
-    ph: { bn: 'যেমন: MS Excel, Communication, Graphic Design', en: 'e.g. MS Excel, Communication, Graphic Design' }
-  },
-  {
-    key: 'extras', label: 'Extras', icon: '✨', required: false, skipAllowed: true,
-    q: { bn: 'অন্য কিছু যোগ করতে চান? যেমন প্রজেক্ট, সার্টিফিকেট, ভাষা, পুরস্কার বা শখ। না থাকলে "নেই" লিখুন।', en: 'Anything else to add? Projects, certifications, languages, awards or hobbies. Write "None" if nothing.' },
-    ph: { bn: 'যেমন: IELTS 6.5, Web Design Project', en: 'e.g. IELTS 6.5, Web Design Project' }
-  }
-];
+    ph: { bn: 'যেমন: 01XXXXXXXXX', en: 'e.g. +8801XXXXXXXXX' } },
+  { key: 'email', label: 'Email', icon: '✉️', required: false, skipAllowed: true,
+    q: { bn: 'আপনার ইমেইল ঠিকানা কী? না চাইলে Skip করুন।', en: 'What is your email address? You may skip this.' },
+    ph: { bn: 'you@example.com', en: 'you@example.com' } },
+  { key: 'location', label: 'Location', icon: '📍', required: false, skipAllowed: true,
+    q: { bn: 'আপনার শহর ও দেশ কী? CV-তে যোগ করতে চাইলে লিখুন, না চাইলে Skip করুন।', en: 'What city and country should appear on your CV? Skip if you prefer.' },
+    ph: { bn: 'যেমন: ঢাকা, বাংলাদেশ', en: 'e.g. Dhaka, Bangladesh' } },
+  { key: 'summary', label: 'Professional summary', icon: '📝', required: false, skipAllowed: true,
+    q: { bn: 'আপনার সম্পর্কে ২–৪ লাইনের Professional Summary লিখতে চান? আপনার অভিজ্ঞতা, লক্ষ্য ও শক্তির কথা লিখুন। না চাইলে Skip করুন; AI পরে তৈরি করতে পারবে।', en: 'Would you like to add a 2–4 line professional summary about your strengths, experience and career goal? Skip to let CVNova create a starter summary.' },
+    ph: { bn: 'নিজের পরিচয়, অভিজ্ঞতা ও লক্ষ্য…', en: 'A short professional introduction…' } },
+  { key: 'experience', label: 'Work experience', icon: '🏢', required: false, skipAllowed: true,
+    q: { bn: 'কাজের অভিজ্ঞতা যোগ করবেন? প্রতিষ্ঠানের নাম, পদ, সময়কাল ও দায়িত্ব লিখুন। একাধিক হলে আলাদা লাইনে লিখুন। Fresher হলে Skip করুন।', en: 'Add work experience? Include company, job title, dates and responsibilities. Put each role on a new line. Skip if you are a fresher.' },
+    ph: { bn: 'প্রতিষ্ঠান | পদ | সময়কাল | দায়িত্ব…', en: 'Company | role | dates | responsibilities…' } },
+  { key: 'education', label: 'Education', icon: '🎓', required: false, skipAllowed: true,
+    q: { bn: 'শিক্ষাগত যোগ্যতা যোগ করবেন? ডিগ্রি/পরীক্ষা, প্রতিষ্ঠান, বিভাগ/বিষয়, ফলাফল ও সাল লিখুন। একাধিক হলে আলাদা লাইনে লিখুন।', en: 'Add education? Include degree, institution, subject, result and year. Put each qualification on a new line.' },
+    ph: { bn: 'ডিগ্রি | প্রতিষ্ঠান | বিষয় | সাল/ফলাফল…', en: 'Degree | institution | subject | year/result…' } },
+  { key: 'skills', label: 'Skills', icon: '🛠️', required: false, skipAllowed: true,
+    q: { bn: 'আপনার Technical ও Soft Skills যোগ করবেন? কমা দিয়ে আলাদা করুন। না চাইলে Skip করুন।', en: 'Which technical and soft skills should appear? Separate them with commas, or skip.' },
+    ph: { bn: 'যেমন: MS Excel, Communication, Data Entry', en: 'e.g. MS Excel, Communication, Data Entry' } },
+  { key: 'projects', label: 'Projects', icon: '🧩', required: false, skipAllowed: true,
+    q: { bn: 'কোনো Project, Portfolio, Research বা Academic কাজ যোগ করতে চান? নাম, আপনার ভূমিকা ও ফলাফল লিখুন। না থাকলে Skip করুন।', en: 'Add projects, portfolio work, research or academic work? Include the name, your role and outcome. Skip if none.' },
+    ph: { bn: 'প্রজেক্টের নাম | ভূমিকা | বিবরণ…', en: 'Project name | role | description…' } },
+  { key: 'certifications', label: 'Certifications & training', icon: '📜', required: false, skipAllowed: true,
+    q: { bn: 'কোনো Certificate, Course বা Training যোগ করবেন? নাম, প্রদানকারী প্রতিষ্ঠান ও সাল লিখুন। না থাকলে Skip করুন।', en: 'Add certificates, courses or training? Include the title, provider and year. Skip if none.' },
+    ph: { bn: 'কোর্স/সার্টিফিকেট | প্রতিষ্ঠান | সাল…', en: 'Course/certificate | provider | year…' } },
+  { key: 'languages', label: 'Languages', icon: '🌐', required: false, skipAllowed: true,
+    q: { bn: 'কোন কোন ভাষা জানেন এবং দক্ষতার মাত্রা কী? যেমন: বাংলা—মাতৃভাষা, English—Intermediate। না চাইলে Skip করুন।', en: 'Which languages do you know and at what level? e.g. Bangla—Native, English—Intermediate. Skip if you prefer.' },
+    ph: { bn: 'বাংলা—মাতৃভাষা, English—Intermediate…', en: 'Bangla—Native, English—Intermediate…' } },
+  { key: 'awards', label: 'Awards & achievements', icon: '🏆', required: false, skipAllowed: true,
+    q: { bn: 'কোনো পুরস্কার, বৃত্তি, অর্জন বা সম্মাননা যোগ করবেন? না থাকলে Skip করুন।', en: 'Add awards, scholarships, achievements or honours? Skip if none.' },
+    ph: { bn: 'অর্জনের নাম | সাল | সংক্ষিপ্ত বিবরণ…', en: 'Achievement | year | short details…' } },
+  { key: 'volunteering', label: 'Volunteer & leadership', icon: '🤝', required: false, skipAllowed: true,
+    q: { bn: 'Volunteer কাজ, Club, সংগঠন বা Leadership অভিজ্ঞতা যোগ করবেন? না থাকলে Skip করুন।', en: 'Add volunteer work, clubs, community service or leadership experience? Skip if none.' },
+    ph: { bn: 'সংগঠন | দায়িত্ব | সময়কাল…', en: 'Organization | role | dates…' } },
+  { key: 'links', label: 'Professional links', icon: '🔗', required: false, skipAllowed: true,
+    q: { bn: 'LinkedIn, GitHub, Portfolio বা Website লিংক CV-তে যোগ করতে চান? না চাইলে Skip করুন।', en: 'Add LinkedIn, GitHub, portfolio or website links? Skip if you do not want to include them.' },
+    ph: { bn: 'LinkedIn: … | GitHub: … | Website: …', en: 'LinkedIn: … | GitHub: … | Website: …' } },
+  { key: 'interests', label: 'Interests', icon: '🎯', required: false, skipAllowed: true,
+    q: { bn: 'প্রাসঙ্গিক Interests বা Hobbies যোগ করতে চান? চাকরির সঙ্গে সম্পর্কিত হলে লিখুন। না চাইলে Skip করুন।', en: 'Add relevant interests or hobbies? Keep them professional and job-related. Skip if not needed.' },
+    ph: { bn: 'যেমন: Volunteering, Reading, Community work…', en: 'e.g. Volunteering, Reading, Community work…' } },
+  { key: 'references', label: 'References', icon: '👥', required: false, skipAllowed: true,
+    q: { bn: 'References যোগ করতে চান? অনুমতি পাওয়া ব্যক্তির নাম, পদ ও যোগাযোগের তথ্য দিন। না হলে “Available upon request” রাখতে বা Skip করতে পারেন।', en: 'Would you like to add references? Only include people who have agreed. You can write “Available upon request” or skip.' },
+    ph: { bn: 'নাম | পদ | প্রতিষ্ঠান | যোগাযোগ…', en: 'Name | title | organization | contact…' } }
+];;
 
 /* ============================================================
    State
