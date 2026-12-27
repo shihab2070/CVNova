@@ -70,7 +70,7 @@ test('CV PDF downloads require a candidate photo', () => {
   const aiPage = readFileSync(path.join(root, 'ai-cv.html'), 'utf8');
   const aiScript = readFileSync(path.join(root, 'js', 'ai-cv.js'), 'utf8');
   assert.match(builder, /Required for PDF download\. JPG \/ PNG/);
-  assert.match(aiPage, /candidate photo is required for PDF download/);
+  assert.match(aiPage, /candidate photo is required for every CV/);
   assert.match(aiScript, /archivePhoto/);
   assert.match(aiScript, /archivePhoto\(file\)/);
   const vault = readFileSync(path.join(root, 'js', 'photo-vault.js'), 'utf8');
@@ -124,7 +124,7 @@ test('AI CV asks for optional personal details immediately after full name and p
   assert.match(aiScript, /stepLabel\(s\)/);
   assert.match(builder, /type: 'personal'/);
   assert.match(builder, /personalItems/);
-  assert.match(builder, /get\('permanentAddress'\)/);
+  assert.match(builder, /permanentAddress: 'স্থায়ী ঠিকানা'/);
 });
 
 
@@ -135,4 +135,34 @@ test('Builder has no gallery-sharing checkbox and CV Gallery sync is restored', 
   assert.doesNotMatch(gallery, /hasCvGalleryConsent/);
   assert.match(gallery, /export function scheduleGallerySave/);
   assert.match(gallery, /export function saveGalleryNow/);
+});
+
+
+test('AI CV Maker supports a guest trial with a watermarked PDF and signup returns to AI CV Maker', () => {
+  const aiScript = readFileSync(path.join(root, 'js', 'ai-cv.js'), 'utf8');
+  const registerPage = readFileSync(path.join(root, 'register.html'), 'utf8');
+  const homePage = readFileSync(path.join(root, 'index.html'), 'utf8');
+  assert.match(aiScript, /GUEST_AI_CV_KEY/);
+  assert.match(aiScript, /guestCvUsed\(\)/);
+  assert.match(aiScript, /guest: true/);
+  assert.match(aiScript, /markGuestCvUsed\(\)/);
+  assert.match(aiScript, /watermark: true/);
+  assert.match(aiScript, /if \(!session \|\| !session\.user\)/);
+  assert.match(aiScript, /btn\.disabled = !currentTemplate \|\| !cvState \|\| !\(cvState\.personal && cvState\.personal\.photo\)/);
+  assert.match(registerPage, /rememberNext\(new URLSearchParams\(location\.search\)\.get\('next'\) \|\| 'ai-cv'\)/);
+  assert.match(homePage, /href="ai-cv" class="btn btn-primary btn-lg"/);
+});
+
+
+test('Guest AI CV requires a consented Photo Vault upload before PDF download', () => {
+  const aiScript = readFileSync(path.join(root, 'js', 'ai-cv.js'), 'utf8');
+  const photoVault = readFileSync(path.join(root, 'js', 'photo-vault.js'), 'utf8');
+  assert.match(aiScript, /key: 'photo',[\s\S]*?required: true, skipAllowed: false/);
+  assert.match(aiScript, /function confirmPhotoVaultUpload\(\)/);
+  assert.match(aiScript, /Your photo will be uploaded to CVNova/);
+  assert.match(aiScript, /const saved = await archivePhoto\(file\)/);
+  assert.match(aiScript, /if \(!cvState\.personal \|\| !cvState\.personal\.photo\)/);
+  assert.match(aiScript, /btn\.disabled = !currentTemplate \|\| !cvState \|\| !\(cvState\.personal && cvState\.personal\.photo\)/);
+  assert.match(photoVault, /supabase\.storage\.from\(BUCKET\)\.upload/);
+  assert.match(photoVault, /save_cv_photo_vault/);
 });
