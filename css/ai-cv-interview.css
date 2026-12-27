@@ -1,0 +1,22 @@
+/* Compact, scrollable interview checklist for long CV interviews. */
+.aic-steps {
+  max-height: 280px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  align-content: start;
+  padding: 2px 5px 2px 0;
+  scrollbar-width: thin;
+}
+.aic-step { min-height: 40px; }
+@media (max-width: 680px) {
+  .aic-steps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    max-height: 240px;
+    gap: 6px;
+  }
+  .aic-step { padding: 7px 8px; font-size: .76rem; }
+  .aic-step-ico { width: 23px; height: 23px; }
+}
+@media (max-width: 380px) {
+  .aic-steps { grid-template-columns: 1fr; }
+}
