@@ -171,7 +171,7 @@ function templateCard(t) {
     </div>
     <div class="template-info">
       <div><div class="name">${esc(t.name)}${t.lang === 'bn' ? ' <span class="tpl-lang-badge">বাংলা</span>' : ''}</div><div class="cat">${esc(t.categoryLabel)}${t.lang === 'bn' ? ' · বাংলা' : ' English'}</div></div>
-      <span class="tpl-pop" title="Popularity score">★ ${esc(t.popularity)}</span>
+      <span class="tpl-pop" title="Popularity score">★ ${esc(t.popularity)}${t.popularity >= 95 ? ' · Top pick' : t.popularity >= 85 ? ' · Popular' : ''}</span>
     </div>
     <div class="tpl-price-row"><span class="tpl-price">${taka(priceForTemplate(t))}</span><span class="tpl-price-note">+ ${taka(SERVICE_CHARGE)} service · pay by bKash</span></div>
     <div class="template-cta">
