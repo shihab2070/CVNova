@@ -242,6 +242,12 @@ export function buildCvFromAnswers(answers = {}, opts = {}) {
   const additional = [...simpleItems('volunteering'), ...simpleItems('interests'), ...simpleItems('references'), ...extra.custom];
 
   const sections = [];
+  const personalLabels = lang === 'bn'
+    ? { fatherName: 'পিতার নাম', motherName: 'মাতার নাম', dateOfBirth: 'জন্মতারিখ', nationality: 'জাতীয়তা', sex: 'লিঙ্গ', maritalStatus: 'বৈবাহিক অবস্থা', religion: 'ধর্ম', bloodGroup: 'রক্তের গ্রুপ', permanentAddress: 'স্থায়ী ঠিকানা' }
+    : { fatherName: "Father's Name", motherName: "Mother's Name", dateOfBirth: 'Date of Birth', nationality: 'Nationality', sex: 'Sex', maritalStatus: 'Marital Status', religion: 'Religion', bloodGroup: 'Blood Group', permanentAddress: 'Permanent Address' };
+  const personalItems = Object.entries(personalLabels)
+    .map(([key, label]) => ({ label, value: cleanMulti(get(key), 300) }))
+    .filter((item) => item.value);
   const summary = get('summary') || buildSummary(lang, {
     title: personal.title,
     skills,
@@ -269,6 +275,12 @@ export function buildCvFromAnswers(answers = {}, opts = {}) {
   if (languages.length) sections.push({ type: 'languages', title: T.languages, column: 'sidebar', items: languages });
   if (awards.length) sections.push({ type: 'awards', title: T.awards, column: 'main', items: awards });
   if (additional.length) sections.push({ type: 'custom', title: T.custom, column: 'main', items: additional });
+  if (personalItems.length) sections.push({
+    type: 'personal',
+    title: lang === 'bn' ? 'ব্যক্তিগত তথ্য' : 'Personal Information',
+    column: 'sidebar',
+    items: personalItems
+  });
 
   return { lang, personal, sections };
 }
