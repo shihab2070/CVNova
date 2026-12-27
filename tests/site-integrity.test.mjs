@@ -70,7 +70,19 @@ test('builder and AI CV do not require a photo', () => {
   const aiPage = readFileSync(path.join(root, 'ai-cv.html'), 'utf8');
   const aiScript = readFileSync(path.join(root, 'js', 'ai-cv.js'), 'utf8');
   assert.match(builder, /Optional\. JPG \/ PNG/);
-  assert.match(aiPage, /Adding a photo is optional/);
-  assert.doesNotMatch(aiScript, /archivePhoto/);
-  assert.doesNotMatch(aiScript, /hasPhoto\(\)/);
+  assert.match(aiPage, /candidate photo is required for PDF download/);
+  assert.match(aiScript, /archivePhoto/);
+  assert.match(aiScript, /Photo Vault sharing/);
+});
+
+
+test('English CV templates are the default and language switching is available', () => {
+  const templatesPage = readFileSync(path.join(root, 'templates.html'), 'utf8');
+  const homePage = readFileSync(path.join(root, 'index.html'), 'utf8');
+  const homeScript = readFileSync(path.join(root, 'js', 'home-gallery.js'), 'utf8');
+  assert.match(templatesPage, /params\.get\('lang'\) \|\| 'en'/);
+  assert.match(templatesPage, /বাংলা CV/);
+  assert.match(homePage, /data-home-lang="en"/);
+  assert.match(homePage, /data-home-lang="bn"/);
+  assert.match(homeScript, /activeLang = 'en'/);
 });
