@@ -93,6 +93,11 @@ const T = {
   }
 };
 const tx = (key) => (T[chatLang] && T[chatLang][key]) || T.en[key] || '';
+const stepLabel = (step) => {
+  const label = step && step.label;
+  if (label && typeof label === 'object') return label[chatLang] || label.en || label.bn || label.label || label.title || '';
+  return label || '';
+};
 
 /* ============================================================
    Interview steps
@@ -100,7 +105,34 @@ const tx = (key) => (T[chatLang] && T[chatLang][key]) || T.en[key] || '';
 const STEPS = [
   { key: 'fullName', label: 'Full name', icon: '👤', required: true,
     q: { bn: 'আপনার পূর্ণ নাম কী?', en: 'What is your full name?' },
-    ph: { bn: 'যেমন: রফিক আহমেদ', en: 'e.g. Rafiq Ahmed' } },
+    ph: { bn: 'যেমন: Shihab Hossain', en: 'e.g. Shihab Hossain' } },
+  { key: 'fatherName', label: { bn: 'পিতার নাম', en: "Father's Name" }, icon: '👨', required: false, skipAllowed: true,
+    q: { bn: 'আপনার পিতার নাম কী? CV-তে যোগ করতে চাইলে লিখুন, না চাইলে Skip করুন।', en: "What is your father's name? Enter it if you want it on your CV, or skip." },
+    ph: { bn: 'পিতার পূর্ণ নাম', en: "Father's full name" } },
+  { key: 'motherName', label: { bn: 'মাতার নাম', en: "Mother's Name" }, icon: '👩', required: false, skipAllowed: true,
+    q: { bn: 'আপনার মাতার নাম কী? CV-তে যোগ করতে চাইলে লিখুন, না চাইলে Skip করুন।', en: "What is your mother's name? Enter it if you want it on your CV, or skip." },
+    ph: { bn: 'মাতার পূর্ণ নাম', en: "Mother's full name" } },
+  { key: 'dateOfBirth', label: { bn: 'জন্মতারিখ', en: 'Date of Birth' }, icon: '🎂', required: false, skipAllowed: true,
+    q: { bn: 'আপনার জন্মতারিখ কী? যেমন: 06/10/1986। CV-তে দিতে না চাইলে Skip করুন।', en: 'What is your date of birth? e.g. 06/10/1986. Skip if you do not want it on your CV.' },
+    ph: { bn: 'DD/MM/YYYY', en: 'DD/MM/YYYY' } },
+  { key: 'nationality', label: { bn: 'জাতীয়তা', en: 'Nationality' }, icon: '🌍', required: false, skipAllowed: true,
+    q: { bn: 'আপনার জাতীয়তা কী? CV-তে যোগ করতে চাইলে লিখুন, না চাইলে Skip করুন।', en: 'What is your nationality? Enter it if you want it on your CV, or skip.' },
+    ph: { bn: 'যেমন: Bangladeshi', en: 'e.g. Bangladeshi' } },
+  { key: 'sex', label: { bn: 'লিঙ্গ', en: 'Sex' }, icon: '🪪', required: false, skipAllowed: true,
+    q: { bn: 'CV-তে লিঙ্গ উল্লেখ করতে চান? চাইলে লিখুন, না চাইলে Skip করুন।', en: 'Would you like to include sex/gender on your CV? Enter it or skip.' },
+    ph: { bn: 'যেমন: Female / Male / Prefer not to say', en: 'e.g. Female / Male / Prefer not to say' } },
+  { key: 'maritalStatus', label: { bn: 'বৈবাহিক অবস্থা', en: 'Marital Status' }, icon: '💍', required: false, skipAllowed: true,
+    q: { bn: 'বৈবাহিক অবস্থা CV-তে যোগ করতে চান? চাইলে লিখুন, না চাইলে Skip করুন।', en: 'Would you like to include marital status on your CV? Enter it or skip.' },
+    ph: { bn: 'যেমন: Unmarried / Married', en: 'e.g. Unmarried / Married' } },
+  { key: 'religion', label: { bn: 'ধর্ম', en: 'Religion' }, icon: '🕊️', required: false, skipAllowed: true,
+    q: { bn: 'ধর্ম CV-তে উল্লেখ করতে চান? এটি ঐচ্ছিক—না চাইলে Skip করুন।', en: 'Would you like to include religion on your CV? This is optional; skip if you prefer.' },
+    ph: { bn: 'ধর্ম (ঐচ্ছিক)', en: 'Religion (optional)' } },
+  { key: 'bloodGroup', label: { bn: 'রক্তের গ্রুপ', en: 'Blood Group' }, icon: '🩸', required: false, skipAllowed: true,
+    q: { bn: 'রক্তের গ্রুপ CV-তে যোগ করতে চান? চাইলে লিখুন, না চাইলে Skip করুন।', en: 'Would you like to include your blood group? Enter it or skip.' },
+    ph: { bn: 'যেমন: B+', en: 'e.g. B+' } },
+  { key: 'permanentAddress', label: { bn: 'স্থায়ী ঠিকানা', en: 'Permanent Address' }, icon: '🏠', required: false, skipAllowed: true,
+    q: { bn: 'আপনার স্থায়ী ঠিকানা কী? CV-তে যোগ করতে চাইলে লিখুন, না চাইলে Skip করুন।', en: 'What is your permanent address? Enter it if you want it on your CV, or skip.' },
+    ph: { bn: 'গ্রাম, ডাকঘর, উপজেলা/জেলা', en: 'Village, post office, upazila/district' } },
   { key: 'photo', type: 'photo', label: 'Photo', icon: '📷', required: false, skipAllowed: true,
     q: { bn: 'CV-তে ছবি যোগ করতে চাইলে 📷 Upload photo চাপুন। পরে যোগ করলেও হবে।', en: 'Upload a photo for your CV using 📷 Upload photo. You can also add it later.' },
     ph: { bn: 'ছবি আপলোড করুন অথবা “নেই” লিখুন', en: 'Upload a photo or type “None”' } },
@@ -369,7 +401,7 @@ function renderProgress() {
       const now = i === stepIndex && !generated;
       return `<div class="aic-step${done ? ' done' : ''}${now ? ' now' : ''}">
         <span class="aic-step-ico" aria-hidden="true">${done ? '✓' : s.icon}</span>
-        <span class="aic-step-label">${esc(s.label)}</span>
+        <span class="aic-step-label">${esc(stepLabel(s))}</span>
       </div>`;
     }).join('')}</div>`;
 }
