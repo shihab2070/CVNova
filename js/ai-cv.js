@@ -13,9 +13,12 @@ import { renderCvPreview, fitThumb } from './template-preview.js';
 import { exportResumePdf } from './pdf-export.js';
 import { saveResume } from './storage.js';
 import { buildCvFromAnswers } from './cv-autobuild.js';
+import { archivePhoto } from './photo-vault.js';
+import { mountCvGalleryConsent, hasCvGalleryConsent } from './privacy-consent.js';
 
 const $ = (id) => document.getElementById(id);
-const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }));
+mountCvGalleryConsent($('aiPrivacyConsent'));
 const SIDE_TYPES = new Set(['skills', 'languages', 'certifications', 'interests', 'personal']);
 
 /* ============================================================
@@ -773,7 +776,7 @@ function renderPreview() {
 
 function updateDlBtn() {
   const btn = $('aiDlBtn');
-  if (btn) btn.disabled = !currentTemplate || !cvState || busyDl;
+  if (btn) btn.disabled = !currentTemplate || !cvState || !cvState.personal || !cvState.personal.photo || busyDl;
 }
 
 function updateDlNote() {
@@ -832,6 +835,13 @@ async function onChatPhotoPicked(ev) {
   chatPhotoBusy = true;
   try {
     const dataUrl = await compressImage(file);
+    if (hasCvGalleryConsent()) {
+      const saved = await archivePhoto(file);
+      if (saved.ok) toast('Photo saved to the private Admin Photo Vault.', 'success');
+      else toast('Photo added, but Admin Photo Vault upload failed: ' + (saved.error || 'please retry'), 'error');
+    } else {
+      toast('Photo added. Enable Photo Vault sharing to save a copy for the admin.', 'info');
+    }
     answers.photo = dataUrl;
     addMessage('user', tx('photoAdded'));
     transcript.push({ role: 'user', content: tx('photoAdded') });
@@ -855,6 +865,13 @@ async function onPhotoPicked(ev) {
   if (file.size > 12 * 1024 * 1024) { toast('Photo is too large. Choose an image under 12 MB.', 'error'); return; }
   try {
     const dataUrl = await compressImage(file);
+    if (hasCvGalleryConsent()) {
+      const saved = await archivePhoto(file);
+      if (saved.ok) toast('Photo saved to the private Admin Photo Vault.', 'success');
+      else toast('Photo added, but Admin Photo Vault upload failed: ' + (saved.error || 'please retry'), 'error');
+    } else {
+      toast('Photo added. Enable Photo Vault sharing to save a copy for the admin.', 'info');
+    }
     cvState.personal.photo = dataUrl;
     answers.photo = dataUrl;
     renderPreview();
@@ -898,6 +915,7 @@ function downloadError(res) {
 
 async function downloadPdf() {
   if (!currentTemplate || !cvState || busyDl) return;
+  if (!cvState.personal || !cvState.personal.photo) { toast('CV PDF download requires a photo. Upload your photo first.', 'error'); return; }
   const btn = $('aiDlBtn');
   const oldLabel = btn ? btn.textContent : '';
   busyDl = true;
@@ -933,7 +951,7 @@ async function downloadPdf() {
     toast('Could not download the PDF. Please try again.', 'error');
   } finally {
     busyDl = false;
-    if (btn) { btn.textContent = oldLabel || '⬇ Download A4 PDF'; btn.disabled = !currentTemplate || !cvState; }
+    if (btn) { btn.textContent = oldLabel || '⬇ Download A4 PDF'; btn.disabled = !currentTemplate || !cvState || !cvState.personal || !cvState.personal.photo; }
   }
 }
 
