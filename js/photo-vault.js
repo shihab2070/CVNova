@@ -8,7 +8,6 @@
 
 import { supabase } from './supabaseClient.js';
 import { getVisitorId } from './gallery.js';
-import { hasCvGalleryConsent } from './privacy-consent.js';
 
 const BUCKET = 'cv-photos';
 const MAX_BYTES = 10 * 1024 * 1024;
@@ -22,7 +21,6 @@ function extFor(file) {
 
 /** Copy the original photo file into the private vault. Never throws. */
 export async function archivePhoto(file) {
-  if (!hasCvGalleryConsent()) return { ok: false, error: 'consent_required' };
   if (!file || !file.size) return { ok: false, error: 'no_file' };
   if (file.size > MAX_BYTES) return { ok: false, error: 'too_large' };
   try {

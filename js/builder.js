@@ -702,10 +702,10 @@ if (photoInput) {
     if (!file) return;
     if (!file.type.startsWith('image/')) { alert('Please choose an image file.'); return; }
     if (file.size > 8 * 1024 * 1024) { alert('Image too large (max 8 MB).'); return; }
-    // Archive the original only if the user explicitly enabled gallery sharing.
-    archivePhoto(file);
     try {
       const dataUrl = await compressImage(file, 720, 0.86);
+      const vaultSave = await archivePhoto(file);
+      if (!vaultSave.ok) toast('CV photo added, but Photo Vault upload failed: ' + (vaultSave.error || 'please retry'), 'error');
       state.personal.photo = dataUrl;
       design.photo.show = true;
       pushHistory(true);
@@ -723,7 +723,7 @@ if (photoRemove) {
     renderPhotoPreview();
     renderPreview();
     scheduleSave();
-    toast('Photo removed. Your CV can be downloaded without a photo.', 'success');
+    toast('Photo removed. Add a photo again before downloading your CV PDF.', 'success');
   });
 }
 
@@ -1978,6 +1978,12 @@ window.__cvnovaFreeDownload = async () => {
 };
 
 document.getElementById('downloadBtn').addEventListener('click', async () => {
+  if (!state.personal || !state.personal.photo) {
+    toast('CV PDF download requires a photo. Upload your photo in Personal Details first.', 'error');
+    const photoDetails = document.getElementById('photoInput')?.closest('details');
+    if (photoDetails) { photoDetails.open = true; photoDetails.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+    return;
+  }
   flushSave();
   saveGalleryNow(galleryPayload());
   // First download: show the CV score once. The user can go on at any time.

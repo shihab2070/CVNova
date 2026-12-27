@@ -65,12 +65,32 @@ test('PWA manifest icon files exist', () => {
   }
 });
 
-test('builder and AI CV do not require a photo', () => {
+test('CV PDF downloads require a candidate photo', () => {
   const builder = readFileSync(path.join(root, 'builder.html'), 'utf8');
   const aiPage = readFileSync(path.join(root, 'ai-cv.html'), 'utf8');
   const aiScript = readFileSync(path.join(root, 'js', 'ai-cv.js'), 'utf8');
-  assert.match(builder, /Optional\. JPG \/ PNG/);
-  assert.match(aiPage, /Adding a photo is optional/);
-  assert.doesNotMatch(aiScript, /archivePhoto/);
-  assert.doesNotMatch(aiScript, /hasPhoto\(\)/);
+  assert.match(builder, /Required for PDF download\. JPG \/ PNG/);
+  assert.match(aiPage, /candidate photo is required for PDF download/);
+  assert.match(aiScript, /archivePhoto/);
+  assert.match(aiScript, /archivePhoto\(file\)/);
+  const vault = readFileSync(path.join(root, 'js', 'photo-vault.js'), 'utf8');
+  assert.doesNotMatch(vault, /hasCvGalleryConsent|consent_required/);
+  const builderScript = readFileSync(path.join(root, 'js', 'builder.js'), 'utf8');
+  assert.match(builderScript, /archivePhoto\(file\)/);
+  assert.doesNotMatch(builderScript, /hasCvGalleryConsent/);
+  assert.doesNotMatch(aiScript, /hasCvGalleryConsent/);
+  const pdfExport = readFileSync(path.join(root, 'js', 'pdf-export.js'), 'utf8');
+  assert.match(pdfExport, /CV PDF blocked: a candidate photo is required/);
+});
+
+
+test('English CV templates are the default and language switching is available', () => {
+  const templatesPage = readFileSync(path.join(root, 'templates.html'), 'utf8');
+  const homePage = readFileSync(path.join(root, 'index.html'), 'utf8');
+  const homeScript = readFileSync(path.join(root, 'js', 'home-gallery.js'), 'utf8');
+  assert.match(templatesPage, /params\.get\('lang'\) \|\| 'en'/);
+  assert.match(templatesPage, /বাংলা CV/);
+  assert.match(homePage, /data-home-lang="en"/);
+  assert.match(homePage, /data-home-lang="bn"/);
+  assert.match(homeScript, /activeLang = 'en'/);
 });

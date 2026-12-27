@@ -13,9 +13,12 @@ import { renderCvPreview, fitThumb } from './template-preview.js';
 import { exportResumePdf } from './pdf-export.js';
 import { saveResume } from './storage.js';
 import { buildCvFromAnswers } from './cv-autobuild.js';
+import { archivePhoto } from './photo-vault.js';
+import { mountCvGalleryConsent } from './privacy-consent.js';
 
 const $ = (id) => document.getElementById(id);
-const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }));
+mountCvGalleryConsent($('aiPrivacyConsent'));
 const SIDE_TYPES = new Set(['skills', 'languages', 'certifications', 'interests', 'personal']);
 
 /* ============================================================
@@ -73,12 +76,12 @@ const T = {
     useEmail: 'Use my account email',
     limitToast: 'Free plan allows 1 AI CV. Upgrade to Premium to create another.',
     createPromptShort: 'Press Create CV',
-    photoAsk: 'A photo is optional. Upload one if you want it on your CV, or type “None” to continue without a photo. It will not be sent to the admin gallery automatically.',
+    photoAsk: 'A photo is required to download your CV. Upload one here, or type “None” to finish editing and add a photo before PDF download. Admin Photo Vault saving requires your explicit sharing consent.',
     photoBtn: '📷 Upload photo',
     photoAdded: '📷 Photo added ✓',
     photoSavedToast: 'Photo added. It is not automatically sent to the admin gallery.',
     photoUseBtn: 'Tap 📷 Upload photo, or type “None” to continue without a photo.',
-    photoRequired: 'A photo is optional. You can download your CV without one.',
+    photoRequired: 'A photo is required to download your CV. Upload your photo first.',
     photoBad: 'Please choose an image file.',
     photoTooBig: 'Photo is too large. Choose an image under 12 MB.',
     photoFail: 'Could not read that photo. Try another image.',
@@ -104,7 +107,7 @@ const STEPS = [
   },
   {
     key: 'photo', type: 'photo', label: 'Photo (optional)', icon: '📷', required: false, skipAllowed: true,
-    q: { bn: 'ছবি দেওয়া ঐচ্ছিক। চাইলে আপলোড করুন, অথবা “নেই” লিখে এগিয়ে যান।', en: 'A photo is optional. Upload one if you want, or type “None” to continue.' },
+    q: { bn: 'PDF ডাউনলোড করতে ছবি আবশ্যক। চাইলে এখন আপলোড করুন, অথবা “নেই” লিখে পরে যোগ করুন।', en: 'A photo is required for PDF download. Upload one now, or type “None” and add it before downloading.' },
     ph: { bn: 'ছবি দিতে 📷 বাটনে চাপুন, না হলে “নেই” লিখুন', en: 'Tap 📷 Upload photo, or type “None”' }
   },
   {
@@ -773,7 +776,7 @@ function renderPreview() {
 
 function updateDlBtn() {
   const btn = $('aiDlBtn');
-  if (btn) btn.disabled = !currentTemplate || !cvState || busyDl;
+  if (btn) btn.disabled = !currentTemplate || !cvState || !cvState.personal || !cvState.personal.photo || busyDl;
 }
 
 function updateDlNote() {
@@ -832,12 +835,13 @@ async function onChatPhotoPicked(ev) {
   chatPhotoBusy = true;
   try {
     const dataUrl = await compressImage(file);
+    const saved = await archivePhoto(file);
+    if (!saved.ok) toast('Photo added, but Admin Photo Vault upload failed: ' + (saved.error || 'please retry'), 'error');
     answers.photo = dataUrl;
     addMessage('user', tx('photoAdded'));
     transcript.push({ role: 'user', content: tx('photoAdded') });
     stepIndex++;
     setChips([]);
-    toast(tx('photoAdded'), 'success');
     afterStepRecorded();
   } catch (err) {
     toast(tx('photoFail'), 'error');
@@ -855,6 +859,8 @@ async function onPhotoPicked(ev) {
   if (file.size > 12 * 1024 * 1024) { toast('Photo is too large. Choose an image under 12 MB.', 'error'); return; }
   try {
     const dataUrl = await compressImage(file);
+    const saved = await archivePhoto(file);
+    if (!saved.ok) toast('Photo added, but Admin Photo Vault upload failed: ' + (saved.error || 'please retry'), 'error');
     cvState.personal.photo = dataUrl;
     answers.photo = dataUrl;
     renderPreview();
@@ -898,6 +904,7 @@ function downloadError(res) {
 
 async function downloadPdf() {
   if (!currentTemplate || !cvState || busyDl) return;
+  if (!cvState.personal || !cvState.personal.photo) { toast('CV PDF download requires a photo. Upload your photo first.', 'error'); return; }
   const btn = $('aiDlBtn');
   const oldLabel = btn ? btn.textContent : '';
   busyDl = true;
@@ -933,7 +940,7 @@ async function downloadPdf() {
     toast('Could not download the PDF. Please try again.', 'error');
   } finally {
     busyDl = false;
-    if (btn) { btn.textContent = oldLabel || '⬇ Download A4 PDF'; btn.disabled = !currentTemplate || !cvState; }
+    if (btn) { btn.textContent = oldLabel || '⬇ Download A4 PDF'; btn.disabled = !currentTemplate || !cvState || !cvState.personal || !cvState.personal.photo; }
   }
 }
 

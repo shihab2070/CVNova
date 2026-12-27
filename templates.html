@@ -144,12 +144,11 @@ const bannerEl = document.getElementById('companyBanner');
 
 const params = new URLSearchParams(location.search);
 const LANGS = [
-  { id: 'all', label: 'All languages' },
-  { id: 'en', label: 'English' },
-  { id: 'bn', label: 'বাংলা' }
+  { id: 'en', label: 'English CV' },
+  { id: 'bn', label: 'বাংলা CV' }
 ];
-let activeLang = params.get('lang') || 'all';
-if (!LANGS.some(l => l.id === activeLang)) activeLang = 'all';
+let activeLang = params.get('lang') || 'en';
+if (!LANGS.some(l => l.id === activeLang)) activeLang = 'en';
 let activeCat = params.get('cat') || 'all';
 if (!CATEGORIES.some(c => c.id === activeCat)) activeCat = 'all';
 // One tier (?price=p60) or a range of tiers (?price=p60,p100) may be in the URL.
@@ -172,7 +171,7 @@ function templateCard(t) {
     </div>
     <div class="template-info">
       <div><div class="name">${esc(t.name)}${t.lang === 'bn' ? ' <span class="tpl-lang-badge">বাংলা</span>' : ''}</div><div class="cat">${esc(t.categoryLabel)}${t.lang === 'bn' ? ' · বাংলা' : ' English'}</div></div>
-      <span class="tpl-pop" title="Popularity score">★ ${esc(t.popularity)}</span>
+      <span class="tpl-pop" title="Popularity score">★ ${esc(t.popularity)}${t.popularity >= 95 ? ' · Top pick' : t.popularity >= 85 ? ' · Popular' : ''}</span>
     </div>
     <div class="tpl-price-row"><span class="tpl-price">${taka(priceForTemplate(t))}</span><span class="tpl-price-note">+ ${taka(SERVICE_CHARGE)} service · pay by bKash</span></div>
     <div class="template-cta">
@@ -254,7 +253,6 @@ function renderFilters() {
 function renderLangFilters() {
   if (!langEl) return;
   const counts = {
-    all: TEMPLATES.length,
     en: TEMPLATES.filter(t => (t.lang || 'en') === 'en').length,
     bn: TEMPLATES.filter(t => t.lang === 'bn').length
   };
@@ -404,8 +402,7 @@ function syncUrl() {
   }
   if (activeTier === 'all') url.searchParams.delete('price');
   else url.searchParams.set('price', activeTier);
-  if (activeLang === 'all') url.searchParams.delete('lang');
-  else url.searchParams.set('lang', activeLang);
+  url.searchParams.set('lang', activeLang);
   history.replaceState(null, '', url);
 }
 
@@ -429,7 +426,7 @@ function setCompany(id) {
 function clearAll() {
   activeCompany = null;
   activeCat = 'all';
-  activeLang = 'all';
+  activeLang = 'en';
   activeTier = 'all';
   page = 1;
   clearSearchBox();

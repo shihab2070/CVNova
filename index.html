@@ -115,12 +115,16 @@
             <h2 class="mt-4">All CVs in one place, <span class="gradient-text">sorted by style</span></h2>
             <p class="lead">Pick a style. See its best designs with a real live CV inside. Open any card, edit every line, and download an A4 PDF.</p>
         </div>
+        <div class="home-tpl-language" role="group" aria-label="Choose CV language" style="display:flex;gap:10px;justify-content:center;margin:18px 0;">
+            <button type="button" class="btn btn-primary active" data-home-lang="en" aria-pressed="true">English CV</button>
+            <button type="button" class="btn btn-secondary" data-home-lang="bn" aria-pressed="false">বাংলা CV</button>
+        </div>
         <div class="home-tpl-tabs" id="homeTplTabs" role="tablist" aria-label="CV styles"></div>
         <p class="home-tpl-note" id="homeTplNote" aria-live="polite"></p>
         <div class="template-grid" id="homeTemplateGrid"></div>
         <div class="home-tpl-more">
-            <a href="templates?cat=modern" class="btn btn-primary" id="homeTplMore">See all Modern templates →</a>
-            <a href="templates" class="btn btn-secondary">Browse all 5,400 templates →</a>
+            <a href="templates?lang=en&amp;cat=modern" class="btn btn-primary" id="homeTplMore">See all Modern English templates →</a>
+            <a href="templates?lang=en" class="btn btn-secondary" id="homeBrowseAll">Browse all English CV templates →</a>
             <a href="companies" class="btn btn-ghost">🏢 Make a CV for a company →</a>
         </div>
         <noscript>

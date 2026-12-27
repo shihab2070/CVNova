@@ -17,9 +17,11 @@ function isBase(t) {
 }
 
 /** Four designs for one topic: popular first, and four different layouts when possible. */
+let activeLang = 'en';
+
 function picksFor(category) {
   const list = TEMPLATES
-    .filter(t => t.category === category && isBase(t))
+    .filter(t => t.category === category && (t.lang || 'en') === activeLang && isBase(t))
     .sort((a, b) => b.popularity - a.popularity);
   const out = [];
   const layouts = new Set();
@@ -67,8 +69,13 @@ function render(category) {
   grid.innerHTML = picksFor(cat.id).map(card).join('');
   if (noteEl) noteEl.innerHTML = '<b>' + esc(cat.label) + '</b> — ' + esc(cat.desc);
   if (moreEl) {
-    moreEl.href = 'templates?cat=' + encodeURIComponent(cat.id);
-    moreEl.textContent = 'See all ' + cat.label + ' templates →';
+    moreEl.href = 'templates?lang=' + activeLang + '&cat=' + encodeURIComponent(cat.id);
+    moreEl.textContent = activeLang === 'bn' ? 'সব ' + cat.label + ' বাংলা Template দেখুন →' : 'See all ' + cat.label + ' English templates →';
+  }
+  const browseAll = document.getElementById('homeBrowseAll');
+  if (browseAll) {
+    browseAll.href = 'templates?lang=' + activeLang;
+    browseAll.textContent = activeLang === 'bn' ? 'সব বাংলা CV Template দেখুন →' : 'Browse all English CV templates →';
   }
   try { hydrateTemplateThumbs(grid); } catch (e) {}
 }
@@ -104,6 +111,15 @@ function init() {
     openTemplatePreview(c.dataset.previewTpl);
   });
 
+  const languageButtons = document.querySelectorAll('[data-home-lang]');
+  languageButtons.forEach(btn => btn.addEventListener('click', () => {
+    activeLang = btn.dataset.homeLang === 'bn' ? 'bn' : 'en';
+    languageButtons.forEach(b => { const on = b.dataset.homeLang === activeLang; b.classList.toggle('active', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+    const more = document.getElementById('homeTplMore');
+    if (more) more.href = 'templates?lang=' + activeLang + '&cat=' + encodeURIComponent(activeCat);
+    render(activeCat);
+  }));
+  languageButtons.forEach(btn => { const on = btn.dataset.homeLang === activeLang; btn.classList.toggle('active', on); btn.setAttribute('aria-pressed', on ? 'true' : 'false'); });
   render(activeCat);
 }
 
