@@ -16,7 +16,7 @@ import { buildCvFromAnswers } from './cv-autobuild.js';
 import { archivePhoto } from './photo-vault.js';
 
 const $ = (id) => document.getElementById(id);
-const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }));
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const SIDE_TYPES = new Set(['skills', 'languages', 'certifications', 'interests', 'personal']);
 
 /* ============================================================

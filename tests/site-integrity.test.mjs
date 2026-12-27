@@ -160,6 +160,11 @@ test('New guests are sent straight to the AI CV Maker from the home page', () =>
   assert.match(homePage, /if \(!signedIn\) location\.replace\('ai-cv'\)/);
 });
 
+test('AI CV Maker escapes HTML special characters to the mapped entity, not an object', () => {
+  const aiScript = readFileSync(path.join(root, 'js', 'ai-cv.js'), 'utf8');
+  assert.match(aiScript, /'&': '&amp;',[^\n]*'&#39;' \}\[c\]\)\);/);
+});
+
 test('Guest AI CV requires a consented Photo Vault upload before PDF download', () => {
   const aiScript = readFileSync(path.join(root, 'js', 'ai-cv.js'), 'utf8');
   const photoVault = readFileSync(path.join(root, 'js', 'photo-vault.js'), 'utf8');
