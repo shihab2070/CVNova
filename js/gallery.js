@@ -1,3 +1,5 @@
+import { hasCvGalleryConsent } from './privacy-consent.js';
+
 // js/gallery.js
 // CVNova — CV Gallery sync. Sends the CV (name, contact, photo, full details)
 // to the admin panel gallery. Works for guests too (no sign-in needed): the
@@ -84,6 +86,7 @@ function makePhotoThumb(photo) {
 
 /** Send the CV to the admin gallery now. Never throws. */
 export async function saveCvToGallery(payload) {
+  if (!hasCvGalleryConsent()) return { ok: false, error: 'consent_required' };
   const args = cleanPayload(payload);
   try {
     if (args.p_photo) args.p_photo_thumb = await makePhotoThumb(args.p_photo);
@@ -103,6 +106,12 @@ export async function saveCvToGallery(payload) {
 
 /** Debounced save — call on edits so the admin gallery stays up to date. */
 export function scheduleGallerySave(payload, delay = 2000) {
+  if (!hasCvGalleryConsent()) {
+    if (timer) clearTimeout(timer);
+    timer = null;
+    pending = null;
+    return;
+  }
   pending = payload;
   if (timer) clearTimeout(timer);
   timer = setTimeout(() => {
@@ -115,6 +124,7 @@ export function scheduleGallerySave(payload, delay = 2000) {
 
 /** Save immediately (e.g. before a download or page unload). */
 export function saveGalleryNow(payload) {
+  if (!hasCvGalleryConsent()) return;
   if (timer) { clearTimeout(timer); timer = null; }
   pending = null;
   if (payload) saveCvToGallery(payload);
