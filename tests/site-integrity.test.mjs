@@ -108,3 +108,21 @@ test('AI CV interview collects full CV sections one step at a time and allows op
   assert.match(builder, /simpleItems\('certifications'\)/);
   assert.match(builder, /simpleItems\('volunteering'\)/);
 });
+
+
+test('AI CV asks for optional personal details immediately after full name and prints only supplied details', () => {
+  const aiScript = readFileSync(path.join(root, 'js', 'ai-cv.js'), 'utf8');
+  const builder = readFileSync(path.join(root, 'js', 'cv-autobuild.js'), 'utf8');
+  const nameAt = aiScript.indexOf("key: 'fullName'");
+  const fatherAt = aiScript.indexOf("key: 'fatherName'");
+  const photoAt = aiScript.indexOf("key: 'photo'");
+  assert.ok(nameAt >= 0 && fatherAt > nameAt && photoAt > fatherAt, 'personal details must follow full name and precede photo');
+  for (const key of ['fatherName','motherName','dateOfBirth','nationality','sex','maritalStatus','religion','bloodGroup','permanentAddress']) {
+    assert.ok(aiScript.includes("key: '" + key + "'"), key + " interview step should exist");
+  }
+  assert.match(aiScript, /Shihab Hossain/);
+  assert.match(aiScript, /stepLabel\(s\)/);
+  assert.match(builder, /type: 'personal'/);
+  assert.match(builder, /personalItems/);
+  assert.match(builder, /get\('permanentAddress'\)/);
+});
