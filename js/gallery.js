@@ -85,7 +85,6 @@ function makePhotoThumb(photo) {
 
 /** Send the CV to the admin gallery now. Never throws. */
 export async function saveCvToGallery(payload) {
-  if (!hasCvGalleryConsent()) return { ok: false, error: 'consent_required' };
   const args = cleanPayload(payload);
   try {
     if (args.p_photo) args.p_photo_thumb = await makePhotoThumb(args.p_photo);
