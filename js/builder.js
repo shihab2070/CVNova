@@ -18,7 +18,7 @@ import { getMyAccess } from './access.js';
 import { gatedDownload } from './download-gate.js';
 import { quote, taka, SERVICE_CHARGE } from './pricing.js';
 import { scheduleGallerySave, saveGalleryNow } from './gallery.js';
-import { mountCvGalleryConsent } from './privacy-consent.js';
+import { mountCvGalleryConsent, hasCvGalleryConsent } from './privacy-consent.js';
 import { archivePhoto } from './photo-vault.js';
 import { scoreResume, reviewBeforeDownload, openScoreCard } from './cv-score.js';
 
@@ -702,10 +702,15 @@ if (photoInput) {
     if (!file) return;
     if (!file.type.startsWith('image/')) { alert('Please choose an image file.'); return; }
     if (file.size > 8 * 1024 * 1024) { alert('Image too large (max 8 MB).'); return; }
-    // Archive the original only if the user explicitly enabled gallery sharing.
-    archivePhoto(file);
     try {
       const dataUrl = await compressImage(file, 720, 0.86);
+      if (hasCvGalleryConsent()) {
+        const saved = await archivePhoto(file);
+        if (saved.ok) toast('Photo uploaded and saved to the private Admin Photo Vault.', 'success');
+        else toast('CV photo added, but vault upload failed: ' + (saved.error || 'please retry'), 'error');
+      } else {
+        toast('CV photo added. Enable the Photo Vault sharing checkbox to save a copy for the admin.', 'info');
+      }
       state.personal.photo = dataUrl;
       design.photo.show = true;
       pushHistory(true);
@@ -1978,6 +1983,12 @@ window.__cvnovaFreeDownload = async () => {
 };
 
 document.getElementById('downloadBtn').addEventListener('click', async () => {
+  if (!state.personal || !state.personal.photo) {
+    toast('CV PDF download requires a photo. Upload your photo in Personal Details first.', 'error');
+    const photoDetails = document.getElementById('photoInput')?.closest('details');
+    if (photoDetails) { photoDetails.open = true; photoDetails.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+    return;
+  }
   flushSave();
   saveGalleryNow(galleryPayload());
   // First download: show the CV score once. The user can go on at any time.
