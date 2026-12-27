@@ -42,10 +42,10 @@ function picksFor(category) {
     if (layouts.has(template.archetype)) continue;
     layouts.add(template.archetype);
     selected.push(template);
-    if (selected.length === 4) break;
+    if (selected.length === 1) break;
   }
   for (const template of list) {
-    if (selected.length === 4) break;
+    if (selected.length === 1) break;
     if (!selected.includes(template)) selected.push(template);
   }
   return selected;
@@ -115,6 +115,7 @@ function renderTopics() {
 
 function init() {
   if (!topicsEl) return;
+  topicsEl.classList.add('home-topic-groups');
   topicsEl.removeAttribute('role');
   topicsEl.setAttribute('aria-label', 'CV templates grouped by topic');
   if (legacyGrid) legacyGrid.hidden = true;
