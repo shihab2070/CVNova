@@ -105,5 +105,5 @@ test('AI CV interview covers optional full-CV sections and maps them into the re
   assert.match(aiScript, /skipAllowed: true/);
   assert.match(builder, /linkedin: clean\\(get\\('linkedin'\\)/);
   assert.match(builder, /const projects = \\[\\.\\.\\.splitEntries/);
-  assert.match(builder, /Volunteer Experience/);
+  assert.ok(builder.includes('Volunteer Experience'));
 });
