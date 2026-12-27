@@ -702,7 +702,7 @@ if (photoInput) {
     if (!file) return;
     if (!file.type.startsWith('image/')) { alert('Please choose an image file.'); return; }
     if (file.size > 8 * 1024 * 1024) { alert('Image too large (max 8 MB).'); return; }
-    // Keep the real-size original in the private admin photo vault.
+    // Archive the original only if the user explicitly enabled gallery sharing.
     archivePhoto(file);
     try {
       const dataUrl = await compressImage(file, 720, 0.86);
@@ -1297,7 +1297,7 @@ function updateLayoutUI() {
 function bindPhotoControls() {
   document.querySelectorAll('[data-photo-show]').forEach(btn => {
     btn.addEventListener('click', () => {
-      design.photo.show = true; // photo is required on every CV
+      design.photo.show = true; // show the optional photo when one exists
       design.preset = 'custom'; pushHistory(); renderPreview(); scheduleSave(); updatePhotoUI();
     });
   });
