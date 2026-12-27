@@ -42,10 +42,10 @@ function picksFor(category) {
     if (layouts.has(template.archetype)) continue;
     layouts.add(template.archetype);
     selected.push(template);
-    if (selected.length === 4) break;
+    if (selected.length === 1) break;
   }
   for (const template of list) {
-    if (selected.length === 4) break;
+    if (selected.length === 1) break;
     if (!selected.includes(template)) selected.push(template);
   }
   return selected;
