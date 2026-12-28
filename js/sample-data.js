@@ -273,7 +273,7 @@ export const SAMPLE_STATES = {
 export const DEFAULT_LABELS_BN = {
   bannerResumeOf: 'জীবনবৃত্তান্ত',
   contact: 'যোগাযোগ',
-  email: 'ইমেইল', phone: 'মোবাইল', address: 'ঠিকানা', linkedin: 'লিংকডইন', github: 'গিটহাব', website: 'ওয়েবসাইট',
+  email: 'ইমেইল', phone: 'মোবাইল', address: 'ঠিকানা', linkedin: 'লিংকডইন', github: 'গিটহাব', website: 'ওয়েবসাইট', facebook: 'ফেসবুক',
   tel: 'টেলিফোন',
   eduExam: 'পরীক্ষা / ডিগ্রি', eduInstitute: 'প্রতিষ্ঠান / বোর্ড', eduResult: 'ফলাফল / বিবরণ', eduYear: 'সাল',
   declDate: 'তারিখ', declPlace: 'স্থান', declSign: 'স্বাক্ষর'

@@ -3,11 +3,21 @@
 // No AI call is needed: the browser creates the CV from the user's answers.
 // The result uses the same shape the AI CV Maker already renders and saves.
 
-const SKIP_RE = /^(নেই|নাই|কিছু নেই|আছে না|no|none|n\/a|na|skip|nothing|nil|-|—)$/i;
+const SKIP_RE = /^(নেই|নাই|কিছু নেই|আছে না|না|no|none|n\/a|na|skip|nothing|nil|-|—)$/i;
 
 const clean = (v, max = 400) => String(v ?? '').replace(/\s+/g, ' ').trim().slice(0, max);
 const cleanMulti = (v, max = 1600) => String(v ?? '').replace(/[ \t]+/g, ' ').replace(/\n{3,}/g, '\n\n').trim().slice(0, max);
 const isSkip = (v) => !clean(v) || SKIP_RE.test(clean(v).replace(/[।.!]+$/g, ''));
+
+const BN_DIGITS = '০১২৩৪৫৬৭৮৯';
+/** Convert English digits (0-9) to Bangla digits. */
+export function toBnDigits(v) {
+  return String(v ?? '').replace(/[0-9]/g, (d) => BN_DIGITS[Number(d)]);
+}
+/** Convert Bangla digits to English digits (0-9). */
+export function toEnDigits(v) {
+  return String(v ?? '').replace(/[০-৯]/g, (d) => String(BN_DIGITS.indexOf(d)));
+}
 
 const TITLES = {
   en: {
@@ -19,6 +29,7 @@ const TITLES = {
     certifications: 'Certifications',
     languages: 'Languages',
     awards: 'Awards',
+    references: 'References',
     custom: 'Additional Information'
   },
   bn: {
@@ -30,6 +41,7 @@ const TITLES = {
     certifications: 'সার্টিফিকেশন',
     languages: 'ভাষা',
     awards: 'পুরস্কার',
+    references: 'রেফারেন্স',
     custom: 'অতিরিক্ত তথ্য'
   }
 };
@@ -39,6 +51,158 @@ const ORG_RE = /(\b(ltd|limited|inc|corp|corporation|company|co\.?|group|bank|st
 const DEGREE_RE = /(\b(b\.?sc|b\.?a|b\.?b\.?a|m\.?b\.?a|m\.?sc|m\.?a|b\.?c\.?s|h\.?s\.?c|s\.?s\.?c|diploma|ph\.?d|bachelor|master|honours|honors|degree|engineering|science|commerce|arts)\b|বিএসসি|বি\.এসসি|বিএ|বিবিএ|এমবিএ|এমএসসি|এইচএসসি|এসএসসি|ডিপ্লোমা|স্নাতক|স্নাতকোত্তর|ডিগ্রি|বিজ্ঞান|মানবিক|ব্যবসায়)/i;
 const YEAR_RE = /((?:19|20)\d{2}|[০-৯]{4})/;
 
+/* ============================================================
+   Text polish (built-in helper — no server AI needed)
+   ============================================================ */
+const HAS_BN = /[\u0980-\u09FF]/;
+const SMALL_WORDS = new Set(['of', 'and', 'or', 'for', 'in', 'at', 'on', 'to', 'a', 'an', 'the', 'with', 'via', 'by']);
+const WORD_FIX = {
+  bsc: 'BSc', msc: 'MSc', ba: 'BA', ma: 'MA', bba: 'BBA', mba: 'MBA', hsc: 'HSC', ssc: 'SSC',
+  phd: 'PhD', cse: 'CSE', eee: 'EEE', ict: 'ICT', it: 'IT', gpa: 'GPA', cgpa: 'CGPA'
+};
+const SKILL_FIX = {
+  'ms excel': 'MS Excel', excel: 'Excel', 'ms word': 'MS Word', word: 'MS Word',
+  'ms powerpoint': 'MS PowerPoint', powerpoint: 'PowerPoint', html: 'HTML', css: 'CSS', php: 'PHP',
+  sql: 'SQL', mysql: 'MySQL', javascript: 'JavaScript', js: 'JavaScript', typescript: 'TypeScript',
+  python: 'Python', java: 'Java', 'c++': 'C++', 'c#': 'C#', react: 'React', reactjs: 'React',
+  node: 'Node.js', nodejs: 'Node.js', git: 'Git', github: 'GitHub', seo: 'SEO', ui: 'UI', ux: 'UX',
+  'ui/ux': 'UI/UX', cad: 'CAD', autocad: 'AutoCAD', tally: 'Tally', 'tally erp': 'Tally ERP', erp: 'ERP',
+  crm: 'CRM', cctv: 'CCTV', photoshop: 'Photoshop', 'adobe photoshop': 'Adobe Photoshop',
+  illustrator: 'Illustrator', canva: 'Canva', figma: 'Figma', wordpress: 'WordPress',
+  'data entry': 'Data Entry', 'data analysis': 'Data Analysis', communication: 'Communication',
+  teamwork: 'Teamwork', 'time management': 'Time Management', leadership: 'Leadership',
+  'problem solving': 'Problem Solving', 'it support': 'IT Support'
+};
+const SOFT_SKILLS = {
+  bn: ['যোগাযোগ দক্ষতা', 'দলগত কাজ', 'সময় ব্যবস্থাপনা'],
+  en: ['Communication', 'Teamwork', 'Time Management']
+};
+const TITLE_KEYS = new Set([
+  'fullName', 'fatherName', 'motherName', 'title', 'company', 'role', 'institution', 'degree',
+  'subject', 'provider', 'issuer', 'org', 'location', 'religion', 'designation', 'level', 'name'
+]);
+const LINE_KEYS = new Set(['duties', 'outcome', 'desc']);
+
+function titleCase(v) {
+  const s = clean(v, 300);
+  if (!s || HAS_BN.test(s)) return s;
+  const words = s.split(' ');
+  return words.map((w, i) => {
+    if (!/[a-z]/i.test(w)) return w;
+    const low = w.toLowerCase();
+    const bare = low.replace(/[.,;:()]+$/g, '');
+    if (WORD_FIX[bare]) return w.replace(new RegExp(bare, 'i'), WORD_FIX[bare]);
+    if (i > 0 && SMALL_WORDS.has(low)) return low;
+    return w.replace(/[a-z]/i, (c) => c.toUpperCase());
+  }).join(' ');
+}
+
+function titleSentence(s, lang) {
+  let t = String(s || '').replace(/^[•\-*·]\s*/, '').replace(/\s+/g, ' ').trim();
+  if (!t) return '';
+  // Common Bangla tidy-ups: "লেখাপড়া" -> "পড়াশোনা", "ছাত্র/ছাত্রী" -> "শিক্ষার্থী".
+  t = t.replace(/লেখাপড়ার/g, 'পড়াশোনার').replace(/লেখাপড়ায়/g, 'পড়াশোনায়').replace(/লেখাপড়া/g, 'পড়াশোনা');
+  t = t.replace(/(^|\s)ছাত্রী?(?=\s|[।,.!?]|$)/g, '$1শিক্ষার্থী');
+  t = t.replace(/(^|\s)i(?=\s|'|,|\.|$)/g, '$1I');
+  t = t.replace(/^[a-z]/, (c) => c.toUpperCase());
+  const end = HAS_BN.test(t) || lang === 'bn' ? '।' : '.';
+  if (!/[.!?।…]$/.test(t)) t += end;
+  return t;
+}
+
+function splitList(t) {
+  return String(t || '').split(/[,،;\n]+/).map((x) => clean(x, 70)).filter(Boolean);
+}
+
+function polishSkillItem(s) {
+  const t = clean(s, 60);
+  if (!t || HAS_BN.test(t)) return t;
+  const fixed = SKILL_FIX[t.toLowerCase()];
+  return fixed || titleCase(t);
+}
+
+/** Clean a comma list of skills; adds up to 2 common soft skills when the list is very short. */
+export function polishSkills(text, lang = 'bn') {
+  const items = splitList(String(text || '').replace(/[।]/g, ',')).map(polishSkillItem).filter(Boolean);
+  const seen = new Set();
+  const out = [];
+  for (const it of items) {
+    const k = it.toLowerCase();
+    if (!seen.has(k)) { seen.add(k); out.push(it); }
+  }
+  const soft = SOFT_SKILLS[lang === 'en' ? 'en' : 'bn'];
+  for (const s of soft) {
+    if (out.length >= 3) break;
+    if (!seen.has(s.toLowerCase())) { seen.add(s.toLowerCase()); out.push(s); }
+  }
+  return out.slice(0, 16).join(', ');
+}
+
+function polishInterestItem(s) {
+  const t = clean(s, 60);
+  if (!t || HAS_BN.test(t)) return t;
+  return titleCase(t);
+}
+
+/** Clean a comma list of interests; adds one common interest when only one item is given. */
+export function polishInterests(text, lang = 'bn') {
+  const items = splitList(String(text || '').replace(/[।]/g, ',')).map(polishInterestItem).filter(Boolean);
+  const seen = new Set();
+  const out = [];
+  for (const it of items) {
+    const k = it.toLowerCase();
+    if (!seen.has(k)) { seen.add(k); out.push(it); }
+  }
+  const tail = lang === 'en' ? 'Learning new skills' : 'নতুন দক্ষতা শেখা';
+  if (out.length < 2 && !seen.has(tail.toLowerCase())) out.push(tail);
+  return out.join(', ');
+}
+
+/** Expand a short summary into a fuller, CV-ready paragraph without adding facts. */
+export function expandSummary(text, lang = 'bn') {
+  let raw = String(text || '').replace(/\r/g, '').replace(/[ \t]+/g, ' ').trim();
+  if (!raw || isSkip(raw)) return '';
+  raw = raw.replace(/লেখাপড়ার/g, 'পড়াশোনার').replace(/লেখাপড়ায়/g, 'পড়াশোনায়').replace(/লেখাপড়া/g, 'পড়াশোনা');
+  raw = raw.replace(/(^|\s)ছাত্রী?(?=\s|[।,.!?]|$)/g, '$1শিক্ষার্থী');
+  // "আমি একজন শিক্ষার্থী পড়াশোনার পাশাপাশি …" -> two clean sentences.
+  raw = raw.replace(/((?:আমি|আমরা)\s+(?:একজন\s+)?শিক্ষার্থী)(?=\s+\S)/, '$1।');
+  let out = raw.split(/\n+/).map((l) => titleSentence(l, lang)).filter(Boolean).join(' ');
+  if (!out) return '';
+  if (lang === 'en') {
+    if (out.length < 140 && !/eager|team|learn/i.test(out)) {
+      out += ' Eager to learn new skills, work responsibly and contribute well in a team.';
+    }
+  } else if (out.length < 140 && !/আগ্রহী|দলের সঙ্গে|শেখায়/.test(out)) {
+    out += ' নতুন কিছু শেখা, দায়িত্বশীলভাবে কাজ সম্পন্ন করা এবং দলের সঙ্গে মিলে কাজ করতে আগ্রহী।';
+  }
+  return out;
+}
+
+/**
+ * Built-in polish: formats and expands a raw interview answer so it fits the CV.
+ * `key` is the interview field (summary, skills, interests, duties, outcome, desc, title, ...).
+ */
+export function polishAnswer(text, { lang = 'bn', key = '' } = {}) {
+  const raw = String(text ?? '').replace(/\r/g, '').replace(/[ \t]+/g, ' ').trim();
+  if (!raw || isSkip(raw)) return '';
+  if (key === 'summary') return expandSummary(raw, lang);
+  if (key === 'skills') return polishSkills(raw, lang);
+  if (key === 'interests') return polishInterests(raw, lang);
+  if (LINE_KEYS.has(key)) {
+    let lines = raw.split(/\n+/).map((l) => l.trim()).filter(Boolean);
+    if (lines.length === 1) {
+      const parts = lines[0].split(/[,،;]\s*/).map((x) => x.trim()).filter(Boolean);
+      if (parts.length >= 2 && parts.every((p) => p.length <= 48)) lines = parts;
+    }
+    return lines.map((l) => titleSentence(l, lang)).filter(Boolean).join('\n');
+  }
+  if (TITLE_KEYS.has(key)) return titleCase(raw);
+  return clean(raw, 400);
+}
+
+/* ============================================================
+   Legacy free-text parsing (kept for saved / combined answers)
+   ============================================================ */
 function splitEntries(text) {
   return String(text ?? '')
     .split(/\n+|;\s*/)
@@ -48,7 +212,7 @@ function splitEntries(text) {
 
 function splitSegments(line) {
   return String(line || '')
-    .split(/\s*[,،]\s*|\s+[–—]\s+|\s+-\s+/)
+    .split(/\s*[,،]\s*|\s+[–—]\s+|\s+-+\s+/)
     .map((s) => s.trim())
     .filter(Boolean);
 }
@@ -194,9 +358,13 @@ function buildSummary(lang, { title, skills, hasExp, degree }) {
   return [s1, s2, s3].filter(Boolean).join(' ');
 }
 
+const stripUrl = (v) => clean(String(v || '').replace(/^https?:\/\//i, '').replace(/^www\./i, '').replace(/\/+$/, ''), 240);
+
 /**
  * Build a CV object from the interview answers.
- * @param {Record<string, string>} answers
+ * Accepts the one-by-one interview answers (expEntries, eduEntries, …) and the
+ * older combined keys (experience, education, extras) from saved answers.
+ * @param {Record<string, any>} answers
  * @param {{ lang?: 'bn'|'en', email?: string }} opts
  * @returns {{ lang: 'bn'|'en', personal: object, sections: Array }}
  */
@@ -205,41 +373,135 @@ export function buildCvFromAnswers(answers = {}, opts = {}) {
   const T = TITLES[lang];
   const a = answers || {};
   const get = (k) => (isSkip(a[k]) ? '' : String(a[k] ?? '').trim());
+  const list = (k) => (Array.isArray(a[k]) ? a[k] : []);
+  const val = (o, k, max = 300) => clean(o && o[k], max);
+  const polish = (v, key, max = 700) => cleanMulti(polishAnswer(v, { lang, key }), max);
   const linkValue = (label) => {
     const part = get('links').split('|').map((value) => value.trim())
       .find((value) => value.toLowerCase().startsWith(label.toLowerCase() + ':'));
     return part ? part.slice(label.length + 1).trim() : '';
   };
+  const linkObj = a.linksData && typeof a.linksData === 'object' && !Array.isArray(a.linksData) ? a.linksData : {};
 
   const personal = {
-    fullName: clean(get('fullName'), 100),
-    title: clean(get('title'), 120),
+    fullName: clean(titleCase(get('fullName')), 100),
+    title: clean(polishAnswer(get('title'), { lang, key: 'title' }), 120),
     email: clean(get('email') || opts.email || '', 120),
     phone: clean(get('phone'), 60),
-    location: clean(get('location'), 120),
-    linkedin: clean(linkValue('LinkedIn'), 240),
-    github: clean(linkValue('GitHub'), 240),
-    website: clean(linkValue('Website') || linkValue('Portfolio'), 240),
+    location: clean(titleCase(get('location')), 120),
+    linkedin: stripUrl(linkObj.linkedin || linkValue('LinkedIn')),
+    github: stripUrl(linkObj.github || linkValue('GitHub')),
+    website: stripUrl(linkObj.website || linkValue('Website') || linkValue('Portfolio')),
+    facebook: stripUrl(linkObj.facebook || linkValue('Facebook')),
     photo: /^data:image\//i.test(String(a.photo || '')) ? a.photo : null
   };
 
-  const experience = splitEntries(get('experience')).map(parseExperienceEntry)
-    .filter((it) => it.title || it.subtitle || it.description);
-  const education = splitEntries(get('education')).map(parseEducationEntry)
-    .filter((it) => it.title || it.subtitle);
+  const expStruct = list('expEntries');
+  const experience = (expStruct.length
+    ? expStruct.map((e) => ({
+        title: clean(titleCase(val(e, 'role')), 100),
+        subtitle: clean(titleCase(val(e, 'company')), 110),
+        meta: clean(val(e, 'dates'), 60),
+        description: polish(e && e.duties, 'duties')
+      })).filter((it) => it.title || it.subtitle || it.description)
+    : splitEntries(get('experience')).map(parseExperienceEntry).filter((it) => it.title || it.subtitle || it.description));
+
+  const eduStruct = list('eduEntries');
+  const eduDetails = (e) => {
+    const subject = clean(titleCase(val(e, 'subject')), 100);
+    const result = clean(val(e, 'result'), 60);
+    return [
+      subject ? (lang === 'bn' ? 'বিষয়: ' : 'Subject: ') + subject : '',
+      result ? (lang === 'bn' ? 'ফলাফল: ' : 'Result: ') + result : ''
+    ].filter(Boolean).join(' · ');
+  };
+  const education = (eduStruct.length
+    ? eduStruct.map((e) => ({
+        title: clean(titleCase(val(e, 'degree')), 120),
+        subtitle: clean(titleCase(val(e, 'institution')), 120),
+        meta: clean(val(e, 'year'), 60),
+        description: eduDetails(e)
+      })).filter((it) => it.title || it.subtitle)
+    : splitEntries(get('education')).map(parseEducationEntry).filter((it) => it.title || it.subtitle));
+
   const skills = Array.from(new Set(
-    String(get('skills')).split(/[,،;\n]+/).map((s) => clean(s, 60)).filter(Boolean)
+    polishSkills(get('skills'), lang).split(',').map((s) => clean(s, 60)).filter(Boolean)
   )).slice(0, 16);
   const extra = classifyExtras(get('extras'));
   const simpleItems = (key) => splitEntries(get(key)).map((line) => {
     const td = splitTitleDesc(line);
     return { title: td.title, subtitle: '', meta: '', description: td.description };
   });
-  const projects = simpleItems('projects').length ? simpleItems('projects') : extra.projects;
-  const certifications = simpleItems('certifications').length ? simpleItems('certifications') : extra.certifications;
-  const languages = simpleItems('languages').length ? simpleItems('languages') : extra.languages;
-  const awards = simpleItems('awards').length ? simpleItems('awards') : extra.awards;
-  const additional = [...simpleItems('volunteering'), ...simpleItems('interests'), ...simpleItems('references'), ...extra.custom];
+
+  const projStruct = list('projectEntries');
+  const projects = projStruct.length
+    ? projStruct.map((e) => ({
+        title: clean(titleCase(val(e, 'name')), 120),
+        subtitle: clean(titleCase(val(e, 'role')), 90),
+        meta: '',
+        description: polish(e && e.outcome, 'outcome')
+      })).filter((it) => it.title || it.description)
+    : (simpleItems('projects').length ? simpleItems('projects') : extra.projects);
+
+  const certStruct = list('certEntries');
+  const certifications = certStruct.length
+    ? certStruct.map((e) => ({
+        title: clean(titleCase(val(e, 'name')), 120),
+        subtitle: clean(titleCase(val(e, 'provider')), 100),
+        meta: clean(val(e, 'year'), 40),
+        description: ''
+      })).filter((it) => it.title)
+    : (simpleItems('certifications').length ? simpleItems('certifications') : extra.certifications);
+
+  const langStruct = list('languageEntries');
+  const languages = langStruct.length
+    ? langStruct.map((e) => ({
+        title: clean(titleCase(val(e, 'name')), 60),
+        subtitle: clean(titleCase(val(e, 'level')), 60),
+        meta: '',
+        description: ''
+      })).filter((it) => it.title)
+    : (simpleItems('languages').length ? simpleItems('languages') : extra.languages);
+
+  const awardStruct = list('awardEntries');
+  const awards = awardStruct.length
+    ? awardStruct.map((e) => ({
+        title: clean(titleCase(val(e, 'name')), 120),
+        subtitle: clean(titleCase(val(e, 'issuer')), 100),
+        meta: clean(val(e, 'year'), 40),
+        description: ''
+      })).filter((it) => it.title)
+    : (simpleItems('awards').length ? simpleItems('awards') : extra.awards);
+
+  const volStruct = list('volunteerEntries');
+  const volunteerItems = volStruct.length
+    ? volStruct.map((e) => ({
+        title: clean(titleCase(val(e, 'role')), 100),
+        subtitle: clean(titleCase(val(e, 'org')), 110),
+        meta: clean(val(e, 'dates'), 60),
+        description: polish(e && e.desc, 'desc')
+      })).filter((it) => it.title || it.subtitle || it.description)
+    : simpleItems('volunteering');
+
+  const refStruct = list('referenceEntries');
+  const references = refStruct.map((e) => {
+    const contact = clean(val(e, 'contact'), 140);
+    const isEmail = /@/.test(contact);
+    return {
+      title: clean(titleCase(val(e, 'name')), 100),
+      subtitle: clean(titleCase(val(e, 'designation')), 140),
+      meta: '',
+      description: '',
+      email: isEmail ? contact : '',
+      phone: isEmail ? '' : contact
+    };
+  }).filter((it) => it.title || it.subtitle || it.email || it.phone);
+
+  const interestItems = splitEntries(polishInterests(get('interests'), lang)).map((line) => {
+    const td = splitTitleDesc(line);
+    return { title: td.title, subtitle: '', meta: '', description: td.description };
+  });
+  const additional = [...volunteerItems, ...interestItems, ...extra.custom];
 
   const sections = [];
   const personalLabels = lang === 'bn'
@@ -248,12 +510,14 @@ export function buildCvFromAnswers(answers = {}, opts = {}) {
   const personalItems = Object.entries(personalLabels)
     .map(([key, label]) => ({ label, value: cleanMulti(get(key), 300) }))
     .filter((item) => item.value);
-  const summary = get('summary') || buildSummary(lang, {
-    title: personal.title,
-    skills,
-    hasExp: experience.length > 0,
-    degree: education[0] ? education[0].title : ''
-  });
+  const summary = get('summary')
+    ? polishAnswer(get('summary'), { lang, key: 'summary', title: personal.title })
+    : buildSummary(lang, {
+      title: personal.title,
+      skills,
+      hasExp: experience.length > 0,
+      degree: education[0] ? education[0].title : ''
+    });
   sections.push({
     type: 'summary',
     title: T.summary,
@@ -274,6 +538,7 @@ export function buildCvFromAnswers(answers = {}, opts = {}) {
   if (certifications.length) sections.push({ type: 'certifications', title: T.certifications, column: 'sidebar', items: certifications });
   if (languages.length) sections.push({ type: 'languages', title: T.languages, column: 'sidebar', items: languages });
   if (awards.length) sections.push({ type: 'awards', title: T.awards, column: 'main', items: awards });
+  if (references.length) sections.push({ type: 'references', title: T.references, column: 'main', items: references });
   if (additional.length) sections.push({ type: 'custom', title: T.custom, column: 'main', items: additional });
   if (personalItems.length) sections.push({
     type: 'personal',

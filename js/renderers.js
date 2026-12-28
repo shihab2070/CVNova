@@ -7,7 +7,7 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 export const DEFAULT_LABELS = {
   bannerResumeOf: 'Resume of',
   contact: 'Contact',
-  email: 'E-mail', phone: 'Cell', address: 'Address', linkedin: 'LinkedIn', github: 'GitHub', website: 'Website',
+  email: 'E-mail', phone: 'Cell', address: 'Address', linkedin: 'LinkedIn', github: 'GitHub', website: 'Website', facebook: 'Facebook',
   tel: 'Telephone',
   eduExam: 'Exam / Degree', eduInstitute: 'Institute / Board', eduResult: 'Result / Details', eduYear: 'Year',
   declDate: 'Date', declPlace: 'Place', declSign: 'Signature'
@@ -173,7 +173,8 @@ function contactRow(p) {
     p.location && `📍 ${esc(p.location)}`,
     p.linkedin && `🔗 ${esc(p.linkedin)}`,
     p.github && `💻 ${esc(p.github)}`,
-    p.website && `🌐 ${esc(p.website)}`
+    p.website && `🌐 ${esc(p.website)}`,
+    p.facebook && `📘 ${esc(p.facebook)}`
   ].filter(Boolean);
   if (!items.length) return '';
   return `<div class="cv-contact-row">${items.join(' <span class="sep">|</span> ')}</div>`;
@@ -216,6 +217,7 @@ function archetypeBannerBD(state, d, template) {
           ${p.location ? `${L('address')}: ${esc(p.location)}` : ''}
           ${p.linkedin ? `<br>${L('linkedin')}: ${esc(p.linkedin)}` : ''}
           ${p.github ? `<br>${L('github')}: ${esc(p.github)}` : ''}
+          ${p.facebook ? `<br>${L('facebook')}: ${esc(p.facebook)}` : ''}
         </div>
       </div>
       ${photoBlock(p, d, 'cv-banner-photo')}
@@ -275,6 +277,7 @@ function archetypeSidebarLeft(state, d, template) {
         ${p.linkedin ? `<div>🔗 ${esc(p.linkedin)}</div>` : ''}
         ${p.github ? `<div>💻 ${esc(p.github)}</div>` : ''}
         ${p.website ? `<div>🌐 ${esc(p.website)}</div>` : ''}
+        ${p.facebook ? `<div>📘 ${esc(p.facebook)}</div>` : ''}
       </div>
       ${side.map(s => s.type === 'skills'
         ? `<section class="cv-section"><h2 class="cv-h2 cv-side-h2">${esc(s.title)}</h2>${skillsRender(s.content, useBars ? 'bars' : 'dots')}</section>`
@@ -346,6 +349,7 @@ function archetypeTimeline(state, d, template) {
         ${p.location ? `<div>📍 ${esc(p.location)}</div>` : ''}
         ${p.linkedin ? `<div>🔗 ${esc(p.linkedin)}</div>` : ''}
         ${p.github ? `<div>💻 ${esc(p.github)}</div>` : ''}
+        ${p.facebook ? `<div>📘 ${esc(p.facebook)}</div>` : ''}
       </div>
       ${side.map(s => s.type === 'skills'
         ? `<section class="cv-section"><h2 class="cv-h2 cv-side-h2">${esc(s.title)}</h2>${skillsRender(s.content, 'bars')}</section>`
@@ -385,7 +389,7 @@ function archetypeEuropass(state, d, template) {
   const { main, side } = splitSections(sections, 'sidebar-left');
   const kvFields = [
     ['address', p.location], ['tel', p.phone], ['email', p.email],
-    ['linkedin', p.linkedin], ['github', p.github], ['website', p.website]
+    ['linkedin', p.linkedin], ['github', p.github], ['website', p.website], ['facebook', p.facebook]
   ].filter(([,v]) => v);
   return `<div class="cv-archetype arch-europass">
     <aside class="cv-europass-side">
@@ -425,6 +429,7 @@ function archetypeBannerSplit(state, d, template) {
             ${p.location ? `<div>📍 ${esc(p.location)}</div>` : ''}
             ${p.linkedin ? `<div>🔗 ${esc(p.linkedin)}</div>` : ''}
             ${p.github ? `<div>💻 ${esc(p.github)}</div>` : ''}
+            ${p.facebook ? `<div>📘 ${esc(p.facebook)}</div>` : ''}
           </div>
         </section>
         ${side.map(s => s.type === 'skills'

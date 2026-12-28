@@ -98,12 +98,16 @@ test('English CV templates are the default and language switching is available',
 test('AI CV interview collects full CV sections one step at a time and allows optional sections to be skipped', () => {
   const aiScript = readFileSync(path.join(root, 'js', 'ai-cv.js'), 'utf8');
   const builder = readFileSync(path.join(root, 'js', 'cv-autobuild.js'), 'utf8');
-  for (const key of ['summary', 'experience', 'education', 'skills', 'projects', 'certifications', 'languages', 'awards', 'volunteering', 'links', 'interests', 'references']) {
+  for (const key of ['summary', 'skills', 'interests']) {
     assert.match(aiScript, new RegExp("key: '" + key + "'"));
+  }
+  for (const id of ['experience', 'education', 'projects', 'certifications', 'languages', 'awards', 'volunteering', 'links', 'references']) {
+    assert.match(aiScript, new RegExp("id: '" + id + "',[\\s\\S]*?repeatable:"));
   }
   assert.match(aiScript, /if \(step\.skipAllowed\)/);
   assert.match(aiScript, /answers\[step\.key\] = answer/);
-  assert.match(builder, /get\('summary'\) \|\| buildSummary/);
+  assert.match(builder, /get\('summary'\)/);
+  assert.match(builder, /buildSummary\(lang/);
   assert.match(builder, /simpleItems\('projects'\)/);
   assert.match(builder, /simpleItems\('certifications'\)/);
   assert.match(builder, /simpleItems\('volunteering'\)/);
@@ -114,12 +118,16 @@ test('AI CV asks for optional personal details immediately after full name and p
   const aiScript = readFileSync(path.join(root, 'js', 'ai-cv.js'), 'utf8');
   const builder = readFileSync(path.join(root, 'js', 'cv-autobuild.js'), 'utf8');
   const nameAt = aiScript.indexOf("key: 'fullName'");
-  const fatherAt = aiScript.indexOf("key: 'fatherName'");
   const photoAt = aiScript.indexOf("key: 'photo'");
-  assert.ok(nameAt >= 0 && fatherAt > nameAt && photoAt > fatherAt, 'personal details must follow full name and precede photo');
-  for (const key of ['fatherName','motherName','dateOfBirth','nationality','sex','maritalStatus','religion','bloodGroup','permanentAddress']) {
+  const fatherAt = aiScript.indexOf("key: 'fatherName'");
+  assert.ok(nameAt >= 0 && photoAt > nameAt && fatherAt > photoAt, 'photo question must come right after full name and before personal details');
+  for (const key of ['fatherName','motherName','dateOfBirth','nationality','sex','maritalStatus','religion','bloodGroup']) {
     assert.ok(aiScript.includes("key: '" + key + "'"), key + " interview step should exist");
   }
+  for (const key of ['addrVillage','addrPostOffice','addrUpazila','addrDistrict','addrPostCode']) {
+    assert.ok(aiScript.includes("key: '" + key + "'"), key + " address part should be asked separately");
+  }
+  assert.match(aiScript, /answers\.permanentAddress/);
   assert.match(aiScript, /Shihab Hossain/);
   assert.match(aiScript, /stepLabel\(s\)/);
   assert.match(builder, /type: 'personal'/);
@@ -160,12 +168,14 @@ test('New guests are sent straight to the AI CV Maker from the home page', () =>
   assert.match(homePage, /if \(!signedIn\) location\.replace\('ai-cv'\)/);
 });
 
-test('Guest AI CV requires a consented Photo Vault upload before PDF download', () => {
+test('Guest AI CV requires a Photo Vault upload before PDF download, without a popup', () => {
   const aiScript = readFileSync(path.join(root, 'js', 'ai-cv.js'), 'utf8');
+  const aiPage = readFileSync(path.join(root, 'ai-cv.html'), 'utf8');
   const photoVault = readFileSync(path.join(root, 'js', 'photo-vault.js'), 'utf8');
   assert.match(aiScript, /key: 'photo',[\s\S]*?required: true, skipAllowed: false/);
-  assert.match(aiScript, /function confirmPhotoVaultUpload\(\)/);
-  assert.match(aiScript, /Your photo will be uploaded to CVNova/);
+  assert.match(aiScript, /আপনার CV-এর জন্য একটি ছবি Upload করুন।/);
+  assert.doesNotMatch(aiScript, /confirmPhotoVaultUpload|window\.confirm\(/);
+  assert.doesNotMatch(aiPage, /after your consent|After your consent/);
   assert.match(aiScript, /const saved = await archivePhoto\(file\)/);
   assert.match(aiScript, /if \(!cvState\.personal \|\| !cvState\.personal\.photo\)/);
   assert.match(aiScript, /btn\.disabled = !currentTemplate \|\| !cvState \|\| !\(cvState\.personal && cvState\.personal\.photo\)/);

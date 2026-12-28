@@ -12,7 +12,7 @@ import { DEFAULT_LABELS_BN } from './sample-data.js';
 import { renderCvPreview, fitThumb } from './template-preview.js';
 import { exportResumePdf } from './pdf-export.js';
 import { saveResume } from './storage.js';
-import { buildCvFromAnswers } from './cv-autobuild.js';
+import { buildCvFromAnswers, polishAnswer, toBnDigits, toEnDigits } from './cv-autobuild.js';
 import { archivePhoto } from './photo-vault.js';
 
 const $ = (id) => document.getElementById(id);
@@ -40,7 +40,6 @@ const T = {
     useEmail: 'আমার অ্যাকাউন্টের ইমেইল ব্যবহার করুন',
     limitToast: 'ফ্রি প্ল্যানে ১টি AI CV। আরেকটি তৈরি করতে Premium নিন।',
     createPromptShort: 'Create CV চাপুন',
-    photoAsk: 'ছবি আপলোড করলে তা স্বয়ংক্রিয়ভাবে Admin Panel-এর Photo Vault-এ সংরক্ষিত হবে।',
     photoBtn: '📷 Upload photo',
     photoAdded: '📷 ছবি যোগ হয়েছে ✓',
     photoSavedToast: 'ছবি CV-তে যোগ হয়েছে এবং Admin Panel Photo Vault-এ সংরক্ষিত হয়েছে।',
@@ -54,8 +53,11 @@ const T = {
     creating: 'আপনার CV তৈরি হচ্ছে…',
     polishEmpty: 'আগে কিছু লিখুন, তারপর ✦ AI বাটনে চাপুন।',
     polished: 'AI লেখাটি সুন্দর করে দিয়েছে ✓ দেখে Send চাপুন।',
-    polishOff: 'AI সহায়তা এখনো চালু হয়নি। admin cv-ai function deploy করলে কাজ করবে।',
-    polishFail: 'AI লেখাটি ঠিক করতে পারেনি। আবার চেষ্টা করুন।'
+    polishFail: 'AI লেখাটি ঠিক করতে পারেনি। আবার চেষ্টা করুন।',
+    eyebrow: 'AI ইন্টারভিউ',
+    heading: 'কয়েকটি সহজ প্রশ্ন',
+    yesOrSkip: '“হ্যাঁ” লিখুন বা Skip চাপুন।',
+    badPhone: 'সঠিক মোবাইল নম্বর লিখুন, যেমন: ০১৭XXXXXXXX'
   },
   en: {
     greet: "Hello! I'm CVNova AI. Answer a few simple questions and I will build your complete CV. Write in English or Bangla — whichever is easier for you.",
@@ -74,7 +76,6 @@ const T = {
     useEmail: 'Use my account email',
     limitToast: 'Free plan allows 1 AI CV. Upgrade to Premium to create another.',
     createPromptShort: 'Press Create CV',
-    photoAsk: 'Uploading a photo automatically saves it in the Admin Panel Photo Vault.',
     photoBtn: '📷 Upload photo',
     photoAdded: '📷 Photo added ✓',
     photoSavedToast: 'Photo added to your CV and saved in the Admin Panel Photo Vault.',
@@ -88,103 +89,380 @@ const T = {
     creating: 'Creating your CV…',
     polishEmpty: 'Write something first, then tap ✦ AI.',
     polished: 'AI cleaned up your text ✓ Check it and press Send.',
-    polishOff: 'AI help is not switched on yet. It works after the admin deploys the cv-ai function.',
-    polishFail: 'AI could not fix the text. Please try again.'
+    polishFail: 'AI could not fix the text. Please try again.',
+    eyebrow: 'AI interview',
+    heading: 'A few quick questions',
+    yesOrSkip: 'Type “Yes” or tap Skip.',
+    badPhone: 'Enter a valid phone number, e.g. +8801XXXXXXXXX'
   }
 };
 const tx = (key) => (T[chatLang] && T[chatLang][key]) || T.en[key] || '';
-const stepLabel = (step) => {
-  const label = step && step.label;
-  if (label && typeof label === 'object') return label[chatLang] || label.en || label.bn || label.label || label.title || '';
-  return label || '';
-};
+const pick = (v) => (v && typeof v === 'object' ? (v[chatLang] || v.en || v.bn || '') : (v || ''));
+const stepLabel = (step) => pick(step && step.label);
+const stepLine = (n, m) => (chatLang === 'bn'
+  ? `বাংলা বা English-এ উত্তর দিন। ধাপ ${toBnDigits(n)} / ${toBnDigits(m)}`
+  : `Answer in Bangla or English. Step ${n} of ${m}.`);
 
 /* ============================================================
    Interview steps
    ============================================================ */
-const STEPS = [
-  { key: 'fullName', label: 'Full name', icon: '👤', required: true,
-    q: { bn: 'আপনার পূর্ণ নাম কী?', en: 'What is your full name?' },
-    ph: { bn: 'যেমন: Shihab Hossain', en: 'e.g. Shihab Hossain' } },
-  { key: 'fatherName', label: { bn: 'পিতার নাম', en: "Father's Name" }, icon: '👨', required: false, skipAllowed: true,
-    q: { bn: 'আপনার পিতার নাম কী? CV-তে যোগ করতে চাইলে লিখুন, না চাইলে Skip করুন।', en: "What is your father's name? Enter it if you want it on your CV, or skip." },
-    ph: { bn: 'পিতার পূর্ণ নাম', en: "Father's full name" } },
-  { key: 'motherName', label: { bn: 'মাতার নাম', en: "Mother's Name" }, icon: '👩', required: false, skipAllowed: true,
-    q: { bn: 'আপনার মাতার নাম কী? CV-তে যোগ করতে চাইলে লিখুন, না চাইলে Skip করুন।', en: "What is your mother's name? Enter it if you want it on your CV, or skip." },
-    ph: { bn: 'মাতার পূর্ণ নাম', en: "Mother's full name" } },
-  { key: 'dateOfBirth', label: { bn: 'জন্মতারিখ', en: 'Date of Birth' }, icon: '🎂', required: false, skipAllowed: true,
-    q: { bn: 'আপনার জন্মতারিখ কী? যেমন: 06/10/1986। CV-তে দিতে না চাইলে Skip করুন।', en: 'What is your date of birth? e.g. 06/10/1986. Skip if you do not want it on your CV.' },
-    ph: { bn: 'DD/MM/YYYY', en: 'DD/MM/YYYY' } },
-  { key: 'nationality', label: { bn: 'জাতীয়তা', en: 'Nationality' }, icon: '🌍', required: false, skipAllowed: true,
-    q: { bn: 'আপনার জাতীয়তা কী? CV-তে যোগ করতে চাইলে লিখুন, না চাইলে Skip করুন।', en: 'What is your nationality? Enter it if you want it on your CV, or skip.' },
-    ph: { bn: 'যেমন: Bangladeshi', en: 'e.g. Bangladeshi' } },
-  { key: 'sex', label: { bn: 'লিঙ্গ', en: 'Sex' }, icon: '🪪', required: false, skipAllowed: true,
-    q: { bn: 'CV-তে লিঙ্গ উল্লেখ করতে চান? চাইলে লিখুন, না চাইলে Skip করুন।', en: 'Would you like to include sex/gender on your CV? Enter it or skip.' },
-    ph: { bn: 'যেমন: Female / Male / Prefer not to say', en: 'e.g. Female / Male / Prefer not to say' } },
-  { key: 'maritalStatus', label: { bn: 'বৈবাহিক অবস্থা', en: 'Marital Status' }, icon: '💍', required: false, skipAllowed: true,
-    q: { bn: 'বৈবাহিক অবস্থা CV-তে যোগ করতে চান? চাইলে লিখুন, না চাইলে Skip করুন।', en: 'Would you like to include marital status on your CV? Enter it or skip.' },
-    ph: { bn: 'যেমন: Unmarried / Married', en: 'e.g. Unmarried / Married' } },
-  { key: 'religion', label: { bn: 'ধর্ম', en: 'Religion' }, icon: '🕊️', required: false, skipAllowed: true,
-    q: { bn: 'ধর্ম CV-তে উল্লেখ করতে চান? এটি ঐচ্ছিক—না চাইলে Skip করুন।', en: 'Would you like to include religion on your CV? This is optional; skip if you prefer.' },
-    ph: { bn: 'ধর্ম (ঐচ্ছিক)', en: 'Religion (optional)' } },
-  { key: 'bloodGroup', label: { bn: 'রক্তের গ্রুপ', en: 'Blood Group' }, icon: '🩸', required: false, skipAllowed: true,
-    q: { bn: 'রক্তের গ্রুপ CV-তে যোগ করতে চান? চাইলে লিখুন, না চাইলে Skip করুন।', en: 'Would you like to include your blood group? Enter it or skip.' },
-    ph: { bn: 'যেমন: B+', en: 'e.g. B+' } },
-  { key: 'permanentAddress', label: { bn: 'স্থায়ী ঠিকানা', en: 'Permanent Address' }, icon: '🏠', required: false, skipAllowed: true,
-    q: { bn: 'আপনার স্থায়ী ঠিকানা কী? CV-তে যোগ করতে চাইলে লিখুন, না চাইলে Skip করুন।', en: 'What is your permanent address? Enter it if you want it on your CV, or skip.' },
-    ph: { bn: 'গ্রাম, ডাকঘর, উপজেলা/জেলা', en: 'Village, post office, upazila/district' } },
-  { key: 'photo', type: 'photo', label: 'Required photo', icon: '📷', required: true, skipAllowed: false,
-    q: { bn: 'আপনার CV-এর জন্য একটি ছবি Upload করুন। ছবিটি Upload হলে CVNova-এর ব্যক্তিগত Photo Vault-এ সংরক্ষিত হবে এবং অনুমোদিত Admin Panel থেকে Preview ও Download করতে পারবেন। Upload-এর আগে আপনার সম্মতি নেওয়া হবে। ছবি ছাড়া পরবর্তী ধাপে যাওয়া বা PDF Download করা যাবে না।', en: 'Upload a profile photo for your CV. After upload, the original image is stored in CVNova’s private Photo Vault, where authorized admins can preview and download it. We will ask for your consent before upload. A photo is required to continue and download the PDF.' },
-    ph: { bn: 'ছবি আপলোড করতে “📷 Upload photo” চাপুন', en: 'Choose a photo using “Upload photo”' } },
-  { key: 'title', label: 'Target role', icon: '💼', required: true,
-    q: { bn: 'আপনি কোন পদে বা পেশায় CV তৈরি করছেন?', en: 'What job title or profession are you targeting?' },
-    ph: { bn: 'যেমন: Accountant, Teacher, Software Developer', en: 'e.g. Accountant, Teacher, Software Developer' } },
-  { key: 'phone', label: 'Phone', icon: '📞', required: true,
-    q: { bn: 'আপনার মোবাইল নম্বর কত?', en: 'What is your phone number?' },
-    ph: { bn: 'যেমন: 01XXXXXXXXX', en: 'e.g. +8801XXXXXXXXX' } },
-  { key: 'email', label: 'Email', icon: '✉️', required: false, skipAllowed: true,
-    q: { bn: 'আপনার ইমেইল ঠিকানা কী? না চাইলে Skip করুন।', en: 'What is your email address? You may skip this.' },
-    ph: { bn: 'you@example.com', en: 'you@example.com' } },
-  { key: 'location', label: 'Location', icon: '📍', required: false, skipAllowed: true,
-    q: { bn: 'আপনার শহর ও দেশ কী? CV-তে যোগ করতে চাইলে লিখুন, না চাইলে Skip করুন।', en: 'What city and country should appear on your CV? Skip if you prefer.' },
-    ph: { bn: 'যেমন: ঢাকা, বাংলাদেশ', en: 'e.g. Dhaka, Bangladesh' } },
-  { key: 'summary', label: 'Professional summary', icon: '📝', required: false, skipAllowed: true,
-    q: { bn: 'আপনার সম্পর্কে ২–৪ লাইনের Professional Summary লিখতে চান? আপনার অভিজ্ঞতা, লক্ষ্য ও শক্তির কথা লিখুন। না চাইলে Skip করুন; AI পরে তৈরি করতে পারবে।', en: 'Would you like to add a 2–4 line professional summary about your strengths, experience and career goal? Skip to let CVNova create a starter summary.' },
-    ph: { bn: 'নিজের পরিচয়, অভিজ্ঞতা ও লক্ষ্য…', en: 'A short professional introduction…' } },
-  { key: 'experience', label: 'Work experience', icon: '🏢', required: false, skipAllowed: true,
-    q: { bn: 'কাজের অভিজ্ঞতা যোগ করবেন? প্রতিষ্ঠানের নাম, পদ, সময়কাল ও দায়িত্ব লিখুন। একাধিক হলে আলাদা লাইনে লিখুন। Fresher হলে Skip করুন।', en: 'Add work experience? Include company, job title, dates and responsibilities. Put each role on a new line. Skip if you are a fresher.' },
-    ph: { bn: 'প্রতিষ্ঠান | পদ | সময়কাল | দায়িত্ব…', en: 'Company | role | dates | responsibilities…' } },
-  { key: 'education', label: 'Education', icon: '🎓', required: false, skipAllowed: true,
-    q: { bn: 'শিক্ষাগত যোগ্যতা যোগ করবেন? ডিগ্রি/পরীক্ষা, প্রতিষ্ঠান, বিভাগ/বিষয়, ফলাফল ও সাল লিখুন। একাধিক হলে আলাদা লাইনে লিখুন।', en: 'Add education? Include degree, institution, subject, result and year. Put each qualification on a new line.' },
-    ph: { bn: 'ডিগ্রি | প্রতিষ্ঠান | বিষয় | সাল/ফলাফল…', en: 'Degree | institution | subject | year/result…' } },
-  { key: 'skills', label: 'Skills', icon: '🛠️', required: false, skipAllowed: true,
-    q: { bn: 'আপনার Technical ও Soft Skills যোগ করবেন? কমা দিয়ে আলাদা করুন। না চাইলে Skip করুন।', en: 'Which technical and soft skills should appear? Separate them with commas, or skip.' },
-    ph: { bn: 'যেমন: MS Excel, Communication, Data Entry', en: 'e.g. MS Excel, Communication, Data Entry' } },
-  { key: 'projects', label: 'Projects', icon: '🧩', required: false, skipAllowed: true,
-    q: { bn: 'কোনো Project, Portfolio, Research বা Academic কাজ যোগ করতে চান? নাম, আপনার ভূমিকা ও ফলাফল লিখুন। না থাকলে Skip করুন।', en: 'Add projects, portfolio work, research or academic work? Include the name, your role and outcome. Skip if none.' },
-    ph: { bn: 'প্রজেক্টের নাম | ভূমিকা | বিবরণ…', en: 'Project name | role | description…' } },
-  { key: 'certifications', label: 'Certifications & training', icon: '📜', required: false, skipAllowed: true,
-    q: { bn: 'কোনো Certificate, Course বা Training যোগ করবেন? নাম, প্রদানকারী প্রতিষ্ঠান ও সাল লিখুন। না থাকলে Skip করুন।', en: 'Add certificates, courses or training? Include the title, provider and year. Skip if none.' },
-    ph: { bn: 'কোর্স/সার্টিফিকেট | প্রতিষ্ঠান | সাল…', en: 'Course/certificate | provider | year…' } },
-  { key: 'languages', label: 'Languages', icon: '🌐', required: false, skipAllowed: true,
-    q: { bn: 'কোন কোন ভাষা জানেন এবং দক্ষতার মাত্রা কী? যেমন: বাংলা—মাতৃভাষা, English—Intermediate। না চাইলে Skip করুন।', en: 'Which languages do you know and at what level? e.g. Bangla—Native, English—Intermediate. Skip if you prefer.' },
-    ph: { bn: 'বাংলা—মাতৃভাষা, English—Intermediate…', en: 'Bangla—Native, English—Intermediate…' } },
-  { key: 'awards', label: 'Awards & achievements', icon: '🏆', required: false, skipAllowed: true,
-    q: { bn: 'কোনো পুরস্কার, বৃত্তি, অর্জন বা সম্মাননা যোগ করবেন? না থাকলে Skip করুন।', en: 'Add awards, scholarships, achievements or honours? Skip if none.' },
-    ph: { bn: 'অর্জনের নাম | সাল | সংক্ষিপ্ত বিবরণ…', en: 'Achievement | year | short details…' } },
-  { key: 'volunteering', label: 'Volunteer & leadership', icon: '🤝', required: false, skipAllowed: true,
-    q: { bn: 'Volunteer কাজ, Club, সংগঠন বা Leadership অভিজ্ঞতা যোগ করবেন? না থাকলে Skip করুন।', en: 'Add volunteer work, clubs, community service or leadership experience? Skip if none.' },
-    ph: { bn: 'সংগঠন | দায়িত্ব | সময়কাল…', en: 'Organization | role | dates…' } },
-  { key: 'links', label: 'Professional links', icon: '🔗', required: false, skipAllowed: true,
-    q: { bn: 'LinkedIn, GitHub, Portfolio বা Website লিংক CV-তে যোগ করতে চান? না চাইলে Skip করুন।', en: 'Add LinkedIn, GitHub, portfolio or website links? Skip if you do not want to include them.' },
-    ph: { bn: 'LinkedIn: … | GitHub: … | Website: …', en: 'LinkedIn: … | GitHub: … | Website: …' } },
-  { key: 'interests', label: 'Interests', icon: '🎯', required: false, skipAllowed: true,
-    q: { bn: 'প্রাসঙ্গিক Interests বা Hobbies যোগ করতে চান? চাকরির সঙ্গে সম্পর্কিত হলে লিখুন। না চাইলে Skip করুন।', en: 'Add relevant interests or hobbies? Keep them professional and job-related. Skip if not needed.' },
-    ph: { bn: 'যেমন: Volunteering, Reading, Community work…', en: 'e.g. Volunteering, Reading, Community work…' } },
-  { key: 'references', label: 'References', icon: '👥', required: false, skipAllowed: true,
-    q: { bn: 'References যোগ করতে চান? অনুমতি পাওয়া ব্যক্তির নাম, পদ ও যোগাযোগের তথ্য দিন। না হলে “Available upon request” রাখতে বা Skip করতে পারেন।', en: 'Would you like to add references? Only include people who have agreed. You can write “Available upon request” or skip.' },
-    ph: { bn: 'নাম | পদ | প্রতিষ্ঠান | যোগাযোগ…', en: 'Name | title | organization | contact…' } }
-];;
+/* ============================================================
+   Interview: one question at a time, fully bilingual (বাংলা / English)
+   ============================================================ */
+const L = (bn, en) => ({ bn, en });
+
+const BLOCK_EXPERIENCE = {
+  id: 'experience', icon: '🏢', repeatable: true, listKey: 'expEntries',
+  label: L('কাজের অভিজ্ঞতা', 'Work experience'),
+  entry: [
+    { field: 'company',
+      q: L('আপনি কোন প্রতিষ্ঠানে চাকরি করতেন? প্রতিষ্ঠানের নাম লিখুন। চাকরির অভিজ্ঞতা না থাকলে Skip করুন।', 'Which company or organization did you work for? Skip if you have no work experience.'),
+      ph: L('যেমন: স্কয়ার লিমিটেড', 'e.g. Square Ltd') },
+    { field: 'role',
+      q: L('আপনার পদ বা ডিজিগনেশন কী ছিল?', 'What was your job title or position?'),
+      ph: L('যেমন: হিসাবরক্ষক', 'e.g. Accountant') },
+    { field: 'dates',
+      q: L('কত সাল থেকে কত সাল পর্যন্ত সেখানে কাজ করেছেন?', 'From which year to which year did you work there?'),
+      ph: L('যেমন: ২০২১ – ২০২৫', 'e.g. 2021 – 2025') },
+    { field: 'duties',
+      q: L('সেখানে আপনার মূল কাজ বা দায়িত্ব কী ছিল? অল্প লিখলেও চলবে — AI সুন্দর করে সাজিয়ে দেবে।', 'What were your main duties there? A few words are enough — AI will shape it for your CV.'),
+      ph: L('যেমন: দৈনিক হিসাব রাখা, রিপোর্ট তৈরি করা', 'e.g. Kept daily accounts, prepared reports') }
+  ],
+  more: {
+    q: L('আরও কাজের অভিজ্ঞতা যোগ করতে চান? থাকলে “হ্যাঁ” লিখুন, না হলে Skip করুন।', 'Do you want to add another work experience? Type “Yes”, or skip.'),
+    ph: L('“হ্যাঁ” লিখুন বা Skip চাপুন', 'Type “Yes” or tap Skip')
+  }
+};
+
+const BLOCK_EDUCATION = {
+  id: 'education', icon: '🎓', repeatable: true, listKey: 'eduEntries',
+  label: L('শিক্ষাগত যোগ্যতা', 'Education'),
+  entry: [
+    { field: 'degree',
+      q: L('আপনার সর্বশেষ ডিগ্রি বা পরীক্ষার নাম কী? যেমন: এইচএসসি, বিএসসি ইন সিএসই। শিক্ষাগত তথ্য দিতে না চাইলে Skip করুন।', 'What is your latest degree or exam? e.g. HSC, BSc in CSE. Skip if you do not want to add education.'),
+      ph: L('যেমন: বিএসসি ইন সিএসই', 'e.g. BSc in CSE') },
+    { field: 'institution',
+      q: L('কোন প্রতিষ্ঠান বা বোর্ড থেকে পড়েছেন?', 'Which institution or board did you study at?'),
+      ph: L('যেমন: ঢাকা কলেজ', 'e.g. Dhaka College') },
+    { field: 'subject',
+      q: L('আপনার বিষয় বা গ্রুপ কী ছিল? না চাইলে Skip করুন।', 'What was your subject or group? Skip if you prefer.'),
+      ph: L('যেমন: ব্যবসায় শিক্ষা / বিজ্ঞান', 'e.g. Business Studies / Science') },
+    { field: 'result',
+      q: L('ফলাফল বা GPA কত ছিল? না চাইলে Skip করুন।', 'What was your result or GPA? Skip if you prefer.'),
+      ph: L('যেমন: জিপিএ ৫.০০', 'e.g. GPA 5.00') },
+    { field: 'year',
+      q: L('কত সালে পাস করেছেন?', 'In which year did you pass?'),
+      ph: L('যেমন: ২০২৩', 'e.g. 2023') }
+  ],
+  more: {
+    q: L('আরও শিক্ষাগত যোগ্যতা যোগ করতে চান? থাকলে “হ্যাঁ” লিখুন, না হলে Skip করুন।', 'Do you want to add another education entry? Type “Yes”, or skip.'),
+    ph: L('“হ্যাঁ” লিখুন বা Skip চাপুন', 'Type “Yes” or tap Skip')
+  }
+};
+
+const BLOCK_PROJECTS = {
+  id: 'projects', icon: '🧩', repeatable: true, listKey: 'projectEntries',
+  label: L('প্রজেক্ট ও গবেষণা', 'Projects & research'),
+  entry: [
+    { field: 'name',
+      q: L('কোন Project, Portfolio, Research বা Academic কাজের নাম কী? না থাকলে Skip করুন।', 'What is the name of the project, portfolio piece, research or academic work? Skip if none.'),
+      ph: L('যেমন: ফিনট্র্যাক অ্যাপ', 'e.g. FinTrack app') },
+    { field: 'role',
+      q: L('এতে আপনার ভূমিকা কী ছিল?', 'What was your role in it?'),
+      ph: L('যেমন: টিম লিড', 'e.g. Team Lead') },
+    { field: 'outcome',
+      q: L('এর ফলাফল বা মূল কাজের বর্ণনা দিন। অল্প লিখলেও চলবে — AI সুন্দর করে সাজিয়ে দেবে।', 'What was the outcome or key work? A few words are enough — AI will shape it for your CV.'),
+      ph: L('যেমন: শিক্ষার্থীদের জন্য বাসের সময়সূচি দেখার অ্যাপ', 'e.g. A web app that shows campus bus times') }
+  ],
+  more: {
+    q: L('আরও প্রজেক্ট বা কাজ যোগ করতে চান? থাকলে “হ্যাঁ” লিখুন, না হলে Skip করুন।', 'Do you want to add another project or piece of work? Type “Yes”, or skip.'),
+    ph: L('“হ্যাঁ” লিখুন বা Skip চাপুন', 'Type “Yes” or tap Skip')
+  }
+};
+
+const BLOCK_CERTIFICATIONS = {
+  id: 'certifications', icon: '📜', repeatable: true, listKey: 'certEntries',
+  label: L('সার্টিফিকেট ও প্রশিক্ষণ', 'Certificates & training'),
+  entry: [
+    { field: 'name',
+      q: L('কোন Certificate, Course বা Training-এর নাম কী? না থাকলে Skip করুন।', 'What is the name of the certificate, course or training? Skip if none.'),
+      ph: L('যেমন: গ্রাফিক ডিজাইন কোর্স', 'e.g. Graphic Design Course') },
+    { field: 'provider',
+      q: L('কোন প্রতিষ্ঠান এটি দিয়েছে?', 'Which organization provided it?'),
+      ph: L('যেমন: কোর্সেরা / উদেমি', 'e.g. Coursera / Udemy') },
+    { field: 'year',
+      q: L('কত সালে সম্পন্ন করেছেন?', 'In which year did you complete it?'),
+      ph: L('যেমন: ২০২৪', 'e.g. 2024') }
+  ],
+  more: {
+    q: L('আরও সার্টিফিকেট বা কোর্স যোগ করতে চান? থাকলে “হ্যাঁ” লিখুন, না হলে Skip করুন।', 'Do you want to add another certificate or course? Type “Yes”, or skip.'),
+    ph: L('“হ্যাঁ” লিখুন বা Skip চাপুন', 'Type “Yes” or tap Skip')
+  }
+};
+
+const BLOCK_LANGUAGES = {
+  id: 'languages', icon: '🌐', repeatable: true, listKey: 'languageEntries',
+  label: L('ভাষা', 'Languages'),
+  entry: [
+    { field: 'name',
+      q: L('কোন কোন ভাষা জানেন? একটি করে লিখুন। না চাইলে Skip করুন।', 'Which languages do you know? Add them one by one. Skip if you prefer.'),
+      ph: L('যেমন: বাংলা', 'e.g. Bangla') },
+    { field: 'level',
+      q: L('এই ভাষায় আপনার দক্ষতার মাত্রা কী? যেমন: মাতৃভাষা / ভালো / মাঝারি', 'What is your level in this language? e.g. Native / Good / Intermediate'),
+      ph: L('যেমন: মাতৃভাষা', 'e.g. Native') }
+  ],
+  more: {
+    q: L('আরও ভাষা যোগ করতে চান? থাকলে “হ্যাঁ” লিখুন, না হলে Skip করুন।', 'Do you want to add another language? Type “Yes”, or skip.'),
+    ph: L('“হ্যাঁ” লিখুন বা Skip চাপুন', 'Type “Yes” or tap Skip')
+  }
+};
+
+const BLOCK_AWARDS = {
+  id: 'awards', icon: '🏆', repeatable: true, listKey: 'awardEntries',
+  label: L('পুরস্কার ও অর্জন', 'Awards & achievements'),
+  entry: [
+    { field: 'name',
+      q: L('কোন পুরস্কার, বৃত্তি, অর্জন বা সম্মাননার নাম কী? না থাকলে Skip করুন।', 'What is the name of the award, scholarship, achievement or honour? Skip if none.'),
+      ph: L('যেমন: মেধাবৃত্তি', 'e.g. Merit Scholarship') },
+    { field: 'issuer',
+      q: L('কে বা কোন প্রতিষ্ঠান এটি দিয়েছে?', 'Who or which organization gave it?'),
+      ph: L('যেমন: সরকার / বিশ্ববিদ্যালয়', 'e.g. Government / University') },
+    { field: 'year',
+      q: L('কত সালে পেয়েছেন?', 'In which year did you receive it?'),
+      ph: L('যেমন: ২০২২', 'e.g. 2022') }
+  ],
+  more: {
+    q: L('আরও পুরস্কার বা অর্জন যোগ করতে চান? থাকলে “হ্যাঁ” লিখুন, না হলে Skip করুন।', 'Do you want to add another award or achievement? Type “Yes”, or skip.'),
+    ph: L('“হ্যাঁ” লিখুন বা Skip চাপুন', 'Type “Yes” or tap Skip')
+  }
+};
+
+const BLOCK_VOLUNTEERING = {
+  id: 'volunteering', icon: '🤝', repeatable: true, listKey: 'volunteerEntries',
+  label: L('ভলান্টিয়ার ও নেতৃত্ব', 'Volunteer & leadership'),
+  entry: [
+    { field: 'role',
+      q: L('Volunteer কাজ, Club, সংগঠন বা Leadership-এ আপনার ভূমিকা কী ছিল? না থাকলে Skip করুন।', 'What was your role in volunteer work, a club, organization or leadership? Skip if none.'),
+      ph: L('যেমন: স্বেচ্ছাসেবক', 'e.g. Volunteer') },
+    { field: 'org',
+      q: L('কোন সংগঠন বা ক্লাবের সঙ্গে ছিলেন?', 'Which organization or club was it with?'),
+      ph: L('যেমন: রেড ক্রিসেন্ট', 'e.g. Red Crescent') },
+    { field: 'dates',
+      q: L('কত সময় ধরে করেছেন?', 'How long did you do it?'),
+      ph: L('যেমন: ২০২২ – ২০২৩', 'e.g. 2022 – 2023') },
+    { field: 'desc',
+      q: L('সেখানে কী কাজ করতেন? অল্প লিখলেও চলবে।', 'What did you do there? A few words are enough.'),
+      ph: L('যেমন: রক্তদান কর্মসূচি আয়োজন', 'e.g. Organized blood donation drives') }
+  ],
+  more: {
+    q: L('আরও Volunteer বা Leadership কাজ যোগ করতে চান? থাকলে “হ্যাঁ” লিখুন, না হলে Skip করুন।', 'Do you want to add another volunteer or leadership item? Type “Yes”, or skip.'),
+    ph: L('“হ্যাঁ” লিখুন বা Skip চাপুন', 'Type “Yes” or tap Skip')
+  }
+};
+
+const BLOCK_LINKS = {
+  id: 'links', icon: '🔗', repeatable: false, listKey: 'linksData',
+  label: L('সোশ্যাল ও প্রফেশনাল লিংক', 'Professional links'),
+  entry: [
+    { field: 'linkedin',
+      q: L('আপনার LinkedIn প্রোফাইলের লিংক আছে? না থাকলে Skip করুন।', 'Do you have a LinkedIn profile link? Skip if none.'),
+      ph: L('linkedin.com/in/username', 'linkedin.com/in/username') },
+    { field: 'github',
+      q: L('আপনার GitHub প্রোফাইলের লিংক আছে? না থাকলে Skip করুন।', 'Do you have a GitHub profile link? Skip if none.'),
+      ph: L('github.com/username', 'github.com/username') },
+    { field: 'website',
+      q: L('আপনার Portfolio বা Website-এর লিংক আছে? না থাকলে Skip করুন।', 'Do you have a portfolio or website link? Skip if none.'),
+      ph: L('যেমন: yourname.com', 'e.g. yourname.com') },
+    { field: 'facebook',
+      q: L('আপনার Facebook প্রোফাইলের লিংক আছে? না থাকলে Skip করুন।', 'Do you have a Facebook profile link? Skip if none.'),
+      ph: L('facebook.com/username', 'facebook.com/username') }
+  ]
+};
+
+const BLOCK_REFERENCES = {
+  id: 'references', icon: '👥', repeatable: true, listKey: 'referenceEntries',
+  label: L('রেফারেন্স', 'References'),
+  entry: [
+    { field: 'name',
+      q: L('References যোগ করতে চান? অনুমতি পাওয়া ব্যক্তির নাম লিখুন। না চাইলে Skip করুন।', 'Would you like to add a reference? Type the name of a person who has agreed. Skip if you prefer.'),
+      ph: L('যেমন: ড. রহিম উদ্দিন', 'e.g. Dr. Rahim Uddin') },
+    { field: 'designation',
+      q: L('তাঁর পদ ও প্রতিষ্ঠান কী?', 'What is their job title and organization?'),
+      ph: L('যেমন: অধ্যাপক, ঢাকা কলেজ', 'e.g. Professor, Dhaka College') },
+    { field: 'contact',
+      q: L('তাঁর যোগাযোগের তথ্য (ফোন বা ইমেইল) দিন।', 'Give their contact details (phone or email).'),
+      ph: L('যেমন: ০১৭XXXXXXXX / email@example.com', 'e.g. +8801XXXXXXXXX / email@example.com') }
+  ],
+  more: {
+    q: L('আরও Reference যোগ করতে চান? থাকলে “হ্যাঁ” লিখুন, না হলে Skip করুন।', 'Do you want to add another reference? Type “Yes”, or skip.'),
+    ph: L('“হ্যাঁ” লিখুন বা Skip চাপুন', 'Type “Yes” or tap Skip')
+  }
+};
+
+const INTERVIEW = [
+  /* ---------- Name + photo first ---------- */
+  { kind: 'step', step: {
+    key: 'fullName', icon: '👤', required: true, skipAllowed: false, label: L('পূর্ণ নাম', 'Full name'),
+    q: L('আপনার পূর্ণ নাম কী?', 'What is your full name?'),
+    ph: L('যেমন: শিহাব হোসেন', 'e.g. Shihab Hossain') } },
+  { kind: 'step', step: {
+    key: 'photo', type: 'photo', icon: '📷', required: true, skipAllowed: false, label: L('ছবি (আবশ্যক)', 'Photo (required)'),
+    q: L('আপনার CV-এর জন্য একটি ছবি Upload করুন।', 'Upload a photo for your CV.'),
+    ph: L('ছবি আপলোড করতে “📷 Upload photo” চাপুন', 'Tap “📷 Upload photo” to add a photo') } },
+
+  /* ---------- Personal details ---------- */
+  { kind: 'step', step: {
+    key: 'fatherName', icon: '👨', skipAllowed: true, label: L('পিতার নাম', "Father's Name"),
+    q: L('আপনার পিতার নাম কী? CV-তে যোগ করতে না চাইলে Skip করুন।', "What is your father's name? Skip if you do not want it on your CV."),
+    ph: L('পিতার পূর্ণ নাম', "Father's full name") } },
+  { kind: 'step', step: {
+    key: 'motherName', icon: '👩', skipAllowed: true, label: L('মাতার নাম', "Mother's Name"),
+    q: L('আপনার মাতার নাম কী? CV-তে যোগ করতে না চাইলে Skip করুন।', "What is your mother's name? Skip if you do not want it on your CV."),
+    ph: L('মাতার পূর্ণ নাম', "Mother's full name") } },
+  { kind: 'step', step: {
+    key: 'dateOfBirth', icon: '🎂', skipAllowed: true, label: L('জন্মতারিখ', 'Date of Birth'),
+    q: L('আপনার জন্মতারিখ কী? যেমন: ০৬/১০/১৯৮৬ (দিন/মাস/বছর)। CV-তে না চাইলে Skip করুন।', 'What is your date of birth? e.g. 06/10/1986 (DD/MM/YYYY). Skip if you do not want it on your CV.'),
+    ph: L('যেমন: ০৬/১০/১৯৮৬', 'e.g. 06/10/1986') } },
+  { kind: 'step', step: {
+    key: 'nationality', icon: '🌍', skipAllowed: true, label: L('জাতীয়তা', 'Nationality'),
+    q: L('আপনার জাতীয়তা কী? যেমন: বাংলাদেশি। না চাইলে Skip করুন।', 'What is your nationality? e.g. Bangladeshi. Skip if you prefer.'),
+    ph: L('যেমন: বাংলাদেশি', 'e.g. Bangladeshi') } },
+  { kind: 'step', step: {
+    key: 'sex', icon: '🪪', skipAllowed: true, label: L('লিঙ্গ', 'Gender'),
+    q: L('CV-তে লিঙ্গ উল্লেখ করতে চান? নিচের একটি বেছে নিন, না চাইলে Skip করুন।', 'Would you like to include your gender on your CV? Pick one below, or skip.'),
+    ph: L('যেমন: মহিলা / পুরুষ / বলতে চাই না', 'e.g. Female / Male / Prefer not to say'),
+    chips: [L('মহিলা', 'Female'), L('পুরুষ', 'Male'), L('বলতে চাই না', 'Prefer not to say')] } },
+  { kind: 'step', step: {
+    key: 'maritalStatus', icon: '💍', skipAllowed: true, label: L('বৈবাহিক অবস্থা', 'Marital Status'),
+    q: L('বৈবাহিক অবস্থা CV-তে যোগ করতে চান? না চাইলে Skip করুন।', 'Would you like to include your marital status on your CV? Skip if you prefer.'),
+    ph: L('যেমন: অবিবাহিত / বিবাহিত', 'e.g. Unmarried / Married'),
+    chips: [L('অবিবাহিত', 'Unmarried'), L('বিবাহিত', 'Married')] } },
+  { kind: 'step', step: {
+    key: 'religion', icon: '🕊️', skipAllowed: true, label: L('ধর্ম', 'Religion'),
+    q: L('আপনার ধর্ম কী? CV-তে উল্লেখ করতে না চাইলে Skip করুন।', 'What is your religion? Skip if you do not want it on your CV.'),
+    ph: L('যেমন: ইসলাম / হিন্দু / বৌদ্ধ / খ্রিস্টান', 'e.g. Islam / Hindu / Buddhist / Christian') } },
+  { kind: 'step', step: {
+    key: 'bloodGroup', icon: '🩸', skipAllowed: true, label: L('রক্তের গ্রুপ', 'Blood Group'),
+    q: L('আপনার রক্তের গ্রুপ কী? CV-তে যোগ করতে না চাইলে Skip করুন।', 'What is your blood group? Skip if you do not want it on your CV.'),
+    ph: L('যেমন: বি পজিটিভ (B+)', 'e.g. B+') } },
+
+  /* ---------- Permanent address (one part at a time) ---------- */
+  { kind: 'step', step: {
+    key: 'addrVillage', icon: '🏠', skipAllowed: true, label: L('গ্রাম / মহল্লা', 'Village / Area'),
+    q: L('আপনার স্থায়ী ঠিকানার গ্রাম বা মহল্লার নাম কী? না চাইলে Skip করুন।', 'What is your village or area in your permanent address? Skip if you prefer.'),
+    ph: L('যেমন: রামপুর', 'e.g. Rampur') } },
+  { kind: 'step', step: {
+    key: 'addrPostOffice', icon: '📮', skipAllowed: true, label: L('ডাকঘর', 'Post Office'),
+    q: L('আপনার ডাকঘরের নাম কী? না চাইলে Skip করুন।', 'What is your post office? Skip if you prefer.'),
+    ph: L('যেমন: রামপুর ডাকঘর', 'e.g. Rampur Post Office') } },
+  { kind: 'step', step: {
+    key: 'addrUpazila', icon: '🗺️', skipAllowed: true, label: L('উপজেলা / থানা', 'Upazila / Thana'),
+    q: L('আপনার উপজেলা বা থানার নাম কী? না চাইলে Skip করুন।', 'What is your upazila or thana? Skip if you prefer.'),
+    ph: L('যেমন: সদর', 'e.g. Sadar') } },
+  { kind: 'step', step: {
+    key: 'addrDistrict', icon: '🏙️', skipAllowed: true, label: L('জেলা', 'District'),
+    q: L('আপনার জেলার নাম কী? না চাইলে Skip করুন।', 'What is your district? Skip if you prefer.'),
+    ph: L('যেমন: সিরাজগঞ্জ', 'e.g. Sirajganj') } },
+  { kind: 'step', step: {
+    key: 'addrPostCode', icon: '📯', skipAllowed: true, label: L('পোস্ট কোড', 'Post Code'),
+    q: L('আপনার পোস্ট কোড কত? যেমন: ৬৭৩০। না চাইলে Skip করুন।', 'What is your post code? e.g. 6730. Skip if you prefer.'),
+    ph: L('যেমন: ৬৭৩০', 'e.g. 6730') } },
+
+  /* ---------- Career details ---------- */
+  { kind: 'step', step: {
+    key: 'title', icon: '💼', required: true, skipAllowed: false, label: L('লক্ষ্য পদের নাম', 'Target role'),
+    q: L('আপনি কোন পদে বা পেশায় CV তৈরি করছেন? নিচের একটি বেছে নিতে পারেন, বা নিজে লিখুন।', 'What job title or profession are you targeting? Pick one below or type your own.'),
+    ph: L('যেমন: হিসাবরক্ষক, শিক্ষক, সফটওয়্যার ডেভেলপার, শিক্ষার্থী', 'e.g. Accountant, Teacher, Software Developer, Student'),
+    chips: [L('হিসাবরক্ষক', 'Accountant'), L('শিক্ষক', 'Teacher'), L('সফটওয়্যার ডেভেলপার', 'Software Developer'), L('শিক্ষার্থী', 'Student')] } },
+  { kind: 'step', step: {
+    key: 'phone', icon: '📞', required: true, skipAllowed: false, label: L('মোবাইল নম্বর', 'Phone'),
+    q: L('আপনার মোবাইল নম্বর কত?', 'What is your phone number?'),
+    ph: L('যেমন: ০১৭XXXXXXXX', 'e.g. +8801XXXXXXXXX') } },
+  { kind: 'step', step: {
+    key: 'email', icon: '✉️', skipAllowed: true, label: L('ইমেইল', 'Email'),
+    q: L('আপনার ইমেইল ঠিকানা কী? না চাইলে Skip করুন।', 'What is your email address? You may skip this.'),
+    ph: L('you@example.com', 'you@example.com') } },
+  { kind: 'step', step: {
+    key: 'location', icon: '📍', skipAllowed: true, label: L('শহর ও দেশ', 'Location'),
+    q: L('আপনার শহর ও দেশ কী? CV-তে যোগ করতে না চাইলে Skip করুন।', 'What city and country should appear on your CV? Skip if you prefer.'),
+    ph: L('যেমন: ঢাকা, বাংলাদেশ', 'e.g. Dhaka, Bangladesh') } },
+  { kind: 'step', step: {
+    key: 'summary', icon: '📝', skipAllowed: true, label: L('পেশাগত সারসংক্ষেপ', 'Professional summary'),
+    q: L('নিজের সম্পর্কে ২–৪ লাইনে লিখুন: আপনি কী করেন, কী জানেন ও কী লক্ষ্য রাখেন। অল্প লিখলেও AI সুন্দর করে সাজিয়ে দেবে। না চাইলে Skip করুন।', 'Tell us about yourself in 2–4 lines: what you do, what you are good at and your goal. Write a little — AI will make it fit your CV. Skip if you prefer.'),
+    ph: L('যেমন: আমি একজন ছাত্র, পড়াশোনার পাশাপাশি অনলাইনে কাজ করি।', 'e.g. I am a student and I work online alongside my studies.') } },
+
+  /* ---------- CV sections ---------- */
+  { kind: 'block', block: BLOCK_EXPERIENCE },
+  { kind: 'block', block: BLOCK_EDUCATION },
+  { kind: 'step', step: {
+    key: 'skills', icon: '🛠️', skipAllowed: true, label: L('দক্ষতা', 'Skills'),
+    q: L('আপনার Technical ও Soft Skills যোগ করবেন? কমা দিয়ে আলাদা করুন। অল্প লিখলেও AI সুন্দর করে সাজিয়ে দেবে। না চাইলে Skip করুন।', 'Which technical and soft skills should appear? Separate them with commas. A few words are enough — AI will shape it. Skip if you prefer.'),
+    ph: L('যেমন: MS Excel, হিসাব রাখা, যোগাযোগ, দলগত কাজ', 'e.g. MS Excel, Communication, Data Entry, Teamwork') } },
+  { kind: 'block', block: BLOCK_PROJECTS },
+  { kind: 'block', block: BLOCK_CERTIFICATIONS },
+  { kind: 'block', block: BLOCK_LANGUAGES },
+  { kind: 'block', block: BLOCK_AWARDS },
+  { kind: 'block', block: BLOCK_VOLUNTEERING },
+  { kind: 'block', block: BLOCK_LINKS },
+  { kind: 'step', step: {
+    key: 'interests', icon: '🎯', skipAllowed: true, label: L('আগ্রহ ও শখ', 'Interests'),
+    q: L('প্রাসঙ্গিক Interests বা Hobbies যোগ করতে চান? চাকরির সঙ্গে সম্পর্কিত হলে লিখুন। অল্প লিখলেও AI সুন্দর করে সাজিয়ে দেবে। না চাইলে Skip করুন।', 'Add relevant interests or hobbies? Keep them job-related. A few words are enough — AI will shape it. Skip if not needed.'),
+    ph: L('যেমন: বই পড়া, নতুন দক্ষতা শেখা, স্বেচ্ছাসেবা', 'e.g. Reading, Learning new skills, Volunteering') } },
+  { kind: 'block', block: BLOCK_REFERENCES }
+];
+
+const CHECK_ROWS = INTERVIEW.map((it) => (it.kind === 'step'
+  ? { id: it.step.key, icon: it.step.icon, label: it.step.label }
+  : { id: it.block.id, icon: it.block.icon, label: it.block.label }));
+
+function blockItems(block, entryIdx) {
+  const items = block.entry.map((f, i) => ({
+    kind: 'field', block, entryIdx, field: f.field, fieldIndex: i,
+    rowId: block.id, blockId: block.id,
+    step: {
+      key: `${block.id}~${entryIdx}~${f.field}`, icon: block.icon, skipAllowed: true,
+      q: f.q, ph: f.ph, label: block.label, polishKey: f.field, chips: f.chips || null
+    }
+  }));
+  if (block.repeatable) {
+    items.push({
+      kind: 'more', block, entryIdx, rowId: block.id, blockId: block.id, isMore: true,
+      step: {
+        key: `${block.id}~${entryIdx}~more`, icon: '➕', skipAllowed: true,
+        q: block.more.q, ph: block.more.ph, label: block.label, isMore: true,
+        chips: [L('হ্যাঁ', 'Yes')]
+      }
+    });
+  }
+  return items;
+}
+
+function buildPlan() {
+  const out = [];
+  for (const it of INTERVIEW) {
+    if (it.kind === 'step') out.push({ kind: 'step', step: it.step, rowId: it.step.key, fieldIndex: 0 });
+    else out.push(...blockItems(it.block, 0));
+  }
+  return out;
+}
+
+function finalizeBlock(block) {
+  const map = new Map();
+  for (const it of plan) {
+    if (it.blockId !== block.id || it.kind !== 'field') continue;
+    const e = map.get(it.entryIdx) || {};
+    const raw = answers[it.step.key];
+    e[it.field] = isSkip(raw) ? '' : cleanAnswer(raw);
+    map.set(it.entryIdx, e);
+  }
+  const all = [...map.entries()].sort((a, b) => a[0] - b[0]).map(([, e]) => e);
+  if (block.id === 'links') {
+    answers.linksData = all[0] || {};
+    return;
+  }
+  answers[block.listKey] = all.filter((e) => Object.values(e).some((v) => v && !isSkip(v)));
+}
+
 
 /* ============================================================
    State
@@ -192,7 +470,9 @@ const STEPS = [
 let user = null;
 let aiStatus = null;
 let chatLang = 'bn';
-let stepIndex = 0;
+let plan = [];
+let planIndex = 0;
+let rowDone = {};
 let answers = {};
 let transcript = [];
 let busy = false;
@@ -223,8 +503,94 @@ function markGuestCvUsed() {
   try { localStorage.setItem(GUEST_AI_CV_KEY, '1'); } catch (e) {}
 }
 
-const isSkip = (v) => /^(নেই|নাই|কিছু নেই|আছে না|no|none|n\/a|na|skip|nothing|nil|-|—)$/i.test(String(v || '').replace(/[।.!]+$/g, '').trim());
+const isSkip = (v) => /^(নেই|নাই|কিছু নেই|আছে না|না|no|no thanks|none|n\/a|na|skip|nothing|nil|-|—)$/i.test(String(v || '').replace(/[।.!]+$/g, '').trim());
+const isYes = (v) => /^(হ্যাঁ|হাঁ|হ্যা|yes|yeah|yep|y|ok|okay|add|আছে)(\s|$|[,!.।])/i.test(String(v || '').trim());
 const cleanAnswer = (v) => String(v || '').replace(/\s+/g, ' ').trim().slice(0, 1600);
+const currentItem = () => plan[planIndex] || null;
+const currentStep = () => { const it = currentItem(); return it ? it.step : null; };
+const titleWords = (v) => String(v || '').replace(/\s+/g, ' ').trim().replace(/\b[a-z]/g, (c) => c.toUpperCase());
+const convertDigits = (v, lang) => (lang === 'bn' ? toBnDigits(v) : toEnDigits(v));
+const normalizeUrl = (v) => String(v || '').trim().replace(/^https?:\/\//i, '').replace(/^www\./i, '').replace(/\/+$/, '');
+
+function matchChoice(raw, pairs) {
+  const t = String(raw || '').replace(/[।.!]+$/g, '').trim().toLowerCase();
+  for (const p of pairs) if (p.re.test(t)) return pick(p.val);
+  return cleanAnswer(raw);
+}
+
+// Birth date: any separator becomes '/', YYYY/MM/DD is fixed to DD/MM/YYYY, digits follow the chat language.
+function fixDateInput(raw, lang) {
+  let v = toEnDigits(String(raw || '').trim()).replace(/[।.,\-\s]+/g, '/').replace(/\/+/g, '/').replace(/^\/|\/$/g, '');
+  let m = /^(\d{4})\/(\d{1,2})\/(\d{1,2})$/.exec(v);
+  if (m) v = `${m[3].padStart(2, '0')}/${m[2].padStart(2, '0')}/${m[1]}`;
+  else {
+    m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(v);
+    if (m) v = `${m[1].padStart(2, '0')}/${m[2].padStart(2, '0')}/${m[3]}`;
+  }
+  return convertDigits(v, lang);
+}
+
+const SEX_CHOICES = [
+  { re: /(prefer not|not to say|বলতে চাই না|না বলতে|গোপন)/, val: L('বলতে চাই না', 'Prefer not to say') },
+  { re: /^(female|woman|girl|মহিলা|মেয়ে|নারী|স্ত্রী)(\s|$)/, val: L('মহিলা', 'Female') },
+  { re: /^(male|man|boy|পুরুষ|ছেলে)(\s|$)/, val: L('পুরুষ', 'Male') }
+];
+const MARITAL_CHOICES = [
+  { re: /^(unmarried|single|অবিবাহিত|বিবাহিত নয়|বিয়ে হয়নি)/, val: L('অবিবাহিত', 'Unmarried') },
+  { re: /^(married|বিবাহিত|বিয়ে হয়েছে)/, val: L('বিবাহিত', 'Married') }
+];
+
+// Put the answer in the chosen interview language (Bangla or English).
+function normalizeAnswer(item, raw) {
+  const field = item.kind === 'field' ? item.field : (item.step.polishKey || item.step.key);
+  switch (field) {
+    case 'dateOfBirth':
+      return { ok: true, value: fixDateInput(raw, chatLang) };
+    case 'nationality':
+      if (/^(bangladesh|bangladeshi|বাংলাদেশ|বাংলাদেশী|বাংলাদেশি)$/i.test(raw.trim())) return { ok: true, value: pick(L('বাংলাদেশি', 'Bangladeshi')) };
+      return { ok: true, value: raw };
+    case 'sex':
+      return { ok: true, value: matchChoice(raw, SEX_CHOICES) };
+    case 'maritalStatus':
+      return { ok: true, value: matchChoice(raw, MARITAL_CHOICES) };
+    case 'addrPostCode':
+      return { ok: true, value: convertDigits(raw, chatLang) };
+    case 'bloodGroup':
+      return { ok: true, value: toEnDigits(raw).toUpperCase() };
+    case 'phone': {
+      const v = toEnDigits(raw);
+      if ((v.match(/\d/g) || []).length < 6) return { ok: false, message: tx('badPhone') };
+      return { ok: true, value: v };
+    }
+    case 'title':
+      if (/^(student|ছাত্র|ছাত্রী|শিক্ষার্থী|শিক্ষার্থিনী)$/i.test(raw.trim())) return { ok: true, value: pick(L('শিক্ষার্থী', 'Student')) };
+      return { ok: true, value: raw };
+    case 'dates':
+    case 'year':
+      return { ok: true, value: convertDigits(raw, chatLang) };
+    case 'linkedin':
+    case 'github':
+    case 'website':
+    case 'facebook':
+      return { ok: true, value: normalizeUrl(raw) };
+    case 'fullName':
+    case 'fatherName':
+    case 'motherName':
+    case 'religion':
+    case 'location':
+      return { ok: true, value: titleWords(raw) };
+    default:
+      return { ok: true, value: raw };
+  }
+}
+
+// The five address parts become one permanent address for the CV.
+function composeAddress() {
+  const part = (k) => (isSkip(answers[k]) ? '' : cleanAnswer(answers[k]));
+  const parts = [part('addrVillage'), part('addrPostOffice'), part('addrUpazila'), part('addrDistrict')].filter(Boolean);
+  const code = part('addrPostCode');
+  answers.permanentAddress = parts.join(', ') + (code ? (parts.length ? ' - ' : '') + code : '');
+}
 
 /* ============================================================
    Gate screens
@@ -354,7 +720,7 @@ function setChips(list) {
 
 function renderChipsForStep() {
   if (generated) { setChips([]); return; }
-  const step = STEPS[stepIndex];
+  const step = currentStep();
   const chips = [];
   if (step) {
     if (step.type === 'photo') {
@@ -362,6 +728,7 @@ function renderChipsForStep() {
     } else if (step.key === 'email' && user && user.email) {
       chips.push({ label: tx('useEmail'), value: user.email, title: user.email });
     }
+    (step.chips || []).forEach((c) => chips.push({ label: pick(c), value: pick(c), title: pick(c) }));
     if (step.skipAllowed) {
       chips.push({ label: tx('skip'), value: chatLang === 'bn' ? 'নেই' : 'None' });
     }
@@ -379,7 +746,10 @@ function updateInputState() {
   if (busy) input.placeholder = tx('writing');
   else if (generated) input.placeholder = tx('chatDone');
   else if (awaitingCreate) input.placeholder = tx('createPromptShort');
-  else input.placeholder = (STEPS[stepIndex] && STEPS[stepIndex].ph[chatLang]) || tx('placeholder');
+  else {
+    const step = currentStep();
+    input.placeholder = (step && step.ph && pick(step.ph)) || tx('placeholder');
+  }
 }
 
 function setBusy(v) {
@@ -410,13 +780,14 @@ function canRestart() {
 function renderProgress() {
   const host = $('aiProgress');
   if (!host) return;
-  const doneCount = STEPS.filter((s) => answers[s.key] !== undefined).length;
-  host.innerHTML = `<span class="aic-eyebrow">AI interview</span>
-    <h2>A few quick questions</h2>
-    <p>Answer in Bangla or English. Step ${Math.min(doneCount + 1, STEPS.length)} of ${STEPS.length}.</p>
-    <div class="aic-steps">${STEPS.map((s, i) => {
-      const done = answers[s.key] !== undefined;
-      const now = i === stepIndex && !generated;
+  const cur = currentItem();
+  const stepNo = Math.min(planIndex + 1, plan.length);
+  host.innerHTML = `<span class="aic-eyebrow">${esc(tx('eyebrow'))}</span>
+    <h2>${esc(tx('heading'))}</h2>
+    <p>${esc(stepLine(stepNo, plan.length))}</p>
+    <div class="aic-steps">${CHECK_ROWS.map((s) => {
+      const done = !!rowDone[s.id];
+      const now = !!(cur && cur.rowId === s.id && !generated);
       return `<div class="aic-step${done ? ' done' : ''}${now ? ' now' : ''}">
         <span class="aic-step-ico" aria-hidden="true">${done ? '✓' : s.icon}</span>
         <span class="aic-step-label">${esc(stepLabel(s))}</span>
@@ -434,9 +805,9 @@ function renderProgress() {
 }
 
 function askCurrent() {
-  const step = STEPS[stepIndex];
+  const step = currentStep();
   if (!step) return;
-  const q = step.q[chatLang] || step.q.en;
+  const q = pick(step.q);
   addMessage('assistant', q);
   transcript.push({ role: 'assistant', content: q });
   updateInputState();
@@ -449,40 +820,100 @@ async function submitAnswer(rawInput) {
   if (busy || generated) return;
   const raw = cleanAnswer(rawInput);
   if (!raw) return;
-  const step = STEPS[stepIndex];
-  if (!step) return;
+  const item = currentItem();
+  if (!item) return;
+  const step = item.step;
 
   if (step.type === 'photo' && !isSkip(raw)) {
     toast(tx('photoUseBtn'), 'error');
     return;
   }
 
-  let answer = step.type === 'photo' && isSkip(raw) ? '' : raw;
+  const skip = isSkip(raw);
+  if (skip && step.required) {
+    toast(tx('needAnswer'), 'error');
+    return;
+  }
+  if (item.kind === 'more' && !skip && !isYes(raw)) {
+    toast(tx('yesOrSkip'), 'error');
+    return;
+  }
+
+  let answer = skip ? '' : raw;
   if (step.key === 'email') {
-    if (isSkip(raw)) answer = (user && user.email) || '';
+    if (skip) answer = (user && user.email) || '';
     else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(raw)) {
       toast(tx('badEmail'), 'error');
       return;
     }
-  }
-  if (step.required && isSkip(raw)) {
-    toast(tx('needAnswer'), 'error');
-    return;
+  } else if (!skip) {
+    const norm = normalizeAnswer(item, raw);
+    if (!norm.ok) { toast(norm.message, 'error'); return; }
+    answer = norm.value;
   }
 
   addMessage('user', raw);
   transcript.push({ role: 'user', content: raw });
   answers[step.key] = answer;
-  stepIndex++;
 
   const input = $('aiInput');
   if (input) { input.value = ''; autoGrow(); }
   setChips([]);
-  afterStepRecorded();
+  advance(item, { skip, raw });
 }
 
-function afterStepRecorded() {
-  if (stepIndex >= STEPS.length) {
+// Move to the next question. Repeatable blocks can add another entry.
+function advance(item, ctx) {
+  const step = item.step;
+  if (step.key.startsWith('addr')) composeAddress();
+
+  if (item.kind === 'field') {
+    const block = item.block;
+    if (ctx.skip && item.fieldIndex === 0 && block.repeatable) {
+      // Example: no work experience. Skip the rest of this entry and go on.
+      planIndex++;
+      while (planIndex < plan.length && plan[planIndex].blockId === block.id && plan[planIndex].entryIdx === item.entryIdx) {
+        answers[plan[planIndex].step.key] = '';
+        planIndex++;
+      }
+      rowDone[block.id] = true;
+      finalizeBlock(block);
+      nextOrFinish();
+      return;
+    }
+    planIndex++;
+    if (!block.repeatable && item.fieldIndex === block.entry.length - 1) {
+      rowDone[block.id] = true;
+      finalizeBlock(block);
+    }
+    nextOrFinish();
+    return;
+  }
+
+  if (item.kind === 'more') {
+    const block = item.block;
+    if (!ctx.skip) {
+      // Yes: ask the same fields again for the next entry.
+      planIndex++;
+      plan.splice(planIndex, 0, ...blockItems(block, item.entryIdx + 1));
+      finalizeBlock(block);
+      nextOrFinish();
+      return;
+    }
+    planIndex++;
+    rowDone[block.id] = true;
+    finalizeBlock(block);
+    nextOrFinish();
+    return;
+  }
+
+  rowDone[item.rowId] = true;
+  planIndex++;
+  nextOrFinish();
+}
+
+function nextOrFinish() {
+  if (planIndex >= plan.length) {
     awaitingCreate = true;
     renderChipsForStep();
     renderProgress();
@@ -598,7 +1029,8 @@ async function createCvNow() {
       if (code === 'ai_limit') {
         if (aiStatus) { aiStatus.used = Math.max(1, Number(aiStatus.used) || 1); aiStatus.can_create = false; }
         updatePlanBadge();
-        stepIndex = STEPS.length;
+        planIndex = plan.length;
+        awaitingCreate = false;
         addMessage('assistant', tx('limitReached'));
         showLimitGate({ used: 1, guest: !!(aiStatus && aiStatus.guest) });
         return;
@@ -643,41 +1075,38 @@ async function polishInput() {
   const input = $('aiInput');
   const btn = $('aiPolishBtn');
   if (!input || !btn) return;
-  if (!user) { toast('AI answer polishing requires an account. You can continue the interview and create your guest CV without signing in.', 'info'); return; }
   if (busy || generated || awaitingCreate || polishing) return;
-  if (aiHelpOff) { toast(tx('polishOff'), 'error'); return; }
-  const step = STEPS[stepIndex];
+  const item = currentItem();
+  const step = item && item.step;
   if (step && step.type === 'photo') { toast(tx('photoUseBtn'), 'error'); return; }
+  if (item && item.kind === 'more') return;
   const raw = cleanAnswer(input.value);
   if (!raw) { toast(tx('polishEmpty'), 'error'); input.focus(); return; }
+  const field = item ? (item.kind === 'field' ? item.field : (step.polishKey || step.key)) : '';
 
   polishing = true;
   btn.disabled = true;
   const oldLabel = btn.textContent;
   btn.textContent = '…';
   try {
+    let text = '';
+    // Server AI when the account is signed in and cv-ai is deployed.
     // Short timeout; AI help is optional and must never block Create CV.
-    const data = await callAi({ action: 'polish', lang: chatLang, text: raw, step: (step && step.key) || '' }, 20000);
-    const text = cleanAnswer(data && data.text);
-    if (!text) {
-      const e = new Error('empty');
-      e.code = 'ai_failed';
-      throw e;
+    if (user && !aiHelpOff) {
+      try {
+        const data = await callAi({ action: 'polish', lang: chatLang, text: raw, step: field }, 20000);
+        text = cleanAnswer(data && data.text);
+      } catch (err) {
+        if (err && err.code === 'unavailable') aiHelpOff = true;
+      }
     }
+    // Built-in helper: always works (also for guests) when cv-ai is not available.
+    if (!text) text = cleanAnswer(polishAnswer(raw, { lang: chatLang, key: field, title: isSkip(answers.title) ? '' : answers.title }));
+    if (!text) { toast(tx('polishFail'), 'error'); return; }
     input.value = text;
     autoGrow();
     input.focus();
     toast(tx('polished'), 'success');
-  } catch (err) {
-    // Only a toast here. Never open a gate screen from AI help, so the
-    // interview and the Create CV button keep working when cv-ai is missing.
-    const code = (err && err.code) || 'network';
-    if (code === 'unavailable') {
-      aiHelpOff = true;
-      toast(tx('polishOff'), 'error');
-    } else {
-      toast(tx('polishFail'), 'error');
-    }
   } finally {
     polishing = false;
     btn.disabled = false;
@@ -704,8 +1133,8 @@ const nativeItem = (type, it) => {
     case 'training': return { name: t, institution: sub, dates: meta, description: desc };
     case 'publications': return { title: t, journal: sub, dates: meta, authors: '', link: '' };
     case 'memberships': return { name: t, role: sub, organization: '', dates: meta };
-    case 'references': return { name: t, designation: sub, organization: '', email: '', phone: '', relationship: desc };
-    case 'personal': return { label: t, value: sub || desc };
+    case 'references': return { name: t, designation: sub, organization: String(it.organization || '').trim(), email: String(it.email || '').trim(), phone: String(it.phone || '').trim(), relationship: desc };
+    case 'personal': return { label: String(it.label || it.title || '').trim(), value: String(it.value || it.subtitle || it.description || '').trim() };
     case 'custom': return { title: t, subtitle: sub, dates: meta, description: desc };
     default: return { title: t, subtitle: sub, meta, description: desc };
   }
@@ -722,6 +1151,7 @@ function buildCV(cv) {
     linkedin: String((cv.personal && cv.personal.linkedin) || '').trim(),
     github: String((cv.personal && cv.personal.github) || '').trim(),
     website: String((cv.personal && cv.personal.website) || '').trim(),
+    facebook: String((cv.personal && cv.personal.facebook) || '').trim(),
     photo: (cv.personal && cv.personal.photo) || answers.photo || null
   };
   const labels = { ...DEFAULT_LABELS, ...(resumeLang === 'bn' ? DEFAULT_LABELS_BN : {}) };
@@ -858,19 +1288,13 @@ function updateDlNote() {
   note.innerHTML = (clean
     ? 'Your plan downloads a <strong>clean A4 PDF without watermark</strong>.'
     : (aiStatus && aiStatus.guest
-      ? 'Guest download: <strong>free A4 PDF with CVNova watermark</strong>. A photo is required and saved to the private Photo Vault after your consent.'
+      ? 'Guest download: <strong>free A4 PDF with CVNova watermark</strong>. A photo is required and saved to the private Photo Vault.'
       : 'Free plan PDF includes a CVNova watermark. Upload a photo to enable download, or <a href="pricing">upgrade to Premium</a> to remove it.'));
 }
 
 /* ============================================================
    Photo
    ============================================================ */
-function confirmPhotoVaultUpload() {
-  return window.confirm(chatLang === 'bn'
-    ? 'আপনার ছবিটি CVNova-এর ব্যক্তিগত Photo Vault-এ Upload ও সংরক্ষণ করা হবে। CVNova-এর অনুমোদিত Admin ছবিটি Admin Panel থেকে Preview ও Download করতে পারবেন। আপনি কি এতে সম্মতি দিচ্ছেন?'
-    : 'Your photo will be uploaded to CVNova’s private Photo Vault. Authorized CVNova admins can preview and download it from the Admin Panel. Do you agree to continue?');
-}
-
 function compressImage(file) {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
@@ -908,11 +1332,11 @@ async function onChatPhotoPicked(ev) {
   const file = input.files && input.files[0];
   input.value = '';
   if (!file) return;
-  const step = STEPS[stepIndex];
+  const item = currentItem();
+  const step = item && item.step;
   if (busy || generated || chatPhotoBusy || !step || step.type !== 'photo') return;
   if (!/^image\//i.test(file.type)) { toast(tx('photoBad'), 'error'); return; }
   if (file.size > 10 * 1024 * 1024) { toast(tx('photoTooBig'), 'error'); return; }
-  if (!confirmPhotoVaultUpload()) { toast(chatLang === 'bn' ? 'সম্মতি দেওয়া হয়নি। ছবি Upload করা হয়নি।' : 'Consent was not given. No photo was uploaded.', 'info'); return; }
   chatPhotoBusy = true;
   try {
     const dataUrl = await compressImage(file);
@@ -922,12 +1346,12 @@ async function onChatPhotoPicked(ev) {
       return;
     }
     toast(tx('photoSavedToast'), 'success');
+    answers[step.key] = dataUrl;
     answers.photo = dataUrl;
     addMessage('user', tx('photoAdded'));
     transcript.push({ role: 'user', content: tx('photoAdded') });
-    stepIndex++;
     setChips([]);
-    afterStepRecorded();
+    advance(item, { skip: false, raw: tx('photoAdded') });
   } catch (err) {
     toast(tx('photoFail'), 'error');
   } finally {
@@ -942,7 +1366,6 @@ async function onPhotoPicked(ev) {
   if (!file || !cvState) return;
   if (!/^image\//i.test(file.type)) { toast('Please choose an image file.', 'error'); return; }
   if (file.size > 10 * 1024 * 1024) { toast('Photo is too large. Choose an image under 10 MB.', 'error'); return; }
-  if (!confirmPhotoVaultUpload()) { toast(chatLang === 'bn' ? 'সম্মতি দেওয়া হয়নি। ছবি Upload করা হয়নি।' : 'Consent was not given. No photo was uploaded.', 'info'); return; }
   try {
     const dataUrl = await compressImage(file);
     const saved = await archivePhoto(file);
@@ -1040,7 +1463,9 @@ function resetChat() {
   if (busy) return;
   answers = {};
   transcript = [];
-  stepIndex = 0;
+  plan = buildPlan();
+  planIndex = 0;
+  rowDone = {};
   generated = false;
   busy = false;
   cvState = null;
@@ -1104,14 +1529,15 @@ function setLang(lang) {
   addMessage('assistant', tx('langSwitch'));
   if (awaitingCreate) { showCreatePrompt(); return; }
   // Repeat the current question in the new language.
-  const step = STEPS[stepIndex];
+  const step = currentStep();
   if (step) {
-    const q = step.q[chatLang] || step.q.en;
+    const q = pick(step.q);
     addMessage('assistant', q);
     transcript.push({ role: 'assistant', content: q });
   }
   updateInputState();
   renderChipsForStep();
+  renderProgress();
   focusInput();
 }
 
