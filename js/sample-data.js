@@ -519,6 +519,57 @@ export const SAMPLE_STATES_BN = {
   })
 };
 
+/* ============================================================
+   PERSONAL INFORMATION — every CV template shows it.
+   Book-format templates carry their own; all other templates get
+   this section right after the summary.
+   ============================================================ */
+const info = (father, mother, dob, sex, marital, religion, blood, address) => [
+  { label: "Father's Name", value: father },
+  { label: "Mother's Name", value: mother },
+  { label: 'Date of Birth', value: dob },
+  { label: 'Nationality', value: 'Bangladeshi' },
+  { label: 'Sex', value: sex },
+  { label: 'Marital Status', value: marital },
+  { label: 'Religion', value: religion },
+  { label: 'Blood Group', value: blood },
+  { label: 'Permanent Address', value: address }
+];
+
+export const EN_PERSONAL_INFO = {
+  modern: info('Md. Abdul Karim', 'Shirin Akter', '15 March 1997', 'Male', 'Unmarried', 'Islam', 'B+', 'Vill: Savar, P.O.: Savar, Dist.: Dhaka'),
+  professional: info('Md. Rafiqul Islam', 'Nasima Begum', '22 July 1993', 'Female', 'Married', 'Islam', 'O+', 'Vill: Pahartali, P.O.: Chattogram, Dist.: Chattogram'),
+  minimal: info('Md. Shafiqul Islam', 'Rokeya Khatun', '09 January 1998', 'Female', 'Unmarried', 'Islam', 'A+', 'Vill: Mirpur, P.O.: Dhaka, Dist.: Dhaka'),
+  creative: info('Md. Motiur Rahman', 'Salma Begum', '12 November 1996', 'Female', 'Unmarried', 'Islam', 'AB+', 'Vill: Dhanmondi, P.O.: Dhaka, Dist.: Dhaka'),
+  executive: info('Late Md. Aziz Ahmed', 'Rahima Khatun', '03 May 1984', 'Male', 'Married', 'Islam', 'O+', 'Vill: Gulshan, P.O.: Dhaka, Dist.: Dhaka'),
+  student: info('Md. Shahjahan Alam', 'Tahmina Begum', '28 February 2002', 'Male', 'Unmarried', 'Islam', 'B+', 'Vill: Boalia, P.O.: Rajshahi, Dist.: Rajshahi'),
+  academic: info('Md. Habibur Rahman', 'Amina Khatun', '17 September 1988', 'Female', 'Married', 'Islam', 'A+', 'Vill: Uttara, P.O.: Dhaka, Dist.: Dhaka'),
+  ats: info('Md. Nurul Islam', 'Shirin Sultana', '05 June 1997', 'Male', 'Unmarried', 'Islam', 'O+', 'Vill: Rampura, P.O.: Dhaka, Dist.: Dhaka')
+};
+
+const bnInfo = (father, mother, dob, sex, marital, religion, blood, address) => [
+  { label: 'পিতার নাম', value: father },
+  { label: 'মাতার নাম', value: mother },
+  { label: 'জন্মতারিখ', value: dob },
+  { label: 'জাতীয়তা', value: 'বাংলাদেশি' },
+  { label: 'লিঙ্গ', value: sex },
+  { label: 'বৈবাহিক অবস্থা', value: marital },
+  { label: 'ধর্ম', value: religion },
+  { label: 'রক্তের গ্রুপ', value: blood },
+  { label: 'স্থায়ী ঠিকানা', value: address }
+];
+
+export const BN_PERSONAL_INFO = {
+  modern: bnInfo('মোঃ আব্দুল করিম', 'শিরিন আক্তার', '১৫ মার্চ ১৯৯৭', 'পুরুষ', 'অবিবাহিত', 'ইসলাম', 'বি+', 'গ্রাম: সাভার, পোস্ট: সাভার, জেলা: ঢাকা'),
+  professional: bnInfo('মোঃ রফিকুল ইসলাম', 'নাসিমা বেগম', '২২ জুলাই ১৯৯৩', 'নারী', 'বিবাহিত', 'ইসলাম', 'ও+', 'গ্রাম: পাহাড়তলী, পোস্ট: চট্টগ্রাম, জেলা: চট্টগ্রাম'),
+  minimal: bnInfo('মোঃ শফিকুল ইসলাম', 'রোকেয়া খাতুন', '০৯ জানুয়ারি ১৯৯৮', 'নারী', 'অবিবাহিত', 'ইসলাম', 'এ+', 'গ্রাম: মিরপুর, পোস্ট: ঢাকা, জেলা: ঢাকা'),
+  creative: bnInfo('মোঃ মতিউর রহমান', 'সালমা বেগম', '১২ নভেম্বর ১৯৯৬', 'নারী', 'অবিবাহিত', 'ইসলাম', 'এবি+', 'গ্রাম: ধানমন্ডি, পোস্ট: ঢাকা, জেলা: ঢাকা'),
+  executive: bnInfo('মৃত মোঃ আজিজ আহমেদ', 'রহিমা খাতুন', '০৩ মে ১৯৮৪', 'পুরুষ', 'বিবাহিত', 'ইসলাম', 'ও+', 'গ্রাম: গুলশান, পোস্ট: ঢাকা, জেলা: ঢাকা'),
+  student: bnInfo('মোঃ শাহজাহান আলম', 'তাহমিনা বেগম', '২৮ ফেব্রুয়ারি ২০০২', 'পুরুষ', 'অবিবাহিত', 'ইসলাম', 'বি+', 'গ্রাম: বোয়ালিয়া, পোস্ট: রাজশাহী, জেলা: রাজশাহী'),
+  academic: bnInfo('মোঃ হাবিবুর রহমান', 'আমিনা খাতুন', '১৭ সেপ্টেম্বর ১৯৮৮', 'নারী', 'বিবাহিত', 'ইসলাম', 'এ+', 'গ্রাম: উত্তরা, পোস্ট: ঢাকা, জেলা: ঢাকা'),
+  ats: bnInfo('মোঃ নুরুল ইসলাম', 'শিরিন সুলতানা', '০৫ জুন ১৯৯৭', 'পুরুষ', 'অবিবাহিত', 'ইসলাম', 'ও+', 'গ্রাম: রামপুরা, পোস্ট: ঢাকা, জেলা: ঢাকা')
+};
+
 /** Deep-cloned sample CV for a template's category (Bangla or English).
  *  BD-person templates get their own Bangladeshi name, target company,
  *  role and city, kept in serial order (summary → experience → education → skills). */
@@ -542,6 +593,24 @@ export function sampleStateFor(template) {
     });
   }
 
+  // Every template must show personal information. Add the section after the summary.
+  if (!(clone.sections || []).some(sec => sec.type === 'personal')) {
+    const infoTable = isBn ? BN_PERSONAL_INFO : EN_PERSONAL_INFO;
+    const source = infoTable[cat] || infoTable.modern;
+    const personalSec = {
+      id: 'personal',
+      type: 'personal',
+      title: isBn ? 'ব্যক্তিগত তথ্য' : 'Personal Information',
+      visible: true,
+      column: 'main',
+      items: source.map(it => ({ ...it }))
+    };
+    if (!Array.isArray(clone.sections)) clone.sections = [];
+    const sumIdx = clone.sections.findIndex(sec => sec.type === 'summary');
+    if (sumIdx >= 0) clone.sections.splice(sumIdx + 1, 0, personalSec);
+    else clone.sections.unshift(personalSec);
+  }
+
   if (template && template.person) {
     const slug = String(template.person).toLowerCase().replace(/[^a-z0-9]+/g, '.').replace(/^\.+|\.+$/g, '');
     const p = clone.personal || (clone.personal = {});
@@ -553,6 +622,11 @@ export function sampleStateFor(template) {
     p.linkedin = 'linkedin.com/in/' + slug.replace(/\./g, '');
     p.github = '';
     p.website = '';
+    if (template.city) {
+      const infoSec = (clone.sections || []).find(sec => sec.type === 'personal');
+      const addrItem = infoSec && (infoSec.items || []).find(it => /address/i.test(it.label));
+      if (addrItem) addrItem.value = `Vill: ${template.city} Sadar, P.O.: ${template.city}, Dist.: ${template.city}`;
+    }
     const sum = (clone.sections || []).find(s => s.type === 'summary');
     if (sum) {
       const target = `Target: ${template.role} at ${template.company}, ${template.city}. `;
