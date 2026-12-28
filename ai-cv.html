@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
 <meta name="theme-color" content="#0f172a" media="(prefers-color-scheme: dark)" />
-<title>AI CV Maker — CVNova</title>
-<meta name="description" content="Answer a few simple questions in Bangla or English. CVNova AI builds your full CV, you pick a design, and download an A4 PDF." />
+<title>CV Maker — CVNova</title>
+<meta name="description" content="Answer a few simple questions in Bangla or English. CVNova builds your full CV, you pick a design, and download an A4 PDF." />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..800&family=Noto+Sans+Bengali:wght@400..700&display=swap" rel="stylesheet" />
@@ -38,7 +38,7 @@
 <main class="aic-wrap">
     <header class="aic-hero">
         <div>
-            <span class="aic-eyebrow">✨ AI CV Maker</span>
+            <span class="aic-eyebrow">✨ CV Maker</span>
             <h1>Tell us about you. <span class="aic-grad">We build your CV.</span></h1>
             <p>Answer a few simple questions in Bangla or English. Tap Create CV, pick any design, then download an A4 PDF.</p>
         </div>
@@ -54,12 +54,12 @@
     </div>
 
     <div id="aiApp" class="aic-grid" hidden>
-        <section class="aic-card aic-chat" aria-label="AI CV interview">
+        <section class="aic-card aic-chat" aria-label="CV interview">
             <div class="aic-chat-top">
                 <div class="aic-bot">
                     <span class="aic-bot-ico" aria-hidden="true">✨</span>
                     <div>
-                        <strong>CVNova AI</strong>
+                        <strong>CVNova</strong>
                         <span id="aiChatHint">Answer in Bangla or English</span>
                     </div>
                 </div>
@@ -82,14 +82,14 @@
             </form>
             <input type="file" id="aiChatPhotoInput" accept="image/*" hidden />
             <div class="aic-chat-foot">
-                <span class="aic-chat-note">Guests: 5 free AI CVs · watermark PDF. Unlimited CVs without AI in the builder. Premium: unlimited · clean PDF.</span>
+                <span class="aic-chat-note">Guests: 5 free CVs · watermark PDF. Unlimited CVs in the builder. AI helps with long answers only. Premium: unlimited · clean PDF.</span>
                 <button type="button" class="aic-restart" id="aiRestartBtn">↺ Start over</button>
             </div>
         </section>
 
         <section class="aic-card aic-result" aria-label="Your CV">
             <div id="aiProgress" class="aic-progress">
-                <span class="aic-eyebrow">AI interview</span>
+                <span class="aic-eyebrow">Quick questions</span>
                 <h2>A few quick questions</h2>
                 <p>Answer in Bangla or English. Step 1 of 18.</p>
                 <div class="aic-steps"></div>

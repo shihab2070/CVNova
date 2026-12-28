@@ -291,11 +291,11 @@ export async function adminListUsers() {
   return Array.isArray(data) ? data : [];
 }
 
-/** Admin: AI CV usage per user (free-plan count). */
+/** Admin: CV usage per user (free-plan count). */
 export async function adminAiCvUsage() {
   const { data, error } = await supabase.rpc('admin_ai_cv_usage');
   if (error) throw error;
-  if (!data || data.ok === false) throw new Error((data && data.error) || 'Could not load AI CV usage');
+  if (!data || data.ok === false) throw new Error((data && data.error) || 'Could not load CV usage');
   return Array.isArray(data.users) ? data.users : [];
 }
 
@@ -583,7 +583,7 @@ export async function getMyPremiumRequest(id) {
   } catch (err) { return null; }
 }
 
-/** AI CV Maker: current user's allowance (1 free AI CV, unlimited for premium/admin). */
+/** CV Maker: current user's allowance (1 free CV, unlimited for premium/admin). */
 export async function getAiCvStatus() {
   try {
     const { data, error } = await supabase.rpc('get_my_ai_cv_status');
@@ -597,7 +597,7 @@ export async function getAiCvStatus() {
   }
 }
 
-/** AI CV Maker: count one CV use for the signed-in user (free plan = 1). */
+/** CV Maker: count one CV use for the signed-in user (free plan = 1). */
 export async function consumeAiCv() {
   try {
     const { data, error } = await supabase.rpc('consume_ai_cv');

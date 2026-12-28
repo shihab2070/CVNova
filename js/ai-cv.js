@@ -1,8 +1,9 @@
 // js/ai-cv.js
-// CVNova — AI CV Maker.
-// Guests = 5 free AI CVs per browser with a watermarked PDF. They can still
-// create unlimited CVs without AI in the builder. Signed-in free plan = 1 AI CV.
-// Premium / admin = unlimited AI CVs and a clean PDF (no watermark) via the
+// CVNova — CV Maker.
+// CVs are built with plain browser functions. AI is used only for long-text
+// writing help (the ✦ AI button).
+// Guests = 5 free CVs per browser with a watermarked PDF. Signed-in free plan = 1 CV.
+// Premium / admin = unlimited CVs and a clean PDF (no watermark) via the
 // normal request_download -> complete_download -> exportResumePdf token flow.
 
 import { supabase, SUPABASE_URL, SUPABASE_ANON_KEY } from './supabaseClient.js';
@@ -25,23 +26,23 @@ const SIDE_TYPES = new Set(['skills', 'languages', 'certifications', 'interests'
    ============================================================ */
 const T = {
   bn: {
-    greet: 'আসসালামু আলাইকুম! আমি CVNova AI। মাত্র কয়েকটি প্রশ্নের উত্তর দিলেই আমি আপনার সম্পূর্ণ CV তৈরি করে দেব। বাংলা বা English — যেভাবেই স্বাচ্ছন্দ্য, সেভাবেই লিখুন।',
+    greet: 'আসসালামু আলাইকুম! আমি CVNova। মাত্র কয়েকটি প্রশ্নের উত্তর দিলেই আপনার সম্পূর্ণ CV তৈরি করে দেব। বাংলা বা English — যেভাবেই স্বাচ্ছন্দ্য, সেভাবেই লিখুন।',
     done: 'আপনার CV তৈরি হয়ে গেছে! 🎉 ডান দিকে একটি ডিজাইন বেছে নিন, তারপর "Download A4 PDF" চাপুন।',
     writing: 'আপনার CV লেখা হচ্ছে…',
     error: 'দুঃখিত, CV তৈরি করতে সমস্যা হয়েছে। আবার চেষ্টা করুন।',
-    network: 'AI-এর সাথে সংযোগ করা যাচ্ছে না। ইন্টারনেট চেক করে আবার চেষ্টা করুন।',
+    network: 'সার্ভারের সাথে সংযোগ করা যাচ্ছে না। ইন্টারনেট চেক করে আবার চেষ্টা করুন।',
     retry: '↺ আবার চেষ্টা করুন',
     needAnswer: 'দয়া করে এই প্রশ্নের উত্তর লিখুন।',
     badEmail: 'সঠিক ইমেইল লিখুন, যেমন: name@example.com',
-    limitReached: 'আপনার ফ্রি প্ল্যানের ১টি AI CV শেষ হয়ে গেছে। Premium নিলে আনলিমিটেড AI CV এবং ওয়াটারমার্ক ছাড়া PDF পাবেন।',
-    guestLimitReached: 'এই ব্রাউজারে ৫টি ফ্রি AI CV শেষ হয়ে গেছে। আপনি এখনও বিনামূল্যে আনলিমিটেড CV তৈরি করতে পারবেন — AI ছাড়া বিল্ডারে যান, অথবা অ্যাকাউন্ট খুলুন।',
+    limitReached: 'আপনার ফ্রি প্ল্যানের ১টি CV শেষ হয়ে গেছে। Premium নিলে আনলিমিটেড CV এবং ওয়াটারমার্ক ছাড়া PDF পাবেন।',
+    guestLimitReached: 'এই ব্রাউজারে ৫টি ফ্রি CV শেষ হয়ে গেছে। আপনি এখনও বিনামূল্যে আনলিমিটেড CV তৈরি করতে পারবেন — বিল্ডারে যান, অথবা অ্যাকাউন্ট খুলুন।',
     langSwitch: 'ঠিক আছে, এখন থেকে বাংলায় জিজ্ঞাসা করব।',
     chatDone: 'CV তৈরি হয়েছে ✓ উপরের ডিজাইন বেছে নিন।',
     placeholder: 'এখানে আপনার উত্তর লিখুন…',
     skip: 'নেই / প্রযোজ্য নয়',
     useEmail: 'আমার অ্যাকাউন্টের ইমেইল ব্যবহার করুন',
-    limitToast: 'ফ্রি প্ল্যানে ১টি AI CV। আরেকটি তৈরি করতে Premium নিন।',
-    guestLimitToast: 'গেস্ট হিসেবে ৫টি AI CV ব্যবহার হয়েছে। AI ছাড়া বিল্ডারে আনলিমিটেড CV তৈরি করুন।',
+    limitToast: 'ফ্রি প্ল্যানে ১টি CV। আরেকটি তৈরি করতে Premium নিন।',
+    guestLimitToast: 'গেস্ট হিসেবে ৫টি CV ব্যবহার হয়েছে। বিল্ডারে আনলিমিটেড CV তৈরি করুন।',
     createPromptShort: 'Create CV চাপুন',
     photoBtn: '📷 Upload photo',
     photoAdded: '📷 ছবি যোগ হয়েছে ✓',
@@ -56,29 +57,29 @@ const T = {
     polishEmpty: 'আগে কিছু লিখুন, তারপর ✦ AI বাটনে চাপুন।',
     polished: 'AI লেখাটি সুন্দর করে দিয়েছে ✓ দেখে Send চাপুন।',
     polishFail: 'AI লেখাটি ঠিক করতে পারেনি। আবার চেষ্টা করুন।',
-    eyebrow: 'AI ইন্টারভিউ',
+    eyebrow: 'সহজ প্রশ্নোত্তর',
     heading: 'কয়েকটি সহজ প্রশ্ন',
     yesOrSkip: '“হ্যাঁ” লিখুন বা Skip চাপুন।',
     badPhone: 'সঠিক মোবাইল নম্বর লিখুন, যেমন: ০১৭XXXXXXXX'
   },
   en: {
-    greet: "Hello! I'm CVNova AI. Answer a few simple questions and I will build your complete CV. Write in English or Bangla — whichever is easier for you.",
+    greet: "Hello! I'm CVNova. Answer a few simple questions and I will build your complete CV. Write in English or Bangla — whichever is easier for you.",
     done: 'Your CV is ready! 🎉 Pick a design on the right, then click "Download A4 PDF".',
     writing: 'Writing your CV…',
     error: 'Sorry, I could not create your CV. Please try again.',
-    network: 'Could not reach the AI service. Check your internet connection and try again.',
+    network: 'Could not reach the server. Check your internet connection and try again.',
     retry: '↺ Try again',
     needAnswer: 'Please answer this question first.',
     badEmail: 'Enter a valid email address, like name@example.com',
-    limitReached: 'You used your 1 free AI CV. Upgrade to Premium for unlimited AI CVs and clean PDFs without the watermark.',
-    guestLimitReached: 'You have used all 5 free guest AI CVs on this browser. You can still create unlimited CVs for free without AI in the builder, or create an account.',
+    limitReached: 'You used your 1 free CV. Upgrade to Premium for unlimited CVs and clean PDFs without the watermark.',
+    guestLimitReached: 'You have used all 5 free guest CVs on this browser. You can still create unlimited CVs for free in the builder, or create an account.',
     langSwitch: 'Alright, I will ask in English from now on.',
     chatDone: 'CV ready ✓ Pick a design above.',
     placeholder: 'Type your answer here…',
     skip: 'None / Not applicable',
     useEmail: 'Use my account email',
-    limitToast: 'Free plan allows 1 AI CV. Upgrade to Premium to create another.',
-    guestLimitToast: 'You have used 5 guest AI CVs. Create unlimited CVs without AI in the builder.',
+    limitToast: 'Free plan allows 1 CV. Upgrade to Premium to create another.',
+    guestLimitToast: 'You have used 5 guest CVs. Create unlimited CVs in the builder.',
     createPromptShort: 'Press Create CV',
     photoBtn: '📷 Upload photo',
     photoAdded: '📷 Photo added ✓',
@@ -93,7 +94,7 @@ const T = {
     polishEmpty: 'Write something first, then tap ✦ AI.',
     polished: 'AI cleaned up your text ✓ Check it and press Send.',
     polishFail: 'AI could not fix the text. Please try again.',
-    eyebrow: 'AI interview',
+    eyebrow: 'Quick questions',
     heading: 'A few quick questions',
     yesOrSkip: 'Type “Yes” or tap Skip.',
     badPhone: 'Enter a valid phone number, e.g. +8801XXXXXXXXX'
@@ -128,7 +129,7 @@ const BLOCK_EXPERIENCE = {
       q: L('কত সাল থেকে কত সাল পর্যন্ত সেখানে কাজ করেছেন?', 'From which year to which year did you work there?'),
       ph: L('যেমন: ২০২১ – ২০২৫', 'e.g. 2021 – 2025') },
     { field: 'duties',
-      q: L('সেখানে আপনার মূল কাজ বা দায়িত্ব কী ছিল? অল্প লিখলেও চলবে — AI সুন্দর করে সাজিয়ে দেবে।', 'What were your main duties there? A few words are enough — AI will shape it for your CV.'),
+      q: L('সেখানে আপনার মূল কাজ বা দায়িত্ব কী ছিল? অল্প লিখলেও চলবে — আমরা সুন্দর করে সাজিয়ে দেব।', 'What were your main duties there? A few words are enough — we will shape it for your CV.'),
       ph: L('যেমন: দৈনিক হিসাব রাখা, রিপোর্ট তৈরি করা', 'e.g. Kept daily accounts, prepared reports') }
   ],
   more: {
@@ -174,7 +175,7 @@ const BLOCK_PROJECTS = {
       q: L('এতে আপনার ভূমিকা কী ছিল?', 'What was your role in it?'),
       ph: L('যেমন: টিম লিড', 'e.g. Team Lead') },
     { field: 'outcome',
-      q: L('এর ফলাফল বা মূল কাজের বর্ণনা দিন। অল্প লিখলেও চলবে — AI সুন্দর করে সাজিয়ে দেবে।', 'What was the outcome or key work? A few words are enough — AI will shape it for your CV.'),
+      q: L('এর ফলাফল বা মূল কাজের বর্ণনা দিন। অল্প লিখলেও চলবে — আমরা সুন্দর করে সাজিয়ে দেব।', 'What was the outcome or key work? A few words are enough — we will shape it for your CV.'),
       ph: L('যেমন: শিক্ষার্থীদের জন্য বাসের সময়সূচি দেখার অ্যাপ', 'e.g. A web app that shows campus bus times') }
   ],
   more: {
@@ -254,7 +255,7 @@ const BLOCK_VOLUNTEERING = {
       q: L('কত সময় ধরে করেছেন?', 'How long did you do it?'),
       ph: L('যেমন: ২০২২ – ২০২৩', 'e.g. 2022 – 2023') },
     { field: 'desc',
-      q: L('সেখানে কী কাজ করতেন? অল্প লিখলেও চলবে — AI সুন্দর করে সাজিয়ে দেবে।', 'What did you do there? A few words are enough — AI will shape it for your CV.'),
+      q: L('সেখানে কী কাজ করতেন? অল্প লিখলেও চলবে — আমরা সুন্দর করে সাজিয়ে দেব।', 'What did you do there? A few words are enough — we will shape it for your CV.'),
       ph: L('যেমন: রক্তদান কর্মসূচি আয়োজন', 'e.g. Organized blood donation drives') }
   ],
   more: {
@@ -391,7 +392,7 @@ const INTERVIEW = [
     ph: L('যেমন: ঢাকা, বাংলাদেশ', 'e.g. Dhaka, Bangladesh') } },
   { kind: 'step', step: {
     key: 'summary', icon: '📝', skipAllowed: true, label: L('পেশাগত সারসংক্ষেপ', 'Professional summary'),
-    q: L('নিজের সম্পর্কে ২–৪ লাইনে লিখুন: আপনি কী করেন, কী জানেন ও কী লক্ষ্য রাখেন। অল্প লিখলেও AI সুন্দর করে সাজিয়ে দেবে। না চাইলে Skip করুন।', 'Tell us about yourself in 2–4 lines: what you do, what you are good at and your goal. Write a little — AI will make it fit your CV. Skip if you prefer.'),
+    q: L('নিজের সম্পর্কে ২–৪ লাইনে লিখুন: আপনি কী করেন, কী জানেন ও কী লক্ষ্য রাখেন। অল্প লিখলেও আমরা সুন্দর করে সাজিয়ে দেব। না চাইলে Skip করুন।', 'Tell us about yourself in 2–4 lines: what you do, what you are good at and your goal. Write a little — we will make it fit your CV. Skip if you prefer.'),
     ph: L('যেমন: আমি একজন ছাত্র, পড়াশোনার পাশাপাশি অনলাইনে কাজ করি।', 'e.g. I am a student and I work online alongside my studies.') } },
 
   /* ---------- CV sections ---------- */
@@ -501,7 +502,8 @@ const DESIGN_PAGE = 12;
 const GUEST_AI_CV_KEY = 'cvnova-guest-ai-cv-used-v1';
 const GUEST_AI_CV_LIMIT = 5;
 // AI writing help is only shown where the user writes a long text (summary, bio,
-// duties, description). Short fields do not get an AI button.
+// duties, description). Short fields do not get an AI button and the server
+// rejects any other field.
 const POLISH_FIELDS = new Set(['summary', 'duties', 'outcome', 'desc']);
 function guestCvUsed() {
   try {
@@ -630,24 +632,24 @@ function showLoadingGate() {
 function showGuestGate() {
   $('aiPlanBadge').hidden = true;
   showGate('✨', 'Create your CV without an account',
-    'You can complete the AI CV interview up to 5 times and download free A4 PDFs without signing in. Each free PDF includes a CVNova watermark. You can also create unlimited CVs without AI in the builder. Create an account later to access more features.',
-    '<a class="btn btn-primary" href="builder">Create CV without AI</a><a class="btn btn-secondary" href="login?next=ai-cv">Sign in</a>');
+    'You can build up to 5 CVs and download free A4 PDFs without signing in. Each free PDF includes a CVNova watermark. You can also create unlimited CVs in the builder. Create an account later to access more features.',
+    '<a class="btn btn-primary" href="builder">Open the builder</a><a class="btn btn-secondary" href="login?next=ai-cv">Sign in</a>');
 }
 function showUnavailableGate() {
-  showGate('⚙️', 'AI CV Maker is not switched on yet',
+  showGate('⚙️', 'CV Maker is not switched on yet',
     'An admin needs to run <code>supabase/ai-cv.sql</code> and deploy the <code>cv-ai</code> Edge Function once. After that, refresh this page.',
     retryBtn);
 }
 function showLimitGate(status = {}) {
   const used = Number(status.used ?? (aiStatus && aiStatus.used)) || 0;
   if (status.guest || (aiStatus && aiStatus.guest)) {
-    showGate('🔒', 'Your 5 free guest AI CVs are used',
-      'This browser has used its 5 free AI CVs. You can still create unlimited CVs for free without AI in the builder. The free PDF has a CVNova watermark. Create a free account to keep your CVs and get more AI help.',
-      '<a class="btn btn-primary" href="builder">Create CV without AI</a><a class="btn btn-secondary" href="register?next=ai-cv">Create free account</a><a class="btn btn-secondary" href="login?next=ai-cv">Sign in</a>');
+    showGate('🔒', 'Your 5 free guest CVs are used',
+      'This browser has used its 5 free CVs. You can still create unlimited CVs for free in the builder. The free PDF has a CVNova watermark. Create a free account to keep your CVs and get more free CVs.',
+      '<a class="btn btn-primary" href="builder">Open the builder</a><a class="btn btn-secondary" href="register?next=ai-cv">Create free account</a><a class="btn btn-secondary" href="login?next=ai-cv">Sign in</a>');
     return;
   }
-  showGate('🔒', 'Your free AI CV is used',
-    `The free plan includes <strong>1 AI CV</strong>${used ? ` (used ${used}/1)` : ''}. Upgrade to Premium to create unlimited AI CVs and download clean PDFs without the CVNova watermark.`,
+  showGate('🔒', 'Your free CV is used',
+    `The free plan includes <strong>1 free CV</strong>${used ? ` (used ${used}/1)` : ''}. Upgrade to Premium to create unlimited CVs and download clean PDFs without the CVNova watermark.`,
     '<a class="btn btn-primary" href="pricing">See Premium plans</a>' + retryBtn,
     'Already paid? Premium turns on after the admin approves your payment.');
 }
@@ -656,8 +658,8 @@ function showBlockedGate(status) {
   const blocked = !status || status.status !== 'restricted' && status.error !== 'restricted';
   const title = blocked ? 'Account blocked' : 'Account restricted';
   const text = blocked
-    ? `Your account is blocked${until ? ` until <strong>${esc(until)}</strong>` : ''}. AI CV Maker is not available for this account.`
-    : 'Your account is restricted. AI CV Maker is not available for this account.';
+    ? `Your account is blocked${until ? ` until <strong>${esc(until)}</strong>` : ''}. CV Maker is not available for this account.`
+    : 'Your account is restricted. CV Maker is not available for this account.';
   const note = status && status.reason ? `Reason: ${esc(status.reason)}` : '';
   showGate('⛔', title, text, '<a class="btn btn-primary btn-sm" href="dashboard">Go to dashboard</a>', note);
 }
@@ -673,17 +675,17 @@ function updatePlanBadge() {
   host.hidden = false;
   if (aiStatus.premium_active) {
     const label = aiStatus.is_admin ? 'Admin access' : 'Premium plan';
-    host.innerHTML = `<span class="aic-plan-tag premium">⭐ ${esc(label)}</span><span>Unlimited AI CVs · clean PDF (no watermark)</span>`;
+    host.innerHTML = `<span class="aic-plan-tag premium">⭐ ${esc(label)}</span><span>Unlimited CVs · clean PDF (no watermark)</span>`;
     return;
   }
   const used = Number(aiStatus.used) || 0;
   const left = Math.max(0, 1 - used);
   if (aiStatus.guest) {
     const guestLeft = Math.max(0, GUEST_AI_CV_LIMIT - used);
-    host.innerHTML = `<span class="aic-plan-tag free">Guest</span><span>${guestLeft > 0 ? `${guestLeft} of ${GUEST_AI_CV_LIMIT} AI CVs left` : `${GUEST_AI_CV_LIMIT} AI CVs used`} · watermark PDF</span>${guestLeft > 0 ? '' : '<a href="builder">Create CV without AI →</a>'}`;
+    host.innerHTML = `<span class="aic-plan-tag free">Guest</span><span>${guestLeft > 0 ? `${guestLeft} of ${GUEST_AI_CV_LIMIT} CVs left` : `${GUEST_AI_CV_LIMIT} CVs used`} · watermark PDF</span>${guestLeft > 0 ? '' : '<a href="builder">Open the builder →</a>'}`;
     return;
   }
-  host.innerHTML = `<span class="aic-plan-tag free">Free plan</span><span>${left > 0 ? '1 AI CV left' : 'AI CV used (1/1)'} · PDF has watermark</span>${left > 0 ? '' : '<a href="pricing">Upgrade to Premium →</a>'}`;
+  host.innerHTML = `<span class="aic-plan-tag free">Free plan</span><span>${left > 0 ? '1 CV left' : 'CV used (1/1)'} · PDF has watermark</span>${left > 0 ? '' : '<a href="pricing">Upgrade to Premium →</a>'}`;
 }
 
 /* ============================================================

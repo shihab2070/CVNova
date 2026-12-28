@@ -1,7 +1,7 @@
 // js/cv-autobuild.js
-// CVNova — builds a complete CV from the AI CV Maker answers in plain JS.
+// CVNova — builds a complete CV from the CV Maker answers in plain JS.
 // No AI call is needed: the browser creates the CV from the user's answers.
-// The result uses the same shape the AI CV Maker already renders and saves.
+// The result uses the same shape the CV Maker already renders and saves.
 
 const SKIP_RE = /^(নেই|নাই|কিছু নেই|আছে না|না|no|none|n\/a|na|skip|nothing|nil|-|—)$/i;
 

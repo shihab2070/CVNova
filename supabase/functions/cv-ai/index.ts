@@ -270,6 +270,15 @@ Deno.serve(async (req: Request) => {
         message: 'AI is only used for writing help. CVs are built without AI.',
       }, 400);
     }
+    // Only long-text answers get AI writing help.
+    const POLISH_FIELDS = new Set(['summary', 'duties', 'outcome', 'desc']);
+    if (!POLISH_FIELDS.has(String(body.step || ''))) {
+      return json({
+        ok: false,
+        error: 'unsupported_field',
+        message: 'AI writing help is only for long answers.',
+      }, 400);
+    }
 
     // Check account status before spending AI tokens.
     const status = await rpc('get_my_ai_cv_status', token);

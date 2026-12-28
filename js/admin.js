@@ -551,7 +551,7 @@ function renderUsers() {
   if (usageHelp) {
     usageHelp.hidden = !aiCvUsageSetupMissing && !aiCvUsageError;
     usageHelp.textContent = aiCvUsageSetupMissing
-      ? 'AI CV usage is not set up. Run supabase/ai-cv.sql in the Supabase SQL Editor to show it here.'
+      ? 'CV usage is not set up. Run supabase/ai-cv.sql in the Supabase SQL Editor to show it here.'
       : (aiCvUsageError || '');
   }
 
@@ -581,10 +581,10 @@ function renderUsers() {
     const freeLine = extraBits.length
       ? `<div class="ar-meta">${esc(extraBits.join(' · '))}</div>` : '';
     const premPill = premActive ? pill('approved', '⭐ Premium') : '';
-    const aiLimitPill = aiLimitUsed ? pill('pending', 'AI CV limit used') : '';
+    const aiLimitPill = aiLimitUsed ? pill('pending', 'CV limit used') : '';
     const aiLine = aiCvUsageReady
-      ? `<div class="ar-meta"><strong>AI CV used: ${aiUsed}</strong>${premActive ? ' · Premium (unlimited)' : aiLimitUsed ? ' · Free limit used (1 / 1)' : ' · Free limit available (0 / 1)'}</div>`
-      : '<div class="ar-meta"><strong>AI CV used: —</strong></div>';
+      ? `<div class="ar-meta"><strong>CV used: ${aiUsed}</strong>${premActive ? ' · Premium (unlimited)' : aiLimitUsed ? ' · Free limit used (1 / 1)' : ' · Free limit available (0 / 1)'}</div>`
+      : '<div class="ar-meta"><strong>CV used: —</strong></div>';
     const ipInfo = activityText(activityFor(u.user_id, u.email));
     const ipLine = ipInfo ? `<div class="ar-meta ar-ip">${esc(ipInfo)}</div>` : '';
     return `<div class="admin-row" data-user-id="${esc(u.user_id)}">
@@ -2231,7 +2231,7 @@ async function loadAll({ silent = false } = {}) {
     aiCvUsage = ac || [];
     aiCvUsageReady = ac !== null;
     aiCvUsageSetupMissing = ac === null && isMissingFunction(aiCvErr);
-    aiCvUsageError = (ac === null && !aiCvUsageSetupMissing) ? 'Could not load AI CV usage. ' + adminError(aiCvErr) : '';
+    aiCvUsageError = (ac === null && !aiCvUsageSetupMissing) ? 'Could not load CV usage. ' + adminError(aiCvErr) : '';
     requests = r;
     logins = l || [];
     loginsSetupMissing = l === null && isMissingFunction(loginErr);
