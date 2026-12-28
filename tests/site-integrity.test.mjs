@@ -206,9 +206,10 @@ test('Admin panel can clear Users, Logins, Accounts and Traffic one by one or al
   for (const fn of ['adminDeleteUser', 'adminClearUsers', 'adminDeleteVisit', 'adminClearVisits']) {
     assert.match(access, new RegExp('export async function ' + fn + '\\('));
   }
-  for (const fn of ['admin_delete_user', 'admin_clear_users', 'admin_delete_visit', 'admin_clear_visits']) {
+  for (const fn of ['admin_delete_user', 'admin_clear_users', 'admin_delete_visit', 'admin_clear_visits', 'admin_delete_log', 'admin_clear_logs']) {
     assert.match(sql, new RegExp('function public\\.' + fn + '\\('));
   }
+  assert.doesNotMatch(sql, /delete from (?![^;\n]*\bwhere\b)[^;\n]*;/i, 'every DELETE must have a WHERE clause');
   assert.match(adminScript, /isProtectedAccount/);
   assert.doesNotMatch(sql, /insert into public\.admin_logs/);
 });

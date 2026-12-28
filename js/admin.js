@@ -1703,7 +1703,7 @@ function renderLogs() {
 
 function logCleanupHint(err) {
   if (isMissingFunction(err)) {
-    return 'Log cleanup is not set up yet. Run supabase/log-cleanup.sql in Supabase SQL Editor, then refresh this page.';
+    return 'Log cleanup is not set up yet. Run supabase/admin-cleanup.sql in Supabase SQL Editor, then refresh this page.';
   }
   return adminError(err);
 }
