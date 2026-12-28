@@ -19,8 +19,9 @@
 -- Every DELETE has a WHERE clause, because Supabase blocks a DELETE without
 -- one ("DELETE requires a WHERE clause"). That was why Clear all logs failed.
 --
--- The owner account (mdshihabshak62@gmail.com) and your own account can never
--- be deleted. These cleanup actions are not written to the activity log.
+-- The owner accounts (mdshihabshak62@gmail.com, mdshihabshak5@gmail.com) and
+-- your own account can never be deleted. These cleanup actions are not written
+-- to the activity log.
 -- ============================================================
 
 create or replace function public.admin_delete_user(p_user_id uuid)
@@ -45,7 +46,7 @@ begin
   if p_user_id = auth.uid() then
     raise exception 'You cannot delete your own account';
   end if;
-  if v_email = 'mdshihabshak62@gmail.com' then
+  if v_email in ('mdshihabshak62@gmail.com', 'mdshihabshak5@gmail.com') then
     raise exception 'The owner account cannot be deleted';
   end if;
 
@@ -71,7 +72,7 @@ begin
 
   delete from auth.users u
    where u.id is distinct from auth.uid()
-     and lower(coalesce(u.email, '')) <> 'mdshihabshak62@gmail.com';
+     and lower(coalesce(u.email, '')) not in ('mdshihabshak62@gmail.com', 'mdshihabshak5@gmail.com');
   get diagnostics v_count = row_count;
 
   return jsonb_build_object('ok', true, 'deleted', v_count);

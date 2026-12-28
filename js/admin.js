@@ -27,7 +27,7 @@ const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({
 }[c]));
 
 // The owner account and the signed-in admin can never be deleted.
-const OWNER_EMAILS = ['mdshihabshak62@gmail.com'];
+const OWNER_EMAILS = ['mdshihabshak62@gmail.com', 'mdshihabshak5@gmail.com'];
 function isProtectedAccount(userId, email) {
   const myId = me && (me.id || me.user_id);
   if (myId && String(userId) === String(myId)) return true;
@@ -113,19 +113,14 @@ async function deleteAccount(userId, email) {
 async function clearAllAccounts(btn) {
   const n = users.length;
   if (!n) { toast('There are no accounts to delete.'); return; }
-  if (!window.confirm('Delete all ' + n + ' accounts? The owner account and your own account are kept. This cannot be undone.')) return;
+  if (!window.confirm('Delete all ' + n + ' accounts? The owner accounts and your own account are kept. This cannot be undone.')) return;
   const label = btn.textContent;
   btn.disabled = true;
   btn.textContent = 'Deleting…';
   try {
-    let deleted = 0;
-    try {
-      const res = await adminClearUsers();
-      deleted = Number(res && res.deleted) || 0;
-    } catch (err) {
-      if (!isNoWhereError(err)) throw err;
-      deleted = await deleteAccountRows(users);
-    }
+    // Delete one by one so the owner accounts and your own account are always
+    // skipped, even if the database Clear all function is still the old one.
+    const deleted = await deleteAccountRows(users);
     toast('Accounts deleted: ' + deleted + '.');
     await loadAll({ silent: true });
   } catch (err) {
@@ -2299,7 +2294,7 @@ async function boot() {
     return;
   }
 
-  const OWNER_EMAILS = ['mdshihabshak62@gmail.com'];
+  const OWNER_EMAILS = ['mdshihabshak62@gmail.com', 'mdshihabshak5@gmail.com'];
   const myEmail = String((me && me.email) || (access && access.email) || '').trim().toLowerCase();
   const ownerAdmin = OWNER_EMAILS.includes(myEmail);
   if (!ownerAdmin && (!access || !access.is_admin)) {
