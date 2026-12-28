@@ -211,5 +211,8 @@ test('Admin panel can clear Users, Logins, Accounts and Traffic one by one or al
   }
   assert.doesNotMatch(sql, /delete from (?![^;\n]*\bwhere\b)[^;\n]*;/i, 'every DELETE must have a WHERE clause');
   assert.match(adminScript, /isProtectedAccount/);
+  assert.match(adminScript, /deleteLogRows\(logs\)/, 'Clear all logs should fall back to one-row deletes');
+  assert.match(adminScript, /deleteVisitRows\(visits\)/, 'Delete all visits should fall back to one-row deletes');
+  assert.match(adminScript, /deleteAccountRows\(users\)/, 'Delete all accounts should fall back to one-row deletes');
   assert.doesNotMatch(sql, /insert into public\.admin_logs/);
 });

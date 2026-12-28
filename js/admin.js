@@ -44,6 +44,60 @@ function cleanupHint(err) {
   return adminError(err);
 }
 
+// Older SQL versions of the Clear all functions do not have a WHERE clause, so
+// Supabase rejects them ("DELETE requires a WHERE clause"). In that case the
+// panel falls back to deleting each row with the one-row function.
+function isNoWhereError(err) {
+  const raw = String((err && (err.message || err.details || err.hint)) || err);
+  return /requires a WHERE clause/i.test(raw) || isMissingFunction(err);
+}
+
+async function deleteAccountRows(list) {
+  let done = 0;
+  let lastErr = null;
+  for (const u of list) {
+    if (!u || isProtectedAccount(u.user_id, u.email)) continue;
+    try {
+      await adminDeleteUser(u.user_id);
+      done += 1;
+    } catch (err) {
+      lastErr = err;
+    }
+  }
+  if (lastErr) throw lastErr;
+  return done;
+}
+
+async function deleteVisitRows(list) {
+  let done = 0;
+  let lastErr = null;
+  for (const v of list) {
+    try {
+      await adminDeleteVisit(v.id);
+      done += 1;
+    } catch (err) {
+      lastErr = err;
+    }
+  }
+  if (lastErr) throw lastErr;
+  return done;
+}
+
+async function deleteLogRows(list) {
+  let done = 0;
+  let lastErr = null;
+  for (const l of list) {
+    try {
+      await adminDeleteLog(l.id);
+      done += 1;
+    } catch (err) {
+      lastErr = err;
+    }
+  }
+  if (lastErr) throw lastErr;
+  return done;
+}
+
 async function deleteAccount(userId, email) {
   const label = email || 'this account';
   if (!window.confirm('Delete the account ' + label + '? Its login, account record and download requests are removed for good. This cannot be undone.')) return;
@@ -64,8 +118,15 @@ async function clearAllAccounts(btn) {
   btn.disabled = true;
   btn.textContent = 'Deleting…';
   try {
-    const res = await adminClearUsers();
-    toast('Accounts deleted: ' + (Number(res && res.deleted) || 0) + '.');
+    let deleted = 0;
+    try {
+      const res = await adminClearUsers();
+      deleted = Number(res && res.deleted) || 0;
+    } catch (err) {
+      if (!isNoWhereError(err)) throw err;
+      deleted = await deleteAccountRows(users);
+    }
+    toast('Accounts deleted: ' + deleted + '.');
     await loadAll({ silent: true });
   } catch (err) {
     toast(cleanupHint(err), 'error');
@@ -93,8 +154,15 @@ async function clearTraffic(btn) {
   btn.disabled = true;
   btn.textContent = 'Deleting…';
   try {
-    const res = await adminClearVisits();
-    toast('Visits deleted: ' + (Number(res && res.deleted) || 0) + '.');
+    let deleted = 0;
+    try {
+      const res = await adminClearVisits();
+      deleted = Number(res && res.deleted) || 0;
+    } catch (err) {
+      if (!isNoWhereError(err)) throw err;
+      deleted = await deleteVisitRows(visits);
+    }
+    toast('Visits deleted: ' + deleted + '.');
     await loadAll({ silent: true });
   } catch (err) {
     toast(cleanupHint(err), 'error');
@@ -1733,10 +1801,18 @@ $('logClearBtn').addEventListener('click', async () => {
   btn.disabled = true;
   btn.textContent = 'Clearing…';
   try {
-    await adminClearLogs();
-    logs = [];
+    let deleted = 0;
+    try {
+      const res = await adminClearLogs();
+      deleted = Number(res && res.deleted) || 0;
+      logs = [];
+    } catch (err) {
+      if (!isNoWhereError(err)) throw err;
+      deleted = await deleteLogRows(logs);
+      logs = [];
+    }
     renderLogs();
-    toast('All activity logs cleared.');
+    toast('Activity logs cleared: ' + deleted + '.');
   } catch (err) {
     toast(logCleanupHint(err), 'error');
   } finally {
