@@ -560,7 +560,7 @@ function normalizeAnswer(item, raw) {
     case 'phone': {
       const v = toEnDigits(raw);
       if ((v.match(/\d/g) || []).length < 6) return { ok: false, message: tx('badPhone') };
-      return { ok: true, value: v };
+      return { ok: true, value: convertDigits(v, chatLang) };
     }
     case 'title':
       if (/^(student|ছাত্র|ছাত্রী|শিক্ষার্থী|শিক্ষার্থিনী)$/i.test(raw.trim())) return { ok: true, value: pick(L('শিক্ষার্থী', 'Student')) };

@@ -217,6 +217,7 @@ function archetypeBannerBD(state, d, template) {
           ${p.location ? `${L('address')}: ${esc(p.location)}` : ''}
           ${p.linkedin ? `<br>${L('linkedin')}: ${esc(p.linkedin)}` : ''}
           ${p.github ? `<br>${L('github')}: ${esc(p.github)}` : ''}
+          ${p.website ? `<br>${L('website')}: ${esc(p.website)}` : ''}
           ${p.facebook ? `<br>${L('facebook')}: ${esc(p.facebook)}` : ''}
         </div>
       </div>
@@ -329,8 +330,8 @@ function archetypeTimeline(state, d, template) {
           <div class="cv-tl-dot"></div>
           <div class="cv-tl-date">${esc(it.dates || '')}</div>
           <div class="cv-tl-body">
-            <strong>${esc(it.role || it.degree || it.name || it.title || '')}</strong>
-            <div class="cv-tl-sub">${esc(it.company || it.school || it.organization || it.subtitle || '')}${it.location ? ` · ${esc(it.location)}` : ''}</div>
+            <strong>${esc(sec.type === 'projects' ? (it.name || it.role || '') : (it.role || it.degree || it.name || it.title || ''))}</strong>
+            <div class="cv-tl-sub">${esc(sec.type === 'projects' ? (it.role || '') : (it.company || it.school || it.organization || it.subtitle || ''))}${it.location ? ` · ${esc(it.location)}` : ''}</div>
             ${it.bullets ? bullets(it.bullets) : ''}
             ${it.details ? `<div class="cv-sub">${esc(it.details)}</div>` : ''}
             ${it.description ? `<p class="cv-desc">${esc(it.description)}</p>` : ''}
@@ -349,6 +350,7 @@ function archetypeTimeline(state, d, template) {
         ${p.location ? `<div>📍 ${esc(p.location)}</div>` : ''}
         ${p.linkedin ? `<div>🔗 ${esc(p.linkedin)}</div>` : ''}
         ${p.github ? `<div>💻 ${esc(p.github)}</div>` : ''}
+        ${p.website ? `<div>🌐 ${esc(p.website)}</div>` : ''}
         ${p.facebook ? `<div>📘 ${esc(p.facebook)}</div>` : ''}
       </div>
       ${side.map(s => s.type === 'skills'
@@ -429,6 +431,7 @@ function archetypeBannerSplit(state, d, template) {
             ${p.location ? `<div>📍 ${esc(p.location)}</div>` : ''}
             ${p.linkedin ? `<div>🔗 ${esc(p.linkedin)}</div>` : ''}
             ${p.github ? `<div>💻 ${esc(p.github)}</div>` : ''}
+            ${p.website ? `<div>🌐 ${esc(p.website)}</div>` : ''}
             ${p.facebook ? `<div>📘 ${esc(p.facebook)}</div>` : ''}
           </div>
         </section>
