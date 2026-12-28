@@ -620,30 +620,6 @@ body.fc-guided .builder-topbar,body.fc-guided .builder-layout,body.fc-guided .co
     setTimeout(function () { if (card.parentNode) card.remove(); }, 20000);
   }
 
-  /* ---------------- invite on other pages ---------------- */
-
-  function invite() {
-    if (done() || hasOwnCV() || document.getElementById('fcInvite')) return;
-    addCss();
-    var box = document.createElement('div');
-    box.className = 'fc-invite';
-    box.id = 'fcInvite';
-    box.setAttribute('role', 'status');
-    box.innerHTML =
-      '<div class="fc-iv-text"><strong>' + 'New here? Build your first CV' + '</strong>' +
-      '<small>' + 'Step by step, simple questions. Free PDF in about 5 minutes.' + '</small></div>' +
-      '<button type="button" class="fc-btn primary" id="fcStart">' + 'Start' + '</button>' +
-      '<button type="button" class="fc-btn link" id="fcNo">' + 'Not now' + '</button>';
-    document.body.appendChild(box);
-    box.querySelector('#fcStart').addEventListener('click', function () {
-      location.href = 'builder?firstcv=1';
-    });
-    box.querySelector('#fcNo').addEventListener('click', function () {
-      markDone();
-      box.remove();
-    });
-  }
-
   /* ---------------- boot ---------------- */
 
   function builderReady(cb) {
@@ -656,12 +632,10 @@ body.fc-guided .builder-topbar,body.fc-guided .builder-layout,body.fc-guided .co
   }
 
   function boot() {
+    // The first-CV invite banner is removed for good.
+    // Outside the builder this script now does nothing.
+    if (!isBuilder) return;
     addCss();
-    if (!isBuilder) {
-      if (done() || hasOwnCV()) return;
-      setTimeout(invite, 2200);
-      return;
-    }
     if (done() && !wantGuide) return;
     if (!wantGuide && hasOwnCV()) return;
     if (!wantGuide && done()) return;

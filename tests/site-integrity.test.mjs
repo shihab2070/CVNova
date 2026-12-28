@@ -146,6 +146,14 @@ test('Builder has no gallery-sharing checkbox and CV Gallery sync is restored', 
 });
 
 
+test('the first-CV invite banner is removed from every page', () => {
+  const firstCv = readFileSync(path.join(root, 'js', 'first-cv.js'), 'utf8');
+  assert.doesNotMatch(firstCv, /fcInvite|fcStart|function invite\(/);
+  assert.doesNotMatch(firstCv, /New here\? Build your first CV/);
+  assert.doesNotMatch(firstCv, /setTimeout\(invite/);
+  assert.match(firstCv, /if \(!isBuilder\) return;/);
+});
+
 test('AI CV Maker supports a guest trial with a watermarked PDF and signup returns to AI CV Maker', () => {
   const aiScript = readFileSync(path.join(root, 'js', 'ai-cv.js'), 'utf8');
   const registerPage = readFileSync(path.join(root, 'register.html'), 'utf8');
