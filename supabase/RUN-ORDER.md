@@ -34,6 +34,7 @@ run `setup.sql` and skip straight to step 2 below.
 |---|------|-----------------|
 | 16 | `supabase/photo-vault.sql` | Private storage bucket `cv-photos`, its access rules, the `cv_photo_vault` table and three functions: save, admin list, admin delete. Turns on the **Photo vault** tab. |
 | 17 | `supabase/log-cleanup.sql` | `admin_delete_log(id)` and `admin_clear_logs()`. Turns on the **Delete** button and **Clear all logs** in the **Activity logs** tab. |
+| 18 | `supabase/admin-cleanup.sql` | `admin_delete_user`, `admin_clear_users`, `admin_delete_visit`, `admin_clear_visits`. Turns on **Delete** on each row and **Delete all** in the **Users**, **Logins**, **Accounts** and **Traffic** tabs. |
 
 ## 3. Photo vault permission fix
 

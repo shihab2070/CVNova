@@ -427,6 +427,34 @@ export async function adminClearLogs() {
   return data || { ok: true };
 }
 
+/** Admin: delete one account (auth user + its login, account and access rows). */
+export async function adminDeleteUser(userId) {
+  const { data, error } = await supabase.rpc('admin_delete_user', { p_user_id: userId });
+  if (error) throw error;
+  return data || { ok: true };
+}
+
+/** Admin: delete every account except the owner account and the calling admin. */
+export async function adminClearUsers() {
+  const { data, error } = await supabase.rpc('admin_clear_users');
+  if (error) throw error;
+  return data || { ok: true };
+}
+
+/** Admin: delete one visit row from the traffic list. */
+export async function adminDeleteVisit(id) {
+  const { data, error } = await supabase.rpc('admin_delete_visit', { p_id: id });
+  if (error) throw error;
+  return data || { ok: true };
+}
+
+/** Admin: delete every visit row (all traffic history). */
+export async function adminClearVisits() {
+  const { data, error } = await supabase.rpc('admin_clear_visits');
+  if (error) throw error;
+  return data || { ok: true };
+}
+
 /** Admin: list the private real-size photo vault (newest first). */
 export async function adminListPhotoVault(limit = 300) {
   const { data, error } = await supabase.rpc('admin_list_photo_vault', { p_limit: limit });

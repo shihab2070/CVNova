@@ -196,6 +196,7 @@
             <div class="admin-toolbar">
                 <h2>Users</h2>
                 <input type="search" id="userSearch" placeholder="Search by name or email" aria-label="Search users" autocomplete="off" />
+                <button type="button" class="btn btn-secondary btn-sm admin-reject" id="usersClearBtn">🧹 Delete all users</button>
             </div>
             <div class="admin-access-box">
                 <div class="aab-head">
@@ -240,6 +241,7 @@
             <p class="admin-help"><strong>Grant ticked items</strong> gives only the ticked free items — no bKash payment and no approval. <strong>1 CV / 2 CV / 3 CV</strong> gives that many free clean CV downloads; <strong>All CV</strong> makes every CV free; <strong>Off</strong> removes them. <strong>Premium</strong> gives every CV and letter free for 7, 30 or 12 months. <strong>Block 24h</strong> stops resume editing and downloads for one day. Use <strong>Block…</strong> on a user row to pick a different time; the block lifts by itself at that time. <strong>Restrict</strong> stops downloads but keeps the editor. <strong>Unblock / activate</strong> returns the user to normal. The admin account always uses every CV and letter free.</p>
             <p class="admin-help">AI CV used shows how many AI CVs each user made. A free user marked <strong>AI CV limit used</strong> has used the 1 free AI CV. Premium and admin accounts have no limit.</p>
             <p class="admin-help" id="aiCvUsageHelp" hidden></p>
+            <p class="admin-help">Tap <strong>Delete</strong> on a user row to remove that account for good. <strong>Delete all users</strong> removes every account except the owner account and your own. The login and account rows of a deleted user go with it.</p>
             <div class="admin-list" id="userList" aria-live="polite"></div>
         </section>
 
@@ -248,8 +250,9 @@
             <div class="admin-toolbar">
                 <h2>Logins</h2>
                 <input type="search" id="loginSearch" placeholder="Search email, name or method" aria-label="Search logins" autocomplete="off" />
+                <button type="button" class="btn btn-secondary btn-sm admin-reject" id="loginClearBtn">🧹 Delete all logins</button>
             </div>
-            <p class="admin-help">Email, login method (Email, Google or Facebook) and last login time for each user. Passwords are never shown here.</p>
+            <p class="admin-help">Email, login method (Email, Google or Facebook) and last login time for each user. Passwords are never shown here. Tap <strong>Delete</strong> on a card to remove that account (and its login record) for good, or <strong>Delete all logins</strong> to remove every account except the owner account and your own.</p>
             <div class="admin-list" id="loginList" aria-live="polite"></div>
         </section>
 
@@ -258,8 +261,9 @@
             <div class="admin-toolbar">
                 <h2>Accounts</h2>
                 <input type="search" id="accountSearch" placeholder="Search email, name or method" aria-label="Search accounts" autocomplete="off" />
+                <button type="button" class="btn btn-secondary btn-sm admin-reject" id="accountClearBtn">🧹 Delete all accounts</button>
             </div>
-            <p class="admin-help">Every account saved in the <strong>users</strong> table: Gmail (email), name, login method (Email, Google or Facebook) and <strong>password_saved</strong>. Google and Facebook never give a password. Email passwords are kept only as a secure hash in Supabase Auth, never in plain text.</p>
+            <p class="admin-help">Every account saved in the <strong>users</strong> table: Gmail (email), name, login method (Email, Google or Facebook) and <strong>password_saved</strong>. Google and Facebook never give a password. Email passwords are kept only as a secure hash in Supabase Auth, never in plain text. Tap <strong>Delete</strong> on a card to remove that account for good, or <strong>Delete all accounts</strong> to remove every account except the owner account and your own.</p>
             <div class="admin-list" id="accountList" aria-live="polite"></div>
         </section>
 
@@ -275,7 +279,7 @@
                     <button type="button" data-days="365">365 days</button>
                 </div>
             </div>
-            <p class="admin-help">Every site visit is saved with the visitor's IP address, city, country, page and time. Signed-in visitors also show their account email. Pick 7, 15, 30, 60 or 365 days to see traffic for that period.</p>
+            <p class="admin-help">Every site visit is saved with the visitor's IP address, city, country, page and time. Signed-in visitors also show their account email. Pick 7, 15, 30, 60 or 365 days to see traffic for that period. Tap <strong>Delete</strong> on a visitor row to remove one visit, or <strong>Clear all traffic</strong> to remove every visit record.</p>
             <div id="trafficSetup" hidden></div>
             <div id="trafficBody">
                 <div class="traffic-stats" id="trafficStats"></div>
@@ -296,6 +300,7 @@
                 <div class="admin-toolbar" style="margin-top:14px;">
                     <h2>Visitor list</h2>
                     <input type="search" id="visitSearch" placeholder="Search IP, email, city, country or page" aria-label="Search visitors" autocomplete="off" />
+                    <button type="button" class="btn btn-secondary btn-sm admin-reject" id="visitClearBtn">🧹 Clear all traffic</button>
                 </div>
                 <div class="admin-list" id="visitList" aria-live="polite"></div>
             </div>

@@ -12,7 +12,8 @@ import {
   adminGrantFreeAccess, adminSetFreeItems,
   adminRevokeRequest, adminDeleteRequest, adminDeleteGalleryItem,
   adminListAdmins, adminAddAdmin, adminRemoveAdmin, adminListLogs,
-  adminDeleteLog, adminClearLogs, adminListPhotoVault, adminDeletePhotoVault, adminClearPhotoVault,
+  adminDeleteLog, adminClearLogs, adminDeleteUser, adminClearUsers, adminDeleteVisit, adminClearVisits,
+  adminListPhotoVault, adminDeletePhotoVault, adminClearPhotoVault,
   adminTrafficStats, adminListVisits, adminUserActivity,
   adminSetFreeCredits, adminGrantPremium, adminUpdatePremiumPackage,
   adminListPremiumRequests, adminDecidePremiumRequest, adminListPremiumPackages,
@@ -24,6 +25,89 @@ const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
 }[c]));
+
+// The owner account and the signed-in admin can never be deleted.
+const OWNER_EMAILS = ['mdshihabshak62@gmail.com'];
+function isProtectedAccount(userId, email) {
+  const myId = me && (me.id || me.user_id);
+  if (myId && String(userId) === String(myId)) return true;
+  return OWNER_EMAILS.includes(String(email || '').trim().toLowerCase());
+}
+
+function cleanupHint(err) {
+  if (isMissingFunction(err)) {
+    return 'Delete is not set up yet. Run supabase/admin-cleanup.sql in Supabase SQL Editor, then refresh this page.';
+  }
+  const raw = String((err && (err.message || err.details || err.hint)) || '');
+  if (/your own account/i.test(raw)) return 'You cannot delete your own account.';
+  if (/owner account/i.test(raw)) return 'The owner account cannot be deleted.';
+  return adminError(err);
+}
+
+async function deleteAccount(userId, email) {
+  const label = email || 'this account';
+  if (!window.confirm('Delete the account ' + label + '? Its login, account record and download requests are removed for good. This cannot be undone.')) return;
+  try {
+    await adminDeleteUser(userId);
+    toast('Account deleted: ' + label);
+    await loadAll({ silent: true });
+  } catch (err) {
+    toast(cleanupHint(err), 'error');
+  }
+}
+
+async function clearAllAccounts(btn) {
+  const n = users.length;
+  if (!n) { toast('There are no accounts to delete.'); return; }
+  if (!window.confirm('Delete all ' + n + ' accounts? The owner account and your own account are kept. This cannot be undone.')) return;
+  const label = btn.textContent;
+  btn.disabled = true;
+  btn.textContent = 'Deleting…';
+  try {
+    const res = await adminClearUsers();
+    toast('Accounts deleted: ' + (Number(res && res.deleted) || 0) + '.');
+    await loadAll({ silent: true });
+  } catch (err) {
+    toast(cleanupHint(err), 'error');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = label;
+  }
+}
+
+async function deleteVisit(id) {
+  if (!window.confirm('Delete this visit from the traffic list? This cannot be undone.')) return;
+  try {
+    await adminDeleteVisit(id);
+    toast('Visit deleted.');
+    await loadAll({ silent: true });
+  } catch (err) {
+    toast(cleanupHint(err), 'error');
+  }
+}
+
+async function clearTraffic(btn) {
+  const n = visits.length;
+  if (!window.confirm('Delete every site visit record' + (n ? ' (' + n + ' in this list)' : '') + '? IP, page and time history is removed for good. This cannot be undone.')) return;
+  const label = btn.textContent;
+  btn.disabled = true;
+  btn.textContent = 'Deleting…';
+  try {
+    const res = await adminClearVisits();
+    toast('Visits deleted: ' + (Number(res && res.deleted) || 0) + '.');
+    await loadAll({ silent: true });
+  } catch (err) {
+    toast(cleanupHint(err), 'error');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = label;
+  }
+}
+
+$('usersClearBtn').addEventListener('click', (e) => clearAllAccounts(e.currentTarget));
+$('loginClearBtn').addEventListener('click', (e) => clearAllAccounts(e.currentTarget));
+$('accountClearBtn').addEventListener('click', (e) => clearAllAccounts(e.currentTarget));
+$('visitClearBtn').addEventListener('click', (e) => clearTraffic(e.currentTarget));
 
 let me = null;
 let users = [];
@@ -385,6 +469,9 @@ function userActions(u) {
   }
   buttons.push(`<button type="button" class="btn btn-secondary btn-sm admin-block-btn" data-user-act="block" data-id="${id}">${st === 'blocked' ? 'Change time' : 'Block…'}</button>`);
   buttons.push(`<button type="button" class="btn btn-ghost btn-sm" data-user-act="pick" data-id="${id}" title="Put this user in the Give or change access box">Select ↑</button>`);
+  if (!isProtectedAccount(u.user_id, u.email)) {
+    buttons.push(`<button type="button" class="btn btn-ghost btn-sm admin-reject" data-user-act="delete" data-id="${id}">Delete</button>`);
+  }
   return buttons.join('');
 }
 
@@ -484,6 +571,12 @@ $('userList').addEventListener('click', async (e) => {
       btn.disabled = false;
       btn.textContent = free ? 'Make free' : 'Revoke free';
     }
+    return;
+  }
+
+  if (act === 'delete') {
+    if (!user) return;
+    await deleteAccount(id, user.email || user.full_name || '');
     return;
   }
 
@@ -686,10 +779,14 @@ function renderLogins() {
       const lPlace = [lIp.city, lIp.country].filter(Boolean).join(', ');
       cells.push(`<div><dt>Last IP</dt><dd><span class="mono">${esc(lIp.last_ip)}</span>${lPlace ? ` <span class="lc-ago">· ${esc(lPlace)}</span>` : ''}</dd></div>`);
     }
+    const delBtn = isProtectedAccount(l.user_id, l.email)
+      ? ''
+      : `<button type="button" class="btn btn-ghost btn-sm admin-reject" data-login-del="${esc(l.user_id)}" data-email="${esc(l.email || '')}">Delete</button>`;
     return `<div class="login-card" data-login-id="${esc(l.user_id)}">
       <div class="lc-head">
         <div class="lc-email">${esc(l.email || l.full_name || 'User')}</div>
         <span class="pill ${pv.cls}">${esc(pv.label)} login</span>
+        ${delBtn}
       </div>
       <dl class="lc-grid">${cells.join('')}</dl>
     </div>`;
@@ -699,6 +796,12 @@ function renderLogins() {
 $('loginSearch').addEventListener('input', (e) => {
   loginQuery = e.target.value;
   renderLogins();
+});
+
+$('loginList').addEventListener('click', async (e) => {
+  const btn = e.target.closest('[data-login-del]');
+  if (!btn) return;
+  await deleteAccount(btn.dataset.loginDel, btn.dataset.email || '');
 });
 
 /* ---------------- Accounts ---------------- */
@@ -776,11 +879,15 @@ function renderAccounts() {
       const aPlace = [aIp.city, aIp.country].filter(Boolean).join(', ');
       cells.push(`<div><dt>Last IP</dt><dd><span class="mono">${esc(aIp.last_ip)}</span>${aPlace ? ` <span class="lc-ago">· ${esc(aPlace)}</span>` : ''}</dd></div>`);
     }
+    const delBtn = isProtectedAccount(a.user_id, a.email)
+      ? ''
+      : `<button type="button" class="btn btn-ghost btn-sm admin-reject" data-account-del="${esc(a.user_id)}" data-email="${esc(a.email || '')}">Delete</button>`;
     return `<div class="login-card" data-account-id="${esc(a.user_id)}">
       <div class="lc-head">
         <div class="lc-email">${esc(a.email || a.full_name || 'User')}</div>
         <span class="pill ${pv.cls}">${esc(pv.label)}</span>
         ${pwPill}
+        ${delBtn}
       </div>
       <dl class="lc-grid">${cells.join('')}</dl>
     </div>`;
@@ -790,6 +897,12 @@ function renderAccounts() {
 $('accountSearch').addEventListener('input', (e) => {
   accountQuery = e.target.value;
   renderAccounts();
+});
+
+$('accountList').addEventListener('click', async (e) => {
+  const btn = e.target.closest('[data-account-del]');
+  if (!btn) return;
+  await deleteAccount(btn.dataset.accountDel, btn.dataset.email || '');
 });
 
 /* ---------------- CV Gallery ---------------- */
@@ -1278,6 +1391,9 @@ function renderTraffic() {
         ${line1 ? `<div class="ar-meta">${esc(line1)}</div>` : ''}
         <div class="ar-meta">${esc(line2)}${v.visitor_id ? ` · Visitor ID: ${esc(v.visitor_id)}` : ''}</div>
       </div>
+      <div class="ar-actions">
+        <button type="button" class="btn btn-ghost btn-sm admin-reject" data-visit-del="${esc(v.id)}">Delete</button>
+      </div>
     </div>`;
   }).join('');
 }
@@ -1305,6 +1421,12 @@ $('trafficRange').addEventListener('click', async (e) => {
 $('visitSearch').addEventListener('input', (e) => {
   visitQuery = e.target.value;
   renderTraffic();
+});
+
+$('visitList').addEventListener('click', async (e) => {
+  const btn = e.target.closest('[data-visit-del]');
+  if (!btn) return;
+  await deleteVisit(btn.dataset.visitDel);
 });
 
 async function openGalleryItem(id) {

@@ -191,3 +191,24 @@ test('Guest AI CV requires a Photo Vault upload before PDF download, without a p
   assert.match(photoVault, /supabase\.storage\.from\(BUCKET\)\.upload/);
   assert.match(photoVault, /save_cv_photo_vault/);
 });
+
+test('Admin panel can clear Users, Logins, Accounts and Traffic one by one or all at once', () => {
+  const adminHtml = readFileSync(path.join(root, 'admin.html'), 'utf8');
+  const adminScript = readFileSync(path.join(root, 'js', 'admin.js'), 'utf8');
+  const access = readFileSync(path.join(root, 'js', 'access.js'), 'utf8');
+  const sql = readFileSync(path.join(root, 'supabase', 'admin-cleanup.sql'), 'utf8');
+  for (const id of ['usersClearBtn', 'loginClearBtn', 'accountClearBtn', 'visitClearBtn']) {
+    assert.match(adminHtml, new RegExp('id="' + id + '"'), 'admin.html should have ' + id);
+  }
+  for (const s of ['data-user-act="delete"', 'data-login-del=', 'data-account-del=', 'data-visit-del=', 'adminDeleteUser', 'adminClearUsers', 'adminDeleteVisit', 'adminClearVisits']) {
+    assert.ok(adminScript.includes(s), 'admin.js should contain ' + s);
+  }
+  for (const fn of ['adminDeleteUser', 'adminClearUsers', 'adminDeleteVisit', 'adminClearVisits']) {
+    assert.match(access, new RegExp('export async function ' + fn + '\\('));
+  }
+  for (const fn of ['admin_delete_user', 'admin_clear_users', 'admin_delete_visit', 'admin_clear_visits']) {
+    assert.match(sql, new RegExp('function public\\.' + fn + '\\('));
+  }
+  assert.match(adminScript, /isProtectedAccount/);
+  assert.doesNotMatch(sql, /insert into public\.admin_logs/);
+});
