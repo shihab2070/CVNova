@@ -959,7 +959,7 @@ function showCreatePrompt() {
 }
 
 /* ============================================================
-   Generate with AI
+   Create CV with plain browser functions (no AI call, no AI key cost)
    ============================================================ */
 async function callAi(payload, timeoutMs = 90000) {
   let session = null;
@@ -1002,7 +1002,7 @@ async function callAi(payload, timeoutMs = 90000) {
   if (!res.ok || !data || data.ok === false) {
     let code = (data && data.error) || (res.status === 401 ? 'not_signed_in' : 'ai_failed');
     if (res.status === 404 || res.status === 501 || /not found|requested function/i.test(text)) code = 'unavailable';
-    const err = new Error((data && data.message) || 'AI could not create the CV. Please try again.');
+    const err = new Error((data && data.message) || 'AI could not fix the text. Please try again.');
     err.code = code;
     err.status = res.status;
     err.data = data || {};
@@ -1035,8 +1035,9 @@ async function createCvNow() {
   typingEl = addTyping(tx('creating'));
 
   try {
-    // Signed-in users are counted by the server. Guest CV creation is a local,
-    // one-time trial because the CV is assembled in the browser without an AI API call.
+    // The CV is assembled in the browser by plain functions (no AI API call).
+    // Signed-in users only get the free-plan count from the server; guests use
+    // the local 5-CV count.
     let usage;
     if (aiStatus && aiStatus.guest) {
       const used = guestCvUsed();
@@ -1102,6 +1103,7 @@ async function createCvNow() {
 
 /* ============================================================
    AI help: rewrite a messy answer in clean words
+   AI is only used for this writing help. CV creation uses plain functions.
    ============================================================ */
 async function polishInput() {
   const input = $('aiInput');
