@@ -185,6 +185,7 @@ test('Guest AI CV requires a Photo Vault upload before PDF download, without a p
   assert.doesNotMatch(aiScript, /confirmPhotoVaultUpload|window\.confirm\(/);
   assert.doesNotMatch(aiPage, /after your consent|After your consent/);
   assert.match(aiScript, /const saved = await archivePhoto\(file\)/);
+  assert.doesNotMatch(aiScript, /photoSavedToast/);
   assert.match(aiScript, /if \(!cvState\.personal \|\| !cvState\.personal\.photo\)/);
   assert.match(aiScript, /btn\.disabled = !currentTemplate \|\| !cvState \|\| !\(cvState\.personal && cvState\.personal\.photo\)/);
   assert.match(photoVault, /supabase\.storage\.from\(BUCKET\)\.upload/);

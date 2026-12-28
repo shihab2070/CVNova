@@ -42,7 +42,6 @@ const T = {
     createPromptShort: 'Create CV চাপুন',
     photoBtn: '📷 Upload photo',
     photoAdded: '📷 ছবি যোগ হয়েছে ✓',
-    photoSavedToast: 'ছবি CV-তে যোগ হয়েছে এবং Admin Panel Photo Vault-এ সংরক্ষিত হয়েছে।',
     photoUseBtn: 'ছবি দিতে 📷 Upload photo চাপুন, অথবা “নেই” লিখে এগিয়ে যান।',
     photoRequired: 'PDF ডাউনলোডের আগে একটি CV ছবি যোগ করুন।',
     photoBad: 'একটি ছবি ফাইল বেছে নিন।',
@@ -78,7 +77,6 @@ const T = {
     createPromptShort: 'Press Create CV',
     photoBtn: '📷 Upload photo',
     photoAdded: '📷 Photo added ✓',
-    photoSavedToast: 'Photo added to your CV and saved in the Admin Panel Photo Vault.',
     photoUseBtn: 'Tap 📷 Upload photo, or type “None” to continue without a photo.',
     photoRequired: 'A photo is required to download your CV. Upload your photo first.',
     photoBad: 'Please choose an image file.',
@@ -1345,7 +1343,6 @@ async function onChatPhotoPicked(ev) {
       toast('Photo Vault upload failed: ' + (saved.error || 'please retry'), 'error');
       return;
     }
-    toast(tx('photoSavedToast'), 'success');
     answers[step.key] = dataUrl;
     answers.photo = dataUrl;
     addMessage('user', tx('photoAdded'));
@@ -1378,7 +1375,6 @@ async function onPhotoPicked(ev) {
     renderPreview();
     updateDlBtn();
     updateDlNote();
-    toast(tx('photoSavedToast'), 'success');
   } catch (err) {
     toast('Could not read that photo. Try another image.', 'error');
   }
