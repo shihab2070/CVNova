@@ -6,8 +6,8 @@
 (function () {
   'use strict';
 
-  var PAGES = ['features', 'pricing', 'about', 'faq', 'companies', 'contact', 'letters', 'privacy', 'terms'];
-  var MAX_LABEL = 16;
+  var PAGES = ['features', 'pricing', 'about', 'faq', 'companies', 'contact', 'privacy', 'terms'];
+  var MAX_LABEL = 24;
 
   function pageName() {
     var last = location.pathname.split('/').pop() || '';

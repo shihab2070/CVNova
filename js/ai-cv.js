@@ -16,7 +16,7 @@ import { buildCvFromAnswers } from './cv-autobuild.js';
 import { archivePhoto } from './photo-vault.js';
 
 const $ = (id) => document.getElementById(id);
-const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }));
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const SIDE_TYPES = new Set(['skills', 'languages', 'certifications', 'interests', 'personal']);
 
 /* ============================================================
@@ -134,7 +134,7 @@ const STEPS = [
     q: { bn: 'আপনার স্থায়ী ঠিকানা কী? CV-তে যোগ করতে চাইলে লিখুন, না চাইলে Skip করুন।', en: 'What is your permanent address? Enter it if you want it on your CV, or skip.' },
     ph: { bn: 'গ্রাম, ডাকঘর, উপজেলা/জেলা', en: 'Village, post office, upazila/district' } },
   { key: 'photo', type: 'photo', label: 'Required photo', icon: '📷', required: true, skipAllowed: false,
-    q: { bn: 'আপনার CV-এর জন্য একটি ছবি Upload করুন। ছবিটি Upload হলে CVNova-এর ব্যক্তিগত Photo Vault-এ সংরক্ষিত হবে এবং অনুমোদিত Admin Admin Panel থেকে Preview ও Download করতে পারবেন। Upload-এর আগে আপনার সম্মতি নেওয়া হবে। ছবি ছাড়া পরবর্তী ধাপে যাওয়া বা PDF Download করা যাবে না।', en: 'Upload a profile photo for your CV. After upload, the original image is stored in CVNova’s private Photo Vault, where authorized admins can preview and download it. We will ask for your consent before upload. A photo is required to continue and download the PDF.' },
+    q: { bn: 'আপনার CV-এর জন্য একটি ছবি Upload করুন। ছবিটি Upload হলে CVNova-এর ব্যক্তিগত Photo Vault-এ সংরক্ষিত হবে এবং অনুমোদিত Admin Panel থেকে Preview ও Download করতে পারবেন। Upload-এর আগে আপনার সম্মতি নেওয়া হবে। ছবি ছাড়া পরবর্তী ধাপে যাওয়া বা PDF Download করা যাবে না।', en: 'Upload a profile photo for your CV. After upload, the original image is stored in CVNova’s private Photo Vault, where authorized admins can preview and download it. We will ask for your consent before upload. A photo is required to continue and download the PDF.' },
     ph: { bn: 'ছবি আপলোড করতে “📷 Upload photo” চাপুন', en: 'Choose a photo using “Upload photo”' } },
   { key: 'title', label: 'Target role', icon: '💼', required: true,
     q: { bn: 'আপনি কোন পদে বা পেশায় CV তৈরি করছেন?', en: 'What job title or profession are you targeting?' },
@@ -422,6 +422,15 @@ function renderProgress() {
         <span class="aic-step-label">${esc(stepLabel(s))}</span>
       </div>`;
     }).join('')}</div>`;
+  // Keep the active question visible inside the scrollable checklist.
+  const box = host.querySelector('.aic-steps');
+  const nowEl = box && box.querySelector('.aic-step.now');
+  if (box && nowEl) {
+    const b = box.getBoundingClientRect();
+    const r = nowEl.getBoundingClientRect();
+    if (r.top < b.top) box.scrollTop -= (b.top - r.top) + 6;
+    else if (r.bottom > b.bottom) box.scrollTop += (r.bottom - b.bottom) + 6;
+  }
 }
 
 function askCurrent() {

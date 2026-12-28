@@ -323,7 +323,15 @@
   .page-landing .home-topic-icon { width: 25px; height: 25px; flex-basis: 25px; font-size: .78rem; }
   .page-landing .home-topic-all { padding: 4px; font-size: .65rem; }
   .page-landing .home-topic-card-grid .tpl-thumb { max-height: 150px; }
-  .page-landing .home-topic-card-grid .template-info { padding: 7px; min-height: 48px; }
+  .page-landing .home-topic-card-grid .template-info {
+    padding: 7px;
+    min-height: 48px;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 2px;
+  }
+  .page-landing .home-topic-card-grid .template-info .name { line-height: 1.25; }
   .page-landing .home-topic-card-grid .template-info .name { font-size: .74rem; }
   .page-landing .home-topic-card-grid .template-info .cat { font-size: .62rem; }
   .page-landing .home-topic-card-grid .tpl-pop { font-size: .58rem; }
