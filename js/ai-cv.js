@@ -15,6 +15,7 @@ import { renderCvPreview, fitThumb } from './template-preview.js';
 import { exportResumePdf } from './pdf-export.js';
 import { saveResume } from './storage.js';
 import { buildCvFromAnswers, polishAnswer, toBnDigits, toEnDigits } from './cv-autobuild.js';
+import { autocorrectText } from './spell-fix.js';
 import { archivePhoto } from './photo-vault.js';
 
 const $ = (id) => document.getElementById(id);
@@ -66,7 +67,10 @@ const T = {
     saveEdit: 'সেভ করুন',
     cancelEdit: 'বাতিল',
     edited: 'উত্তর আপডেট হয়েছে ✓',
-    photoChanged: 'ছবি আপডেট হয়েছে ✓'
+    photoChanged: 'ছবি আপডেট হয়েছে ✓',
+    spellToggle: '✍️ বানান ঠিক করুন',
+    spellHint: 'বন্ধ করলে আপনার লেখা যেমন আছে তেমনই থাকবে',
+    spellFixed: 'বানান ঠিক করা হয়েছে ✓'
   },
   en: {
     greet: "Hello! I'm CVNova. Answer a few simple questions and I will build your complete CV. Write in English or Bangla — whichever is easier for you.",
@@ -109,7 +113,10 @@ const T = {
     saveEdit: 'Save',
     cancelEdit: 'Cancel',
     edited: 'Answer updated ✓',
-    photoChanged: 'Photo updated ✓'
+    photoChanged: 'Photo updated ✓',
+    spellToggle: '✍️ Auto-fix spelling',
+    spellHint: 'Turn off to keep your own spelling',
+    spellFixed: 'Spelling fixed ✓'
   }
 };
 const tx = (key) => (T[chatLang] && T[chatLang][key]) || T.en[key] || '';
@@ -514,7 +521,34 @@ let designTopic = 'all';
 let designSearchTimer = null;
 let editingMsg = null;
 let pendingPhotoEdit = null;
+let spellFix = true;
 const DESIGN_PAGE = 12;
+const SPELL_FIX_KEY = 'cvnova-spell-fix-v1';
+// Answers that are names, links, numbers or code are never auto-corrected.
+const NO_SPELL_FIX = new Set([
+  'fullName', 'fatherName', 'motherName', 'email', 'phone', 'photo', 'dateOfBirth',
+  'bloodGroup', 'addrPostCode', 'linkedin', 'github', 'website', 'facebook',
+  'sex', 'maritalStatus', 'nationality'
+]);
+function spellFixOn() {
+  try {
+    const v = localStorage.getItem(SPELL_FIX_KEY);
+    return v === null ? spellFix : v !== 'off';
+  } catch (e) { return spellFix; }
+}
+function setSpellFix(on) {
+  spellFix = !!on;
+  try { localStorage.setItem(SPELL_FIX_KEY, spellFix ? 'on' : 'off'); } catch (e) {}
+  updateSpellToggleUI();
+}
+function updateSpellToggleUI() {
+  const box = $('aiSpellToggle');
+  if (box) box.checked = spellFixOn();
+  const label = $('aiSpellToggleLabel');
+  if (label) label.textContent = tx('spellToggle');
+  const hint = $('aiSpellToggleHint');
+  if (hint) hint.textContent = tx('spellHint');
+}
 const GUEST_AI_CV_KEY = 'cvnova-guest-ai-cv-used-v1';
 const GUEST_AI_CV_LIMIT = 5;
 // AI writing help is only shown where the user writes a long text (summary, bio,
@@ -885,16 +919,23 @@ function readAnswer(item, rawInput) {
   const skip = isSkip(raw);
   if (skip && step.required) return { ok: false, message: tx('needAnswer') };
   if (item.kind === 'more' && !skip && !isYes(raw)) return { ok: false, message: tx('yesOrSkip') };
-  let answer = skip ? '' : raw;
+  // Fix spelling mistakes automatically (Bangla or English) unless the user
+  // turned the switch off. Names, links and numbers are left as typed.
+  const field = item.kind === 'field' ? item.field : (step.polishKey || step.key);
+  const skipBlock = item.blockId === 'references' || item.blockId === 'links';
+  let fixedRaw = raw;
+  if (!skip && spellFixOn() && !skipBlock && !NO_SPELL_FIX.has(field)) fixedRaw = autocorrectText(raw);
+  const fixed = fixedRaw !== raw;
+  let answer = skip ? '' : fixedRaw;
   if (step.key === 'email') {
     if (skip) answer = (user && user.email) || '';
-    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(raw)) return { ok: false, message: tx('badEmail') };
+    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(fixedRaw)) return { ok: false, message: tx('badEmail') };
   } else if (!skip) {
-    const norm = normalizeAnswer(item, raw);
+    const norm = normalizeAnswer(item, fixedRaw);
     if (!norm.ok) return { ok: false, message: norm.message };
     answer = norm.value;
   }
-  return { ok: true, raw, skip, answer };
+  return { ok: true, raw: fixedRaw, skip, answer, fixed };
 }
 
 // Rebuild the CV with the edited answers. The picked design stays selected.
@@ -970,7 +1011,8 @@ function startEditMessage(wrap) {
     const res = applyEditedAnswer(key, ta.value);
     if (!res.ok) { toast(res.message || tx('needAnswer'), 'error'); ta.focus(); return; }
     closeEditor(true, res.raw);
-    if (generated) toast(tx('edited'), 'success');
+    if (res.fixed) toast(tx('spellFixed'), 'success');
+    else if (generated) toast(tx('edited'), 'success');
   };
   save.addEventListener('click', done);
   cancel.addEventListener('click', () => closeEditor(false));
@@ -996,6 +1038,7 @@ async function submitAnswer(rawInput) {
     return;
   }
   const { raw, skip, answer } = res;
+  if (res.fixed) toast(tx('spellFixed'), 'success');
 
   addMessage('user', raw, item.kind === 'more' ? null : { editKey: step.key, raw });
   transcript.push({ role: 'user', content: raw });
@@ -1787,6 +1830,7 @@ function resetChat() {
   updatePlanBadge();
   updateDlNote();
   updateEditHint();
+  updateSpellToggleUI();
   addMessage('assistant', tx('greet'));
   askCurrent();
 }
@@ -1796,6 +1840,7 @@ function setLang(lang) {
   if (chatLang === lang) return;
   chatLang = lang;
   updateEditHint();
+  updateSpellToggleUI();
   document.querySelectorAll('.aic-lang-btn').forEach((b) => {
     const on = b.dataset.lang === chatLang;
     b.classList.toggle('on', on);
@@ -1900,6 +1945,7 @@ function bindEvents() {
     }
   });
   $('aiInput').addEventListener('input', autoGrow);
+  $('aiSpellToggle').addEventListener('change', (e) => setSpellFix(e.target.checked));
 
   $('aiChips').addEventListener('click', (e) => {
     const btn = e.target.closest('.aic-chip');
