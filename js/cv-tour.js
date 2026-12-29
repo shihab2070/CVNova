@@ -19,6 +19,7 @@
   var timeEl = document.getElementById('tourTime');
   var screen = document.getElementById('tourScreen');
   var captionEl = document.getElementById('tourCaption');
+  var chaptersEl = document.getElementById('tourChapters');
   var urlEl = document.getElementById('tourUrl');
 
   var scenes = {
@@ -127,13 +128,41 @@
   }
 
   function captionFor(s) {
-    if (s < T.homeOut) return 'Step 1 · Start on CVNova — building a CV is free';
-    if (s < T.builderIn) return 'Step 2 · Pick a template — 5,400 CV designs (English + Bangla) with live previews';
-    if (s < T.styleClose + 0.1) return 'Step 3 · Open “Style & colors”, pick a color and a quick style';
-    if (s < T.exp - 0.2) return 'Step 4 · Type your details — name, title, email and summary';
-    if (s < T.dlClick - 0.6) return 'Step 5 · Add experience, education, skills and extra sections';
-    if (s < T.end) return 'Step 6 · Download free with a watermark, or pay for a clean PDF';
-    return 'Done! Your CV is ready — try it free on CVNova';
+    if (s < T.homeOut) return 'Step 1 · Build a CV on CVNova — editing is free';
+    if (s < T.builderIn) return 'Step 2 · Pick a template — 5,400 designs with live A4 previews';
+    if (s < T.styleClose + 0.1) return 'Step 3 · Pick a color and quick style — the preview updates live';
+    if (s < T.exp - 0.2) return 'Step 4 · Type your name, job title, email and profile summary';
+    if (s < T.dlClick - 0.6) return 'Step 5 · Add experience, education, skills and projects';
+    if (s < T.end) return 'Step 6 · Download the A4 PDF — free with watermark, or clean paid';
+    return 'Done! Your CV is ready — start free on CVNova';
+  }
+
+  // Clickable chapters on the progress rail.
+  var CHAPTERS = [
+    { at: 0, label: 'Start' },
+    { at: T.homeOut, label: 'Template' },
+    { at: T.builderIn, label: 'Style' },
+    { at: T.name[0], label: 'Your details' },
+    { at: T.exp, label: 'Sections' },
+    { at: T.dlClick, label: 'Download' }
+  ];
+  var chapterBtns = [];
+
+  function buildChapters() {
+    if (!chaptersEl) return;
+    chaptersEl.innerHTML = '';
+    chapterBtns = CHAPTERS.map(function (ch, i) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'tour-chapter';
+      b.textContent = (i + 1) + '. ' + ch.label;
+      b.addEventListener('click', function () {
+        seek(ch.at + 0.01);
+        if (!playing) play();
+      });
+      chaptersEl.appendChild(b);
+      return b;
+    });
   }
 
   function screenPoint(sel) {
@@ -259,6 +288,14 @@
 
     /* ---------- Caption + progress ---------- */
     if (captionEl) captionEl.textContent = captionFor(s);
+    if (chapterBtns.length) {
+      var activeCh = 0;
+      for (var c = 0; c < CHAPTERS.length; c++) if (s >= CHAPTERS[c].at) activeCh = c;
+      chapterBtns.forEach(function (b, i) {
+        b.classList.toggle('on', i === activeCh);
+        b.classList.toggle('done', i < activeCh);
+      });
+    }
     var pct = clamp(time / TOTAL, 0, 1) * 100;
     if (fill) fill.style.width = pct + '%';
     if (bar) bar.setAttribute('aria-valuenow', String(Math.round(pct)));
@@ -310,6 +347,8 @@
     render(t);
     if (playing) lastTs = 0;
   }
+
+  buildChapters();
 
   function openTour() {
     lastFocus = document.activeElement;
