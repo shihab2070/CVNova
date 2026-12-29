@@ -2260,6 +2260,27 @@ body::before {
     color: var(--text-muted);
     margin: 0 0 16px;
 }
+.tpl-group-head {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+    margin: 6px 0 -8px;
+    padding-bottom: 7px;
+    border-bottom: 1px solid var(--border);
+}
+.tpl-group-head span {
+    font-size: 1.02rem;
+    font-weight: 800;
+    color: var(--text-main);
+}
+.tpl-group-head small {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    white-space: nowrap;
+}
 
 /* ============================================================
    38. TEMPLATE PREVIEW MODAL

@@ -144,6 +144,7 @@ const bannerEl = document.getElementById('companyBanner');
 
 const params = new URLSearchParams(location.search);
 const LANGS = [
+  { id: 'all', label: 'All CV' },
   { id: 'en', label: 'English CV' },
   { id: 'bn', label: 'বাংলা CV' }
 ];
@@ -182,6 +183,17 @@ function templateCard(t) {
 }
 
 // --- Pool: company matches → recommended templates; search → text + company boost ---
+const topicRank = (cat) => { const i = CATEGORIES.findIndex(c => c.id === cat); return i === -1 ? 99 : i; };
+// All CVs browse view: English first, then Bengali; inside a language, grouped by topic.
+function browseSort(a, b) {
+  if (activeLang === 'all') {
+    const la = (a.lang || 'en') === 'en' ? 0 : 1;
+    const lb = (b.lang || 'en') === 'en' ? 0 : 1;
+    if (la !== lb) return la - lb;
+  }
+  return topicRank(a.category) - topicRank(b.category) || (b.popularity || 0) - (a.popularity || 0);
+}
+
 function templateScore(t, tokens) {
   const langWords = t.lang === 'bn' ? 'bangla bengali বাংলা' : 'english';
   const hay = normalizeText([t.name, t.categoryLabel, t.category, langWords, (t.tags || []).join(' '), t.description].join(' '));
@@ -226,7 +238,7 @@ function currentPool() {
   } else {
     list = TEMPLATES
       .filter(t => activeCat === 'all' || t.category === activeCat)
-      .sort((a, b) => b.popularity - a.popularity);
+      .sort(browseSort);
   }
 
   // Language filter: English or বাংলা.
@@ -243,16 +255,19 @@ function currentPool() {
 function renderFilters() {
   if (!filtersEl) return;
   const counts = {};
-  TEMPLATES.forEach(t => { counts[t.category] = (counts[t.category] || 0) + 1; });
+  const inLang = (t) => activeLang === 'all' || (t.lang || 'en') === activeLang;
+  TEMPLATES.forEach(t => { if (inLang(t)) counts[t.category] = (counts[t.category] || 0) + 1; });
+  const langTotal = TEMPLATES.filter(inLang).length;
   const allActive = !activeCompany && activeCat === 'all';
   filtersEl.innerHTML =
-    `<button type="button" class="tpl-filter${allActive ? ' active' : ''}" data-cat="all">All <span>${TEMPLATES.length}</span></button>` +
+    `<button type="button" class="tpl-filter${allActive ? ' active' : ''}" data-cat="all">All <span>${langTotal}</span></button>` +
     CATEGORIES.map(c => `<button type="button" class="tpl-filter${!activeCompany && activeCat === c.id ? ' active' : ''}" data-cat="${esc(c.id)}">${c.icon} ${esc(c.label)} <span>${counts[c.id] || 0}</span></button>`).join('');
 }
 
 function renderLangFilters() {
   if (!langEl) return;
   const counts = {
+    all: TEMPLATES.length,
     en: TEMPLATES.filter(t => (t.lang || 'en') === 'en').length,
     bn: TEMPLATES.filter(t => t.lang === 'bn').length
   };
@@ -385,9 +400,25 @@ function renderAll() {
     return;
   }
   // Only the visible page (max 10 cards) is added to the page.
-  gridEl.innerHTML = slice.map(templateCard).join('');
+  // In the browse view (no search, no company) each topic gets a small heading.
+  const grouped = !activeCompany && !query.trim();
+  gridEl.innerHTML = slice.map((t, i) => {
+    const prev = i > 0 ? slice[i - 1] : null;
+    const sameGroup = !!prev
+      && prev.category === t.category
+      && (activeLang !== 'all' || (prev.lang || 'en') === (t.lang || 'en'));
+    return (grouped && !sameGroup ? topicHead(t, list) : '') + templateCard(t);
+  }).join('');
   hydrateTemplateThumbs(gridEl);
   renderPager(total, totalPages);
+}
+
+function topicHead(t, list) {
+  const lang = t.lang || 'en';
+  const cat = CATEGORIES.find(c => c.id === t.category);
+  const langLabel = activeLang === 'all' ? (lang === 'bn' ? 'বাংলা · ' : 'English · ') : '';
+  const count = list.filter(x => x.category === t.category && (activeLang !== 'all' || (x.lang || 'en') === lang)).length;
+  return `<div class="tpl-group-head" role="presentation"><span>${cat ? cat.icon + ' ' : ''}${langLabel}${esc(t.categoryLabel || t.category)} CVs</span><small>${count} design${count === 1 ? '' : 's'}</small></div>`;
 }
 
 function syncUrl() {

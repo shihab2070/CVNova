@@ -8,7 +8,7 @@
 
 import { supabase, SUPABASE_URL, SUPABASE_ANON_KEY } from './supabaseClient.js';
 import { getAiCvStatus, requestDownload, completeDownload, consumeAiCv } from './access.js';
-import { TEMPLATES, designForTemplate } from './templates-data.js';
+import { TEMPLATES, CATEGORIES, designForTemplate } from './templates-data.js';
 import { DEFAULT_LABELS } from './renderers.js';
 import { DEFAULT_LABELS_BN } from './sample-data.js';
 import { renderCvPreview, fitThumb } from './template-preview.js';
@@ -27,7 +27,7 @@ const SIDE_TYPES = new Set(['skills', 'languages', 'certifications', 'interests'
 const T = {
   bn: {
     greet: 'আসসালামু আলাইকুম! আমি CVNova। মাত্র কয়েকটি প্রশ্নের উত্তর দিলেই আপনার সম্পূর্ণ CV তৈরি করে দেব। বাংলা বা English — যেভাবেই স্বাচ্ছন্দ্য, সেভাবেই লিখুন।',
-    done: 'আপনার CV তৈরি হয়ে গেছে! 🎉 ডান দিকে একটি ডিজাইন বেছে নিন, তারপর "Download A4 PDF" চাপুন।',
+    done: 'আপনার CV তৈরি হয়ে গেছে! 🎉 ডান দিকে ভাষা ও topic বেছে একটি ডিজাইন নিন, তারপর "Download A4 PDF" চাপুন। সব লেখা বদলাতে চাইলে "✏️ Edit in builder" চাপুন।',
     writing: 'আপনার CV লেখা হচ্ছে…',
     error: 'দুঃখিত, CV তৈরি করতে সমস্যা হয়েছে। আবার চেষ্টা করুন।',
     network: 'সার্ভারের সাথে সংযোগ করা যাচ্ছে না। ইন্টারনেট চেক করে আবার চেষ্টা করুন।',
@@ -64,7 +64,7 @@ const T = {
   },
   en: {
     greet: "Hello! I'm CVNova. Answer a few simple questions and I will build your complete CV. Write in English or Bangla — whichever is easier for you.",
-    done: 'Your CV is ready! 🎉 Pick a design on the right, then click "Download A4 PDF".',
+    done: 'Your CV is ready! 🎉 Pick a language tab and topic on the right, choose a design, then click "Download A4 PDF". Use "✏️ Edit in builder" to change any text.',
     writing: 'Writing your CV…',
     error: 'Sorry, I could not create your CV. Please try again.',
     network: 'Could not reach the server. Check your internet connection and try again.',
@@ -497,6 +497,8 @@ let polishing = false;
 let aiHelpOff = false;
 let designShown = 0;
 let designQuery = '';
+let designLang = 'en';
+let designTopic = 'all';
 let designSearchTimer = null;
 const DESIGN_PAGE = 12;
 const GUEST_AI_CV_KEY = 'cvnova-guest-ai-cv-used-v1';
@@ -1215,25 +1217,81 @@ function buildCV(cv) {
   }).filter((s) => (s.content && s.content.trim()) || (s.items && s.items.length));
   cvState = { labels, personal, sections };
   resumeName = `${personal.fullName || 'My'} - Resume`;
+  designLang = resumeLang;
+  designTopic = 'all';
+  designQuery = '';
 
   $('aiProgress').hidden = true;
   $('aiResultBox').hidden = false;
   updateDlNote();
   renderDesigns();
+  // Save the new CV at once, so "Edit in builder" keeps the user's own data
+  // even before a design is picked.
+  persistCurrentResume();
 }
 
-function designPoolFor(lang, query) {
+const langOf = (t) => (t && t.lang === 'bn' ? 'bn' : 'en');
+const topicRank = (cat) => { const i = CATEGORIES.findIndex((c) => c.id === cat); return i === -1 ? 99 : i; };
+const designGroupKey = (t) => (designLang === 'all' ? langOf(t) + '|' : '') + (t.category || '');
+
+// The design used when the CV is saved before the user picks one.
+function defaultTemplateFor(lang) {
+  const id = lang === 'bn' ? 'bn-aurora' : 'aurora';
+  return TEMPLATES.find((t) => t.id === id)
+    || TEMPLATES.find((t) => langOf(t) === (lang === 'bn' ? 'bn' : 'en'))
+    || TEMPLATES[0];
+}
+
+// Designs for a language tab (English / বাংলা / all) and a topic, sorted by topic.
+function designPoolFor(lang, query, topic) {
   const q = String(query || '').trim().toLowerCase();
-  const pool = TEMPLATES.filter((t) => (t.lang || 'en') === lang);
-  if (!q) return pool;
-  return pool.filter((t) => `${t.name || ''} ${t.category || ''} ${t.categoryLabel || ''} ${(t.tags || []).join(' ')}`.toLowerCase().includes(q));
+  const inLang = (t) => lang === 'all' || langOf(t) === lang;
+  const inTopic = (t) => !topic || topic === 'all' || t.category === topic;
+  const list = TEMPLATES.filter((t) => inLang(t) && inTopic(t));
+  if (q) {
+    return list.filter((t) => `${t.name || ''} ${t.category || ''} ${t.categoryLabel || ''} ${(t.tags || []).join(' ')}`.toLowerCase().includes(q));
+  }
+  return list.slice().sort((a, b) => {
+    if (lang === 'all') {
+      const la = langOf(a) === 'en' ? 0 : 1;
+      const lb = langOf(b) === 'en' ? 0 : 1;
+      if (la !== lb) return la - lb;
+    }
+    return topicRank(a.category) - topicRank(b.category) || (b.popularity || 0) - (a.popularity || 0);
+  });
+}
+
+function renderDesignControls() {
+  const langHost = $('aiDesignLangs');
+  if (langHost) {
+    const counts = { en: 0, bn: 0, all: TEMPLATES.length };
+    TEMPLATES.forEach((t) => { const l = langOf(t); counts[l] = (counts[l] || 0) + 1; });
+    const langs = [
+      { id: 'en', label: 'English CV' },
+      { id: 'bn', label: 'বাংলা CV' },
+      { id: 'all', label: 'All CV' }
+    ];
+    langHost.innerHTML = langs.map((l) =>
+      `<button type="button" class="aic-design-tab${designLang === l.id ? ' on' : ''}" data-dlang="${l.id}" aria-pressed="${designLang === l.id ? 'true' : 'false'}">${esc(l.label)} <span>${counts[l.id] || 0}</span></button>`
+    ).join('');
+  }
+  const topicHost = $('aiDesignTopics');
+  if (topicHost) {
+    const pool = TEMPLATES.filter((t) => designLang === 'all' || langOf(t) === designLang);
+    const counts = {};
+    pool.forEach((t) => { counts[t.category] = (counts[t.category] || 0) + 1; });
+    topicHost.innerHTML =
+      `<button type="button" class="aic-design-topic${designTopic === 'all' ? ' on' : ''}" data-dtopic="all" aria-pressed="${designTopic === 'all' ? 'true' : 'false'}">All topics <span>${pool.length}</span></button>` +
+      CATEGORIES.map((c) => `<button type="button" class="aic-design-topic${designTopic === c.id ? ' on' : ''}" data-dtopic="${esc(c.id)}" aria-pressed="${designTopic === c.id ? 'true' : 'false'}">${esc(c.icon)} ${esc(c.label)} <span>${counts[c.id] || 0}</span></button>`).join('');
+  }
 }
 
 function renderDesigns() {
   const grid = $('aiDesignGrid');
-  designList = designPoolFor(resumeLang, designQuery);
+  designList = designPoolFor(designLang, designQuery, designTopic);
   designShown = 0;
   grid.innerHTML = '';
+  renderDesignControls();
 
   // The user must pick a design to preview and download.
   currentTemplate = null;
@@ -1242,7 +1300,6 @@ function renderDesigns() {
   $('aiPreview').innerHTML = '';
   $('aiPreviewEmpty').hidden = false;
   $('aiDlBtn').disabled = true;
-  $('aiOpenBuilder').href = 'builder';
 
   appendDesigns(DESIGN_PAGE);
   updateDesignCount();
@@ -1253,8 +1310,23 @@ function appendDesigns(count) {
   const next = designList.slice(designShown, designShown + count);
   if (!next.length) { updateDesignCount(); return; }
   const start = designShown;
-  const cards = next.map((t, k) => {
+  const grouped = designTopic === 'all' && !designQuery.trim();
+  const frag = document.createDocumentFragment();
+  const cards = [];
+  let prevKey = start > 0 ? designGroupKey(designList[start - 1]) : '';
+  next.forEach((t, k) => {
     const idx = start + k;
+    const key = designGroupKey(t);
+    if (grouped && key !== prevKey) {
+      const head = document.createElement('div');
+      head.className = 'aic-design-group';
+      head.setAttribute('role', 'presentation');
+      const langLabel = designLang === 'all' ? (langOf(t) === 'bn' ? 'বাংলা · ' : 'English · ') : '';
+      const total = designList.filter((x) => designGroupKey(x) === key).length;
+      head.innerHTML = `<span>${esc(langLabel + (t.categoryLabel || t.category || 'CV'))} CV</span><small>${total} design${total === 1 ? '' : 's'}</small>`;
+      frag.appendChild(head);
+      prevKey = key;
+    }
     const card = document.createElement('button');
     card.type = 'button';
     card.className = 'aic-design-card';
@@ -1263,10 +1335,9 @@ function appendDesigns(count) {
     card.innerHTML = `<span class="tpl-thumb aic-design-thumb" aria-hidden="true"></span><span class="aic-design-name">${esc(t.name)}</span>`;
     const thumb = card.querySelector('.tpl-thumb');
     renderCvPreview(thumb, t, { state: cvState });
-    return card;
+    frag.appendChild(card);
+    cards.push(card);
   });
-  const frag = document.createDocumentFragment();
-  cards.forEach((c) => frag.appendChild(c));
   grid.appendChild(frag);
   designShown += next.length;
   requestAnimationFrame(() => {
@@ -1301,6 +1372,8 @@ function selectDesign(idx) {
   });
   renderPreview();
   updateDlBtn();
+  // Save the picked design so "Edit in builder" and "Download" use it.
+  persistCurrentResume();
 }
 
 function renderPreview() {
@@ -1414,6 +1487,7 @@ async function onPhotoPicked(ev) {
     renderPreview();
     updateDlBtn();
     updateDlNote();
+    persistCurrentResume();
   } catch (err) {
     toast('Could not read that photo. Try another image.', 'error');
   }
@@ -1423,7 +1497,14 @@ async function onPhotoPicked(ev) {
    Save + download
    ============================================================ */
 function persistCurrentResume() {
-  if (!currentTemplate || !cvState) return null;
+  if (!cvState) return null;
+  if (!currentTemplate) {
+    // No design picked yet: save with a default design for the CV language,
+    // so the builder still opens with the user's own data.
+    currentTemplate = defaultTemplateFor(resumeLang);
+    currentDesign = designForTemplate(currentTemplate);
+  }
+  if (!currentTemplate) return null;
   const design = { ...currentDesign, archetype: (currentDesign && currentDesign.archetype) || currentTemplate.archetype };
   const rec = saveResume({
     id: currentResumeId || undefined,
@@ -1506,6 +1587,8 @@ function resetChat() {
   cvState = null;
   resumeLang = 'en';
   resumeName = '';
+  designLang = 'en';
+  designTopic = 'all';
   designList = [];
   currentTemplate = null;
   currentDesign = null;
@@ -1702,10 +1785,25 @@ function bindEvents() {
 
   $('aiDlBtn').addEventListener('click', downloadPdf);
   $('aiOpenBuilder').addEventListener('click', (e) => {
-    if (!currentTemplate || !cvState) return;
+    if (!cvState) return;
     e.preventDefault();
     const rec = persistCurrentResume();
     if (rec) window.location.href = `builder?r=${encodeURIComponent(rec.id)}`;
+  });
+
+  $('aiDesignLangs').addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-dlang]');
+    if (!btn || !cvState || designLang === btn.dataset.dlang) return;
+    designLang = btn.dataset.dlang;
+    designTopic = 'all';
+    renderDesigns();
+  });
+
+  $('aiDesignTopics').addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-dtopic]');
+    if (!btn || !cvState || designTopic === btn.dataset.dtopic) return;
+    designTopic = btn.dataset.dtopic;
+    renderDesigns();
   });
 
   // Keep the main preview fitted when the window resizes (thumbs are handled by template-preview.js).

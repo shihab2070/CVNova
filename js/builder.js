@@ -1387,12 +1387,18 @@ function resetDesign() {
   pushHistory(true); syncDesignUI(); renderPreview(); scheduleSave();
 }
 
-/* Reset all: restore the template text and keep the user's optional photo. */
+/* Reset all: restore the template example text and keep the user's name,
+   contact details and optional photo. */
 function resetAll() {
   if (!confirm('Reset all changes and bring back the original template CV? Your edits will be cleared.')) return;
   const keepPhoto = state.personal && state.personal.photo;
+  const keepPersonal = { ...(state.personal || {}) };
   const profile = readCachedProfile();
   const fresh = migrate(seedStateFor(template, profile));
+  // seedStateFor leaves identity blank; keep the details the user already typed.
+  ['fullName', 'title', 'email', 'phone', 'location', 'linkedin', 'github', 'website', 'facebook'].forEach((k) => {
+    if (keepPersonal[k]) fresh.personal[k] = keepPersonal[k];
+  });
   if (companyDef) applyCompanyToState(fresh, companyDef, profile);
   if (keepPhoto) {
     fresh.personal.photo = keepPhoto;

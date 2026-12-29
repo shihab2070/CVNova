@@ -105,10 +105,12 @@
                     <div>
                         <span class="aic-eyebrow">Your CV is ready</span>
                         <h2>Choose any design</h2>
-                        <p>All templates for your language are here. Pick one, then download your A4 PDF. A candidate photo is required for every CV. The photo is saved to the private Photo Vault for authorized Admin preview and download.</p>
+                        <p>Pick a language tab and a topic, choose a design, then edit your CV in the builder or download your A4 PDF. A candidate photo is required for every CV. The photo is saved to the private Photo Vault for authorized Admin preview and download.</p>
                     </div>
                 </div>
 
+                <div class="aic-design-langs" id="aiDesignLangs" role="group" aria-label="CV language"></div>
+                <div class="aic-design-topics" id="aiDesignTopics" role="group" aria-label="CV topics"></div>
                 <div class="aic-design-tools">
                     <input type="search" id="aiDesignSearch" placeholder="Search template name or type" aria-label="Search CV designs" autocomplete="off" />
                     <span class="aic-design-count" id="aiDesignCount"></span>
@@ -130,7 +132,7 @@
                 <div class="aic-actions">
                     <input type="file" id="aiPhotoInput" accept="image/*" hidden />
                     <button type="button" class="btn btn-secondary btn-sm" id="aiPhotoBtn">📷 Change photo</button>
-                    <a class="btn btn-ghost btn-sm" id="aiOpenBuilder" href="builder">Open in builder</a>
+                    <a class="btn btn-secondary btn-sm" id="aiOpenBuilder" href="builder">✏️ Edit in builder</a>
                 </div>
 
                 <div class="aic-download-row">

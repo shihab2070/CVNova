@@ -46,15 +46,15 @@ export const SAMPLE_STATES = {
       location: 'Dhaka, Bangladesh', linkedin: 'linkedin.com/in/arifhasan',
       github: 'github.com/arifhasan', website: 'arifhasan.dev'
     },
-    summary: 'Full stack developer with 5+ years of experience building fast, accessible web apps with React, Node.js and PostgreSQL. I turn product ideas into reliable software and care about clean code and measurable results.',
+    summary: 'Full Stack Developer with 5 years of experience building fast, secure web apps with React, Node.js and PostgreSQL. I have worked on products used by 40,000+ people every month and turn business needs into clean, testable code.',
     experience: [
       {
         role: 'Senior Software Engineer', company: 'CloudNest', location: 'Dhaka', dates: '2022 – Present',
-        bullets: 'Led the rebuild of the customer portal with React and Node.js, cutting page load time by 45%.\nDesigned REST APIs used by 3 mobile apps and 40k monthly users.\nMentored 2 junior developers and introduced code review guidelines.'
+        bullets: 'Rebuilt the customer portal with React and Node.js, cutting page load time by 45%.\nDesigned REST APIs that power 3 mobile apps used by 40,000 people every month.\nMentored 2 junior developers and added a code review checklist that cut release bugs by 30%.'
       },
       {
         role: 'Software Engineer', company: 'PixelWorks', location: 'Remote', dates: '2019 – 2022',
-        bullets: 'Built booking flows and payment integration that raised checkout success by 18%.\nAutomated deployments with Docker and GitHub Actions.'
+        bullets: 'Built booking and payment flows that raised checkout success by 18%.\nAutomated deployments with Docker and GitHub Actions, cutting release time from 2 hours to 15 minutes.'
       }
     ],
     projects: [
@@ -75,7 +75,7 @@ export const SAMPLE_STATES = {
       location: 'Chattogram, Bangladesh', linkedin: 'linkedin.com/in/nadiakarim',
       github: '', website: ''
     },
-    summary: 'Finance manager with 8 years of experience in budgeting, reporting and audit readiness for manufacturing and retail companies. I help leadership teams make confident decisions with clear numbers.',
+    summary: 'Finance Manager with 8 years of experience in budgeting, financial reporting and audit readiness for manufacturing and retail companies. I give leadership clear, timely numbers so they can make confident decisions.',
     experience: [
       {
         role: 'Finance Manager', company: 'Delta Foods Ltd.', location: 'Chattogram', dates: '2021 – Present',
@@ -83,7 +83,7 @@ export const SAMPLE_STATES = {
       },
       {
         role: 'Senior Accountant', company: 'Bay Traders', location: 'Dhaka', dates: '2017 – 2021',
-        bullets: 'Prepared VAT returns, reconciliations and cash-flow forecasts.\nTrained a team of 4 on the new ERP system.'
+        bullets: 'Prepared VAT returns, bank reconciliations and cash-flow forecasts for 3 business units.\nTrained a team of 4 on the new ERP system, cutting data entry errors by half.'
       }
     ],
     education: [
@@ -102,11 +102,11 @@ export const SAMPLE_STATES = {
       location: 'Dhaka, Bangladesh', linkedin: 'linkedin.com/in/sadiaislam',
       github: '', website: 'sadiaislam.co'
     },
-    summary: 'Content strategist who plans and writes clear, useful content for brands and SaaS products. I combine research, SEO and simple storytelling to help readers take action.',
+    summary: 'Content Strategist who plans and writes clear, useful content for brands and SaaS products. I combine research, SEO and simple storytelling to help readers understand and take action.',
     experience: [
       {
         role: 'Content Strategist', company: 'Storyline Agency', location: 'Dhaka', dates: '2021 – Present',
-        bullets: 'Planned and wrote blog and landing page content for 12 client brands.\nGrew organic traffic by 60% in 9 months with a topic cluster plan.\nSet up a simple style guide used by a team of 6 writers.'
+        bullets: 'Planned and wrote blog and landing page content for 12 client brands.\nGrew organic traffic by 60% in 9 months with a topic cluster plan.\nCreated a style guide used by a team of 6 writers.'
       },
       {
         role: 'Content Writer', company: 'FinTech Daily', location: 'Remote', dates: '2019 – 2021',
@@ -128,7 +128,7 @@ export const SAMPLE_STATES = {
       location: 'Dhaka, Bangladesh', linkedin: 'linkedin.com/in/ayesharahman',
       github: 'github.com/ayesha', website: 'ayesha.design'
     },
-    summary: 'Product designer with 6+ years of experience shaping clear, accessible digital products for fintech and health-tech teams. I turn research insights into simple interfaces that people enjoy using.',
+    summary: 'Product Designer with 6 years of experience shaping clear, accessible digital products for fintech and health-tech teams. I turn research insights into simple interfaces that people enjoy using.',
     experience: [
       {
         role: 'Senior Product Designer', company: 'Nimbus Labs', location: 'Dhaka', dates: '2022 – Present',
@@ -157,7 +157,7 @@ export const SAMPLE_STATES = {
       location: 'Dhaka, Bangladesh', linkedin: 'linkedin.com/in/rafiqahmed',
       github: '', website: ''
     },
-    summary: 'Operations leader with 14 years of experience building high-performing teams across supply chain, customer service and process improvement. I turn strategy into calm, measurable execution.',
+    summary: 'Operations leader with 14 years of experience building high-performing teams across supply chain, customer service and process improvement. I turn long-term strategy into calm, measurable results.',
     experience: [
       {
         role: 'Director of Operations', company: 'Meridian Group', location: 'Dhaka', dates: '2020 – Present',
@@ -188,7 +188,7 @@ export const SAMPLE_STATES = {
       location: 'Rajshahi, Bangladesh', linkedin: 'linkedin.com/in/tanviralam',
       github: 'github.com/tanviralam', website: 'tanvir.dev'
     },
-    summary: 'Computer science graduate with a strong foundation in web development and competitive programming. I enjoy building useful projects, learning fast and working in teams.',
+    summary: 'Computer Science graduate with a strong foundation in web development, data structures and problem solving. I have built 2 full projects and completed a 3-month internship. I learn fast and work well in a team.',
     projects: [
       { name: 'Campus Bus Tracker', role: 'Team Project (4 members)', dates: '2024', description: 'A web app that shows real-time bus positions for our university campus. Built the frontend with React and Firebase.', link: 'github.com/tanviralam/bus-tracker' },
       { name: 'Library Manager', role: 'Solo Project', dates: '2023', description: 'A desktop-style web app to issue and return books with search and export to Excel.', link: '' }
@@ -214,7 +214,7 @@ export const SAMPLE_STATES = {
       location: 'Dhaka, Bangladesh', linkedin: 'linkedin.com/in/farhanarahman',
       github: '', website: 'farhanarahman.academia.edu'
     },
-    summary: 'Economist and educator with 9 years of teaching and research experience in development economics and microfinance. I publish in peer-reviewed journals and supervise graduate research.',
+    summary: 'Economist and educator with 9 years of teaching and research experience in development economics and microfinance. I publish in peer-reviewed journals, win research grants and supervise graduate students.',
     experience: [
       {
         role: 'Assistant Professor', company: 'University of Dhaka', location: 'Dhaka', dates: '2020 – Present',
@@ -247,7 +247,7 @@ export const SAMPLE_STATES = {
       location: 'Dhaka, Bangladesh', linkedin: 'linkedin.com/in/mehedihasan',
       github: 'github.com/mehedihasan', website: ''
     },
-    summary: 'Software engineer with 4 years of experience building backend services and internal tools. Strong in Python, SQL and cloud deployment. Focused on reliable systems and clear documentation.',
+    summary: 'Software Engineer with 4 years of experience building backend services and internal tools. Strong in Python, SQL and cloud deployment. Focused on reliable systems, clean code and clear documentation.',
     experience: [
       {
         role: 'Software Engineer', company: 'DataBridge Ltd.', location: 'Dhaka', dates: '2022 – Present',
@@ -301,7 +301,7 @@ export const SAMPLE_STATES_BN = {
       github: 'github.com/arifhasan', website: 'arifhasan.dev'
     },
     summaryTitle: 'সারসংক্ষেপ',
-    summary: '৫ বছরের অভিজ্ঞতাসম্পন্ন ফুল স্ট্যাক ডেভেলপার। React, Node.js ও PostgreSQL দিয়ে দ্রুত ও নির্ভরযোগ্য ওয়েব অ্যাপ তৈরি করি। নতুন আইডিয়াকে কাজের সফটওয়্যারে রূপ দিতে ভালোবাসি।',
+    summary: '৫ বছরের অভিজ্ঞতাসম্পন্ন ফুল স্ট্যাক ডেভেলপার। React, Node.js ও PostgreSQL দিয়ে দ্রুত, নিরাপদ ও মোবাইল-বান্ধব ওয়েব অ্যাপ তৈরি করি। মাসে ৪০ হাজার ব্যবহারকারীর ব্যবহার করা প্রোডাক্টে কাজ করেছি।',
     experienceTitle: 'কর্মঅভিজ্ঞতা',
     experience: [
       {
@@ -342,7 +342,7 @@ export const SAMPLE_STATES_BN = {
       },
       {
         role: 'এইচআর এক্সিকিউটিভ', company: 'মেঘনা গ্রুপ', location: 'ঢাকা', dates: '২০১৮ – ২০২১',
-        bullets: 'মাসিক বেতন ও উপস্থিতি প্রক্রিয়া স্বয়ংক্রিয় করেছি।'
+        bullets: 'মাসিক বেতন ও উপস্থিতি হিসাব স্বয়ংক্রিয় করেছি, হিসাবের ভুল ৫০% কমেছে।\nশ্রম আইন অনুযায়ী সব নথি হালনাগাদ রেখেছি।'
       }
     ],
     educationTitle: 'শিক্ষাগত যোগ্যতা',
@@ -363,12 +363,12 @@ export const SAMPLE_STATES_BN = {
       github: '', website: 'sadiaislam.com'
     },
     summaryTitle: 'সারসংক্ষেপ',
-    summary: 'সহজ ও প্রাঞ্জল ভাষায় কনটেন্ট লেখেন। ব্লগ, ওয়েবসাইট ও সোশ্যাল মিডিয়ার জন্য গবেষণাভিত্তিক লেখা তৈরি করেন।',
+    summary: 'সহজ ও প্রাঞ্জল ভাষায় ব্লগ, ওয়েবসাইট ও সোশ্যাল মিডিয়ার কনটেন্ট লিখি। গবেষণা ও SEO ব্যবহার করে লেখা সাজাই, যাতে পাঠক সহজে বুঝে ও পদক্ষেপ নেয়।',
     experienceTitle: 'কর্মঅভিজ্ঞতা',
     experience: [
       {
         role: 'কনটেন্ট রাইটার', company: 'ডিজিটাল বাংলা', location: 'ঢাকা', dates: '২০২১ – বর্তমান',
-        bullets: 'মাসে ২০টির বেশি ব্লগ পোস্ট লিখি।\nগুগল সার্চে ওয়েবসাইটের ভিজিটর ৩০% বাড়িয়েছি।'
+        bullets: 'মাসে ২০টির বেশি ব্লগ পোস্ট ও ল্যান্ডিং পেজ লিখি।\nSEO পরিকল্পনায় ওয়েবসাইটের ভিজিটর ৩০% বাড়িয়েছি।'
       }
     ],
     educationTitle: 'শিক্ষাগত যোগ্যতা',
@@ -392,7 +392,7 @@ export const SAMPLE_STATES_BN = {
     experience: [
       {
         role: 'সিনিয়র গ্রাফিক ডিজাইনার', company: 'স্টুডিও কালার', location: 'ঢাকা', dates: '২০২২ – বর্তমান',
-        bullets: '৪০টির বেশি ব্র্যান্ডের লোগো ও আইডেন্টিটি ডিজাইন করেছি।\nসোশ্যাল মিডিয়া কনটেন্টের এনগেজমেন্ট ৫০% বাড়িয়েছি।'
+        bullets: '৪০টির বেশি ব্র্যান্ডের লোগো ও আইডেন্টিটি ডিজাইন করেছি।\nসোশ্যাল মিডিয়া কনটেন্টের এনগেজমেন্ট ৫০% বাড়িয়েছি।\n১০টি প্রতিষ্ঠানের জন্য ব্র্যান্ড গাইডলাইন তৈরি করে দিয়েছি।'
       }
     ],
     projects: [
@@ -414,7 +414,7 @@ export const SAMPLE_STATES_BN = {
       github: '', website: ''
     },
     summaryTitle: 'নেতৃত্বের সারসংক্ষেপ',
-    summary: '১২ বছরের অভিজ্ঞতাসম্পন্ন ব্যবসায়িক নেতা। দল গঠন, বাজার সম্প্রসারণ ও আর্থিক পরিকল্পনায় দক্ষ।',
+    summary: '১২ বছরের অভিজ্ঞতাসম্পন্ন ব্যবসায়িক নেতা। দল গঠন, বাজার সম্প্রসারণ ও আর্থিক পরিকল্পনায় দক্ষ। খরচ কমিয়ে আয় বাড়ানোর প্রমাণিত রেকর্ড আছে।',
     experienceTitle: 'কর্মঅভিজ্ঞতা',
     experience: [
       {
@@ -442,7 +442,7 @@ export const SAMPLE_STATES_BN = {
       github: 'github.com/tanviralalm', website: ''
     },
     summaryTitle: 'সারসংক্ষেপ',
-    summary: 'কম্পিউটার সায়েন্সের শেষ বর্ষের শিক্ষার্থী। ওয়েব ডেভেলপমেন্টে আগ্রহী, ছোট প্রজেক্ট ও প্রতিযোগিতায় অংশ নিয়েছি। নতুন কিছু শিখতে ও দলে কাজ করতে ভালোবাসি।',
+    summary: 'কম্পিউটার সায়েন্সের শেষ বর্ষের শিক্ষার্থী। ওয়েব ডেভেলপমেন্টে আগ্রহী; ২টি প্রজেক্ট ও একটি ইন্টার্নশিপের অভিজ্ঞতা আছে। নতুন কিছু শিখতে ও দলে কাজ করতে ভালোবাসি।',
     experienceTitle: 'ইন্টার্নশিপ',
     experience: [
       {
@@ -470,7 +470,7 @@ export const SAMPLE_STATES_BN = {
       github: '', website: ''
     },
     summaryTitle: 'গবেষণা সারসংক্ষেপ',
-    summary: 'অর্থনীতি ও উন্নয়ন গবেষণায় আগ্রহী। গ্রামীণ ঋণ ও পরিবারের সুরক্ষা নিয়ে কাজ করেছি। শিক্ষাদান ও গবেষণা প্রকল্প পরিচালনায় অভিজ্ঞ।',
+    summary: 'অর্থনীতি ও উন্নয়ন গবেষণায় ৯ বছরের অভিজ্ঞতাসম্পন্ন শিক্ষক ও গবেষক। গ্রামীণ ঋণ ও পরিবারের সুরক্ষা নিয়ে কাজ করেছি; জাতীয় জার্নালে প্রকাশনা ও গবেষণা অনুদান রয়েছে।',
     experienceTitle: 'অভিজ্ঞতা ও শিক্ষাদান',
     experience: [
       {
@@ -501,12 +501,12 @@ export const SAMPLE_STATES_BN = {
       github: 'github.com/mehedihasan', website: ''
     },
     summaryTitle: 'সারসংক্ষেপ',
-    summary: '৪ বছরের অভিজ্ঞতাসম্পন্ন সফটওয়্যার ইঞ্জিনিয়ার। Python, SQL ও ক্লাউড ডিপ্লয়মেন্টে দক্ষ। নির্ভরযোগ্য সিস্টেম ও পরিষ্কার ডকুমেন্টেশনে মনোযোগী।',
+    summary: '৪ বছরের অভিজ্ঞতাসম্পন্ন সফটওয়্যার ইঞ্জিনিয়ার। Python, SQL ও ক্লাউড ডিপ্লয়মেন্টে দক্ষ। নির্ভরযোগ্য সিস্টেম, পরিষ্কার কোড ও সহজ ডকুমেন্টেশনে মনোযোগী।',
     experienceTitle: 'কর্মঅভিজ্ঞতা',
     experience: [
       {
         role: 'সফটওয়্যার ইঞ্জিনিয়ার', company: 'ডাটাব্রিজ লিমিটেড', location: 'ঢাকা', dates: '২০২২ – বর্তমান',
-        bullets: 'Python ও Django দিয়ে ৮টি অভ্যন্তরীণ টুল তৈরি করেছি, মাসে ১২০ ঘণ্টা কাজ বেঁচেছে।\nSQL ড্যাশবোর্ডে পুরোনো রিপোর্ট সরিয়েছি, ৬০ জন কর্মী এটি ব্যবহার করেন।'
+        bullets: 'Python ও Django দিয়ে ৮টি অভ্যন্তরীণ টুল তৈরি করেছি, মাসে ১২০ ঘণ্টা কাজ বেঁচেছে।\nSQL ড্যাশবোর্ডে পুরোনো রিপোর্ট সরিয়েছি, ৬০ জন কর্মী এটি ব্যবহার করেন।\nAPI-র গতি ৪০% বাড়িয়েছি ক্যাশিং ও কুয়েরি অপটিমাইজ করে।'
       }
     ],
     educationTitle: 'শিক্ষাগত যোগ্যতা',
@@ -752,9 +752,14 @@ export function applyProfileToState(state, profile, opts = {}) {
   return changed;
 }
 
-/** Fresh builder state for a template: sample content + saved profile on top. */
+/** Fresh builder state for a template: sample body text, but never another
+ *  person's name, contact or links. The owner's profile fills the identity in. */
 export function seedStateFor(template, profile) {
   const state = sampleStateFor(template);
+  state.personal = {
+    fullName: '', title: '', email: '', phone: '', location: '',
+    linkedin: '', github: '', website: '', facebook: '', photo: null
+  };
   applyProfileToState(state, profile);
   return state;
 }
