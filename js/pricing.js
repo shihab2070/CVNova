@@ -1,5 +1,5 @@
 // js/pricing.js
-// CVNova — template pricing (৳30–৳300 by design quality) + ৳5 service charge,
+// CVNova — template pricing (৳20–৳110 by design quality) + ৳5 service charge,
 // price-tier filters, bKash payment details and the support link.
 
 export const SERVICE_CHARGE = 5;
@@ -7,39 +7,39 @@ export const BKASH_NUMBER = '01307082141';
 export const BKASH_NUMBER_FULL = '+8801307082141';
 export const FACEBOOK_URL = 'https://www.facebook.com/cvnova123';
 
-export const MIN_PRICE = 30;
-export const MAX_PRICE = 300;
+export const MIN_PRICE = 20;
+export const MAX_PRICE = 110;
 
 // Base price per template category (low → high quality)
 const CATEGORY_BASE = {
-  ats: 30,
-  minimal: 42,
-  student: 55,
-  professional: 88,
-  modern: 110,
-  academic: 125,
-  creative: 175,
-  executive: 250
+  ats: 20,
+  minimal: 29,
+  student: 40,
+  professional: 54,
+  modern: 64,
+  academic: 72,
+  creative: 84,
+  executive: 97
 };
 
 // Extra price for richer page structures
 const ARCHETYPE_BONUS = {
-  'ats-pure': 0, 'ats-table': 0, 'europass': 8, 'minimal-teal': 8,
-  'classic-boxed': 12, 'bd-table': 16, 'sidebar-left': 20, 'sidebar-right': 20,
-  'timeline': 26, 'sidebar-bars': 30, 'sidebar-dark': 32,
-  'banner-bd': 36, 'banner-split': 42
+  'ats-pure': 0, 'ats-table': 0, 'europass': 4, 'minimal-teal': 4,
+  'classic-boxed': 5, 'bd-table': 6, 'sidebar-left': 7, 'sidebar-right': 7,
+  'timeline': 8, 'sidebar-bars': 9, 'sidebar-dark': 10,
+  'banner-bd': 11, 'banner-split': 13
 };
 
 const clamp = (n) => Math.max(MIN_PRICE, Math.min(MAX_PRICE, Math.round(n)));
 
-/** Price (৳30–৳300) for a template, based only on its design value:
+/** Price (৳20–৳110) for a template, based only on its design value:
  *  category base + layout bonus. The database (template_prices) uses the same
- *  formula in supabase/v2-upgrade.sql, so the shown price and the bKash amount
- *  always match. */
+ *  formula in supabase/template-prices-20-110.sql, so the shown price and the
+ *  bKash amount always match. */
 export function priceForTemplate(t) {
   if (!t) return MIN_PRICE;
-  const base = CATEGORY_BASE[t.category] ?? 60;
-  const arch = ARCHETYPE_BONUS[t.archetype] ?? 12;
+  const base = CATEGORY_BASE[t.category] ?? 44;
+  const arch = ARCHETYPE_BONUS[t.archetype] ?? 5;
   return clamp(base + arch);
 }
 
@@ -74,12 +74,10 @@ export function totalLabel(t, design) {
    ============================================================ */
 export const PRICE_TIERS = [
   { id: 'all', label: 'All prices', min: MIN_PRICE, max: MAX_PRICE, short: 'All' },
-  { id: 'p30', label: '৳30–৳60', min: 30, max: 60, short: '৳30–60' },
-  { id: 'p60', label: '৳61–৳100', min: 61, max: 100, short: '৳61–100' },
-  { id: 'p100', label: '৳101–৳150', min: 101, max: 150, short: '৳101–150' },
-  { id: 'p150', label: '৳151–৳200', min: 151, max: 200, short: '৳151–200' },
-  { id: 'p200', label: '৳201–৳250', min: 201, max: 250, short: '৳201–250' },
-  { id: 'p250', label: '৳251–৳300', min: 251, max: 300, short: '৳251–300' }
+  { id: 'p20', label: '৳20–৳40', min: 20, max: 40, short: '৳20–40' },
+  { id: 'p40', label: '৳41–৳60', min: 41, max: 60, short: '৳41–60' },
+  { id: 'p60', label: '৳61–৳80', min: 61, max: 80, short: '৳61–80' },
+  { id: 'p80', label: '৳81–৳110', min: 81, max: 110, short: '৳81–110' }
 ];
 
 export function tierById(id) {

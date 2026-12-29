@@ -107,6 +107,7 @@
                 <a href="templates" class="btn btn-secondary btn-lg">Browse 5,400 templates</a>
                 <a href="ai-cv" class="btn btn-secondary btn-lg">✨ Try AI CV Maker</a>
                 <button type="button" class="btn btn-ghost btn-lg tour-open-btn" id="openTourBtn"><span class="tour-open-ic" aria-hidden="true">▶</span> Watch 1-min demo</button>
+                <button type="button" class="btn btn-ghost btn-lg tour-open-btn" id="openBuilderDemoBtn"><span class="tour-open-ic" aria-hidden="true">▶</span> Watch Builder demo</button>
             </div>
             <div class="hero-trust">
                 <span>2,700 English CV templates</span>
@@ -201,7 +202,7 @@
   <div class="tour-panel" role="dialog" aria-modal="true" aria-label="CVNova 1-minute demo video">
     <div class="tour-head">
       <span class="tour-dots" aria-hidden="true"><i></i><i></i><i></i></span>
-      <span class="tour-title">CVNova — full demo in 60 seconds</span>
+      <span class="tour-title">CVNova — create a CV in 60 seconds</span>
       <button type="button" class="tour-close" id="tourClose" aria-label="Close demo">×</button>
     </div>
     <div class="tour-stage">
@@ -348,8 +349,8 @@
                   <span class="tour-dl-btn" id="tourDlFree">Download free</span>
                 </div>
                 <div class="tour-dl-opt paid">
-                  <b>Paid clean <i>৳55</i></b>
-                  <small>Clean PDF without watermark. Pay by bKash, admin approves.</small>
+                  <b>Paid clean <i>৳76</i></b>
+                  <small>Clean PDF without watermark. Template ৳71 + ৳5 service. Pay by bKash, admin approves.</small>
                   <span class="tour-dl-btn ghost">Pay &amp; download</span>
                 </div>
               </div>
@@ -365,7 +366,7 @@
           <div class="tour-end" id="tourEnd">
             <span class="tour-end-ico">✓</span>
             <strong>Your CV is ready</strong>
-            <span>Template, color, text and download — done in about a minute.</span>
+            <span>Pick a template, style it, type your details, add sections and download the A4 PDF — done in about a minute.</span>
             <a href="builder?t=aurora" class="tour-end-btn">Try the builder →</a>
           </div>
 
@@ -373,6 +374,7 @@
           <span class="tour-ripple" id="tourRipple"></span>
         </div>
       </div>
+      <div class="tour-chapters" id="tourChapters" role="group" aria-label="Demo chapters"></div>
       <div class="tour-caption" id="tourCaption" aria-live="polite">Step 1 · Start on CVNova — building a CV is free</div>
     </div>
     <div class="tour-controls">
@@ -389,26 +391,38 @@
 <script src="js/polish.js"></script>
 <script>CVNova.init('index');</script>
 <script>
-// Load the 1-minute demo only when the visitor taps the button.
+// Load the demo players only when the visitor taps a button.
 (function () {
-    var btn = document.getElementById('openTourBtn');
-    if (!btn) return;
-    var loading = false;
-    btn.addEventListener('click', function () {
-        if (window.CVNovaTour) { window.CVNovaTour.open(); return; }
-        if (loading) return;
-        loading = true;
-        window.CVNovaTourLazy = true;
+    function addCss() {
+        if (document.querySelector('link[href="css/cv-tour.css"]')) return;
         var css = document.createElement('link');
         css.rel = 'stylesheet';
         css.href = 'css/cv-tour.css';
         document.head.appendChild(css);
-        var s = document.createElement('script');
-        s.src = 'js/cv-tour.js';
-        s.onload = function () { loading = false; if (window.CVNovaTour) window.CVNovaTour.open(); };
-        s.onerror = function () { loading = false; };
-        document.body.appendChild(s);
-    });
+    }
+    function wire(btnId, file, flag, globalName, openName) {
+        var btn = document.getElementById(btnId);
+        if (!btn) return;
+        var loading = false;
+        btn.addEventListener('click', function () {
+            var mod = window[globalName];
+            if (mod) { mod[openName](); return; }
+            if (loading) return;
+            loading = true;
+            window[flag] = true;
+            addCss();
+            var s = document.createElement('script');
+            s.src = file;
+            s.onload = function () {
+                loading = false;
+                if (window[globalName]) window[globalName][openName]();
+            };
+            s.onerror = function () { loading = false; };
+            document.body.appendChild(s);
+        });
+    }
+    wire('openTourBtn', 'js/cv-tour.js', 'CVNovaTourLazy', 'CVNovaTour', 'open');
+    wire('openBuilderDemoBtn', 'js/builder-demo.js', 'CVNovaBuilderDemoLazy', 'CVNovaBuilderDemo', 'open');
 })();
 </script>
 
