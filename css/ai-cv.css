@@ -199,6 +199,18 @@
     font-size: 0.74rem;
     color: var(--text-muted, #64748b);
 }
+.aic-edit-hint {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+    padding: 8px 16px;
+    font-size: 0.76rem;
+    line-height: 1.45;
+    color: var(--text-muted, #64748b);
+    background: rgba(99, 102, 241, 0.06);
+    border-bottom: 1px solid var(--border, #e2e8f0);
+}
 .aic-lang {
     display: inline-flex;
     gap: 2px;
@@ -784,6 +796,7 @@
     .aic-input-row { padding: 10px 10px 6px; }
     .aic-chat-foot { padding: 0 10px 10px; flex-wrap: wrap; }
     .aic-chat-note { font-size: 0.68rem; }
+    .aic-edit-hint { padding: 7px 12px; font-size: 0.72rem; }
     .aic-gate-card { padding: 26px 18px; }
 }
 @media (prefers-reduced-motion: reduce) {

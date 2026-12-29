@@ -62,6 +62,7 @@ const T = {
     yesOrSkip: '“হ্যাঁ” লিখুন বা Skip চাপুন।',
     badPhone: 'সঠিক মোবাইল নম্বর লিখুন, যেমন: ০১৭XXXXXXXX',
     editAria: 'উত্তর এডিট করুন',
+    editHint: '✏️ কোনো উত্তর বদলাতে চাইলে তার পাশের ✏️ বাটনে চাপুন।',
     saveEdit: 'সেভ করুন',
     cancelEdit: 'বাতিল',
     edited: 'উত্তর আপডেট হয়েছে ✓',
@@ -104,6 +105,7 @@ const T = {
     yesOrSkip: 'Type “Yes” or tap Skip.',
     badPhone: 'Enter a valid phone number, e.g. +8801XXXXXXXXX',
     editAria: 'Edit this answer',
+    editHint: '✏️ To change an answer, tap the ✏️ button next to it.',
     saveEdit: 'Save',
     cancelEdit: 'Cancel',
     edited: 'Answer updated ✓',
@@ -708,6 +710,11 @@ function updatePlanBadge() {
 function scrollMessages() {
   const box = $('aiMessages');
   if (box) box.scrollTop = box.scrollHeight;
+}
+
+function updateEditHint() {
+  const el = $('aiEditHint');
+  if (el) el.textContent = tx('editHint');
 }
 
 function addMessage(role, text, meta = null) {
@@ -1779,6 +1786,7 @@ function resetChat() {
 
   updatePlanBadge();
   updateDlNote();
+  updateEditHint();
   addMessage('assistant', tx('greet'));
   askCurrent();
 }
@@ -1787,6 +1795,7 @@ function setLang(lang) {
   if (lang !== 'bn' && lang !== 'en') return;
   if (chatLang === lang) return;
   chatLang = lang;
+  updateEditHint();
   document.querySelectorAll('.aic-lang-btn').forEach((b) => {
     const on = b.dataset.lang === chatLang;
     b.classList.toggle('on', on);
