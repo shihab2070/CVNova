@@ -454,6 +454,7 @@ function archetypeBDTable(state, d, template) {
   return `<div class="cv-archetype arch-bd-table">
     <header class="cv-bdt-head">
       <div>
+        <div class="cv-bdt-resumeof">${L('bannerResumeOf')}</div>
         <h1>${esc(p.fullName)}</h1>
         ${p.title ? `<div class="cv-bdt-title">${esc(p.title)}</div>` : ''}
         ${contactRow(p)}

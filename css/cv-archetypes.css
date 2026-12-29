@@ -215,6 +215,7 @@
   display: flex; justify-content: space-between; gap: 16px; align-items: flex-start;
   border-bottom: 2px solid var(--rp-accent, #1e3a8a); padding-bottom: 12px; margin-bottom: 16px;
 }
+.cv-bdt-resumeof { font-size: 0.78em; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--rp-accent, #1e3a8a); margin-bottom: 2px; }
 .cv-bdt-head h1 { margin: 0; font-size: 1.8em; color: var(--rp-heading, #0f172a); }
 .cv-bdt-title { font-weight: 600; color: var(--rp-accent, #1e3a8a); }
 .cv-table { width: 100%; border-collapse: collapse; font-size: 0.88em; }
@@ -241,7 +242,7 @@
 /* Print */
 @media print {
   .cv-archetype { width: 210mm; min-height: 297mm; border-radius: 0 !important; box-shadow: none !important; }
-  .cv-bs-banner, .cv-banner-top, .cv-sidebar, .cv-europass-side, .cv-bs-side { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .cv-bs-banner, .cv-banner-top, .cv-sidebar, .cv-europass-side, .cv-bs-side, .cv-table thead th { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
 
 /* Responsive */
