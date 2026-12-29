@@ -60,7 +60,12 @@ const T = {
     eyebrow: 'সহজ প্রশ্নোত্তর',
     heading: 'কয়েকটি সহজ প্রশ্ন',
     yesOrSkip: '“হ্যাঁ” লিখুন বা Skip চাপুন।',
-    badPhone: 'সঠিক মোবাইল নম্বর লিখুন, যেমন: ০১৭XXXXXXXX'
+    badPhone: 'সঠিক মোবাইল নম্বর লিখুন, যেমন: ০১৭XXXXXXXX',
+    editAria: 'উত্তর এডিট করুন',
+    saveEdit: 'সেভ করুন',
+    cancelEdit: 'বাতিল',
+    edited: 'উত্তর আপডেট হয়েছে ✓',
+    photoChanged: 'ছবি আপডেট হয়েছে ✓'
   },
   en: {
     greet: "Hello! I'm CVNova. Answer a few simple questions and I will build your complete CV. Write in English or Bangla — whichever is easier for you.",
@@ -97,7 +102,12 @@ const T = {
     eyebrow: 'Quick questions',
     heading: 'A few quick questions',
     yesOrSkip: 'Type “Yes” or tap Skip.',
-    badPhone: 'Enter a valid phone number, e.g. +8801XXXXXXXXX'
+    badPhone: 'Enter a valid phone number, e.g. +8801XXXXXXXXX',
+    editAria: 'Edit this answer',
+    saveEdit: 'Save',
+    cancelEdit: 'Cancel',
+    edited: 'Answer updated ✓',
+    photoChanged: 'Photo updated ✓'
   }
 };
 const tx = (key) => (T[chatLang] && T[chatLang][key]) || T.en[key] || '';
@@ -500,6 +510,8 @@ let designQuery = '';
 let designLang = 'en';
 let designTopic = 'all';
 let designSearchTimer = null;
+let editingMsg = null;
+let pendingPhotoEdit = null;
 const DESIGN_PAGE = 12;
 const GUEST_AI_CV_KEY = 'cvnova-guest-ai-cv-used-v1';
 const GUEST_AI_CV_LIMIT = 5;
@@ -698,7 +710,7 @@ function scrollMessages() {
   if (box) box.scrollTop = box.scrollHeight;
 }
 
-function addMessage(role, text) {
+function addMessage(role, text, meta = null) {
   const box = $('aiMessages');
   if (!box) return null;
   const wrap = document.createElement('div');
@@ -711,6 +723,18 @@ function addMessage(role, text) {
   bubble.className = 'aic-msg-bubble';
   bubble.textContent = text;
   wrap.append(ico, bubble);
+  // User answers get an edit button, so any written answer can be changed later.
+  if (role === 'user' && meta && meta.editKey) {
+    wrap.dataset.editKey = meta.editKey;
+    wrap.dataset.raw = meta.raw != null ? String(meta.raw) : String(text ?? '');
+    const editBtn = document.createElement('button');
+    editBtn.type = 'button';
+    editBtn.className = 'aic-msg-edit';
+    editBtn.title = tx('editAria');
+    editBtn.setAttribute('aria-label', tx('editAria'));
+    editBtn.textContent = '✏️';
+    wrap.append(editBtn);
+  }
   box.appendChild(wrap);
   scrollMessages();
   return wrap;
@@ -845,43 +869,128 @@ function askCurrent() {
   focusInput();
 }
 
-async function submitAnswer(rawInput) {
-  if (busy || generated) return;
-  const raw = cleanAnswer(rawInput);
-  if (!raw) return;
-  const item = currentItem();
-  if (!item) return;
+// Validate one answer. Used when the user sends an answer and when they edit it later.
+function readAnswer(item, rawInput) {
   const step = item.step;
-
-  if (step.type === 'photo' && !isSkip(raw)) {
-    toast(tx('photoUseBtn'), 'error');
-    return;
-  }
-
+  const raw = cleanAnswer(rawInput);
+  if (step.type === 'photo' && !isSkip(raw)) return { ok: false, message: tx('photoUseBtn') };
+  if (!raw) return { ok: false, message: tx('needAnswer') };
   const skip = isSkip(raw);
-  if (skip && step.required) {
-    toast(tx('needAnswer'), 'error');
-    return;
-  }
-  if (item.kind === 'more' && !skip && !isYes(raw)) {
-    toast(tx('yesOrSkip'), 'error');
-    return;
-  }
-
+  if (skip && step.required) return { ok: false, message: tx('needAnswer') };
+  if (item.kind === 'more' && !skip && !isYes(raw)) return { ok: false, message: tx('yesOrSkip') };
   let answer = skip ? '' : raw;
   if (step.key === 'email') {
     if (skip) answer = (user && user.email) || '';
-    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(raw)) {
-      toast(tx('badEmail'), 'error');
-      return;
-    }
+    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(raw)) return { ok: false, message: tx('badEmail') };
   } else if (!skip) {
     const norm = normalizeAnswer(item, raw);
-    if (!norm.ok) { toast(norm.message, 'error'); return; }
+    if (!norm.ok) return { ok: false, message: norm.message };
     answer = norm.value;
   }
+  return { ok: true, raw, skip, answer };
+}
 
-  addMessage('user', raw);
+// Rebuild the CV with the edited answers. The picked design stays selected.
+function refreshAfterEdit() {
+  if (!cvState) return;
+  const cv = buildCvFromAnswers(answers, { lang: chatLang, email: (user && user.email) || '' });
+  buildCV(cv, { keepDesign: true });
+}
+
+// Save an edited answer for an earlier question (before or after CV creation).
+function applyEditedAnswer(key, rawInput) {
+  const item = plan.find((it) => it.step.key === key);
+  if (!item) return { ok: false, message: tx('error') };
+  const res = readAnswer(item, rawInput);
+  if (!res.ok) return res;
+  answers[key] = res.answer;
+  if (item.kind === 'field') finalizeBlock(item.block);
+  if (key.startsWith('addr')) composeAddress();
+  if (generated) refreshAfterEdit();
+  return res;
+}
+
+function closeEditor(commit, raw) {
+  if (!editingMsg) return;
+  const { wrap, bubble, editBtn, origText } = editingMsg;
+  editingMsg = null;
+  bubble.classList.remove('editing');
+  bubble.innerHTML = '';
+  if (commit) {
+    bubble.textContent = raw;
+    wrap.dataset.raw = raw;
+  } else {
+    bubble.textContent = origText;
+  }
+  if (editBtn) editBtn.hidden = false;
+}
+
+function startEditMessage(wrap) {
+  const key = wrap.dataset.editKey;
+  if (!key) return;
+  const item = plan.find((it) => it.step.key === key);
+  if (!item) return;
+  if (editingMsg) closeEditor(false);
+  const bubble = wrap.querySelector('.aic-msg-bubble');
+  const editBtn = wrap.querySelector('.aic-msg-edit');
+  if (!bubble) return;
+  const origText = bubble.textContent;
+  bubble.classList.add('editing');
+  bubble.innerHTML = '';
+  const ta = document.createElement('textarea');
+  ta.className = 'aic-msg-edit-input';
+  ta.rows = 1;
+  ta.value = wrap.dataset.raw != null ? wrap.dataset.raw : origText;
+  ta.setAttribute('aria-label', tx('editAria'));
+  const row = document.createElement('span');
+  row.className = 'aic-msg-edit-row';
+  const save = document.createElement('button');
+  save.type = 'button';
+  save.className = 'aic-edit-save';
+  save.textContent = tx('saveEdit');
+  const cancel = document.createElement('button');
+  cancel.type = 'button';
+  cancel.className = 'aic-edit-cancel';
+  cancel.textContent = tx('cancelEdit');
+  row.append(save, cancel);
+  bubble.append(ta, row);
+  editingMsg = { wrap, bubble, editBtn, origText };
+  if (editBtn) editBtn.hidden = true;
+
+  const grow = () => { ta.style.height = 'auto'; ta.style.height = Math.min(ta.scrollHeight || 36, 140) + 'px'; };
+  const done = () => {
+    if (!editingMsg) return;
+    const res = applyEditedAnswer(key, ta.value);
+    if (!res.ok) { toast(res.message || tx('needAnswer'), 'error'); ta.focus(); return; }
+    closeEditor(true, res.raw);
+    if (generated) toast(tx('edited'), 'success');
+  };
+  save.addEventListener('click', done);
+  cancel.addEventListener('click', () => closeEditor(false));
+  ta.addEventListener('input', grow);
+  ta.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); done(); }
+    else if (e.key === 'Escape') { e.preventDefault(); closeEditor(false); }
+  });
+  grow();
+  ta.focus();
+  try { ta.setSelectionRange(ta.value.length, ta.value.length); } catch (e) {}
+}
+
+async function submitAnswer(rawInput) {
+  if (busy || generated) return;
+  const item = currentItem();
+  if (!item) return;
+  const step = item.step;
+  const res = readAnswer(item, rawInput);
+  if (!res.ok) {
+    // Stay silent when the box is empty, like before.
+    if (cleanAnswer(rawInput)) toast(res.message || tx('needAnswer'), 'error');
+    return;
+  }
+  const { raw, skip, answer } = res;
+
+  addMessage('user', raw, item.kind === 'more' ? null : { editKey: step.key, raw });
   transcript.push({ role: 'user', content: raw });
   answers[step.key] = answer;
 
@@ -1179,7 +1288,7 @@ const nativeItem = (type, it) => {
   }
 };
 
-function buildCV(cv) {
+function buildCV(cv, { keepDesign = false } = {}) {
   resumeLang = cv.lang === 'bn' ? 'bn' : 'en';
   const personal = {
     fullName: String((cv.personal && cv.personal.fullName) || answers.fullName || '').trim(),
@@ -1217,17 +1326,28 @@ function buildCV(cv) {
   }).filter((s) => (s.content && s.content.trim()) || (s.items && s.items.length));
   cvState = { labels, personal, sections };
   resumeName = `${personal.fullName || 'My'} - Resume`;
-  designLang = resumeLang;
-  designTopic = 'all';
-  designQuery = '';
+  if (!keepDesign) {
+    designLang = resumeLang;
+    designTopic = 'all';
+    designQuery = '';
+  }
 
   $('aiProgress').hidden = true;
   $('aiResultBox').hidden = false;
   updateDlNote();
-  renderDesigns();
-  // Save the new CV at once, so "Edit in builder" keeps the user's own data
-  // even before a design is picked.
-  persistCurrentResume();
+  if (keepDesign && currentTemplate) {
+    // An answer was edited: refresh the preview and cards but keep the picked design.
+    const keepId = currentTemplate.id;
+    renderDesigns();
+    const idx = designList.findIndex((t) => t.id === keepId);
+    if (idx >= 0) selectDesign(idx);
+    else persistCurrentResume();
+  } else {
+    renderDesigns();
+    // Save the new CV at once, so "Edit in builder" keeps the user's own data
+    // even before a design is picked.
+    persistCurrentResume();
+  }
 }
 
 const langOf = (t) => (t && t.lang === 'bn' ? 'bn' : 'en');
@@ -1441,12 +1561,40 @@ async function onChatPhotoPicked(ev) {
   const input = ev.target;
   const file = input.files && input.files[0];
   input.value = '';
-  if (!file) return;
+  if (!file) { pendingPhotoEdit = null; return; }
+  if (chatPhotoBusy) return;
+  if (!/^image\//i.test(file.type)) { toast(tx('photoBad'), 'error'); pendingPhotoEdit = null; return; }
+  if (file.size > 10 * 1024 * 1024) { toast(tx('photoTooBig'), 'error'); pendingPhotoEdit = null; return; }
+
+  // The user tapped ✏️ on the earlier photo answer: replace the photo only.
+  if (pendingPhotoEdit) {
+    const wrap = pendingPhotoEdit;
+    pendingPhotoEdit = null;
+    if (busy) return;
+    chatPhotoBusy = true;
+    try {
+      const dataUrl = await compressImage(file);
+      const saved = await archivePhoto(file);
+      if (!saved.ok) {
+        toast('Photo Vault upload failed: ' + (saved.error || 'please retry'), 'error');
+        return;
+      }
+      answers.photo = dataUrl;
+      const bubble = wrap.querySelector('.aic-msg-bubble');
+      if (bubble) bubble.textContent = tx('photoAdded');
+      wrap.dataset.raw = tx('photoAdded');
+      if (generated) { refreshAfterEdit(); toast(tx('photoChanged'), 'success'); }
+    } catch (err) {
+      toast(tx('photoFail'), 'error');
+    } finally {
+      chatPhotoBusy = false;
+    }
+    return;
+  }
+
   const item = currentItem();
   const step = item && item.step;
-  if (busy || generated || chatPhotoBusy || !step || step.type !== 'photo') return;
-  if (!/^image\//i.test(file.type)) { toast(tx('photoBad'), 'error'); return; }
-  if (file.size > 10 * 1024 * 1024) { toast(tx('photoTooBig'), 'error'); return; }
+  if (busy || generated || !step || step.type !== 'photo') return;
   chatPhotoBusy = true;
   try {
     const dataUrl = await compressImage(file);
@@ -1457,7 +1605,7 @@ async function onChatPhotoPicked(ev) {
     }
     answers[step.key] = dataUrl;
     answers.photo = dataUrl;
-    addMessage('user', tx('photoAdded'));
+    addMessage('user', tx('photoAdded'), { editKey: 'photo', raw: tx('photoAdded') });
     transcript.push({ role: 'user', content: tx('photoAdded') });
     setChips([]);
     advance(item, { skip: false, raw: tx('photoAdded') });
@@ -1598,6 +1746,8 @@ function resetChat() {
   awaitingCreate = false;
   chatPhotoBusy = false;
   polishing = false;
+  editingMsg = null;
+  pendingPhotoEdit = null;
   designShown = 0;
   designQuery = '';
   clearTimeout(designSearchTimer);
@@ -1747,12 +1897,26 @@ function bindEvents() {
     if (!btn) return;
     const chip = currentChips[Number(btn.dataset.chipIdx)];
     if (!chip) return;
-    if (chip.action === 'photo') { $('aiChatPhotoInput').click(); return; }
+    if (chip.action === 'photo') { pendingPhotoEdit = null; $('aiChatPhotoInput').click(); return; }
     if (chip.action === 'create' || chip.retry) { createCvNow(); return; }
     submitAnswer(chip.value);
   });
 
   $('aiChatPhotoInput').addEventListener('change', onChatPhotoPicked);
+
+  // ✏️ on any user answer bubble opens an inline editor for that answer.
+  $('aiMessages').addEventListener('click', (e) => {
+    const btn = e.target.closest('.aic-msg-edit');
+    if (!btn || busy || chatPhotoBusy) return;
+    const wrap = btn.closest('.aic-msg');
+    if (!wrap) return;
+    if (wrap.dataset.editKey === 'photo') {
+      pendingPhotoEdit = wrap;
+      $('aiChatPhotoInput').click();
+      return;
+    }
+    startEditMessage(wrap);
+  });
   $('aiPolishBtn').addEventListener('click', polishInput);
   $('aiCreateBtn').addEventListener('click', createCvNow);
   $('aiMoreDesigns').addEventListener('click', () => appendDesigns(DESIGN_PAGE));
