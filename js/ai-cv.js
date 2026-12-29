@@ -638,7 +638,7 @@ function showGuestGate() {
     '<a class="btn btn-primary" href="builder">Open the builder</a><a class="btn btn-secondary" href="login?next=ai-cv">Sign in</a>');
 }
 function showUnavailableGate() {
-  showGate('⚙️', 'CV Maker is not switched on yet',
+  showGate('⚙️', 'AI CV Maker is not switched on yet',
     'An admin needs to run <code>supabase/ai-cv.sql</code> and deploy the <code>cv-ai</code> Edge Function once. After that, refresh this page.',
     retryBtn);
 }
@@ -660,8 +660,8 @@ function showBlockedGate(status) {
   const blocked = !status || status.status !== 'restricted' && status.error !== 'restricted';
   const title = blocked ? 'Account blocked' : 'Account restricted';
   const text = blocked
-    ? `Your account is blocked${until ? ` until <strong>${esc(until)}</strong>` : ''}. CV Maker is not available for this account.`
-    : 'Your account is restricted. CV Maker is not available for this account.';
+    ? `Your account is blocked${until ? ` until <strong>${esc(until)}</strong>` : ''}. AI CV Maker is not available for this account.`
+    : 'Your account is restricted. AI CV Maker is not available for this account.';
   const note = status && status.reason ? `Reason: ${esc(status.reason)}` : '';
   showGate('⛔', title, text, '<a class="btn btn-primary btn-sm" href="dashboard">Go to dashboard</a>', note);
 }

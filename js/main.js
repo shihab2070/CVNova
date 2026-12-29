@@ -90,7 +90,7 @@
                 { href: 'templates', page: 'templates', label: 'CV Templates', icon: '🎨' },
                 { href: 'letters', page: 'letters', label: 'Letters & Applications', icon: '📝' },
                 { href: 'builder', page: 'builder', label: 'Resume Builder', icon: '✏️' },
-                { href: 'ai-cv', page: 'ai-cv', label: 'CV Maker', icon: '✨' },
+                { href: 'ai-cv', page: 'ai-cv', label: 'AI CV Maker', icon: '✨' },
                 { href: 'history', page: 'history', label: 'History', icon: '🕘' }
             ]
         },
@@ -111,7 +111,7 @@
                 { href: 'templates', page: 'templates', label: 'CV Templates', icon: '🎨' },
                 { href: 'letters', page: 'letters', label: 'Letters', icon: '📝' },
                 { href: 'builder', page: 'builder', label: 'Builder', icon: '✏️' },
-                { href: 'ai-cv', page: 'ai-cv', label: 'CV Maker', icon: '✨' },
+                { href: 'ai-cv', page: 'ai-cv', label: 'AI CV Maker', icon: '✨' },
                 { href: 'history', page: 'history', label: 'History', icon: '🕘' },
                 { href: 'pricing', page: 'pricing', label: 'Pricing', icon: '💳' }
             ]
