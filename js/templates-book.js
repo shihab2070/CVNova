@@ -7,7 +7,7 @@
 // accent colour, paper tint, font and layout, in serial order (CV-001 … CV-1000).
 
 const FIRST = [
-  'Md. Belal', 'Md. Mozammel', 'Md. Jahangir', 'Md. Rafiqul', 'Md. Shahin',
+  'Md. Belal', 'Md. Muzammil', 'Md. Jahangir', 'Md. Rafiqul', 'Md. Shahin',
   'Abul Kalam', 'Abdul Karim', 'S.M. Rasel', 'Md. Aminul', 'Md. Nazrul',
   'Mostafa', 'Shafiqul', 'Mizanur', 'Anwar', 'Rezaul', 'Kamrul', 'Habibur',
   'Sabbir', 'Tanvir', 'Arif', 'Rashed', 'Mehedi', 'Nazmul', 'Jamil', 'Sumon',
@@ -141,6 +141,8 @@ for (let i = 0; i < 1000; i++) {
   const company = COMPANIES[(i * 5 + 1) % COMPANIES.length];
   const role = ROLES[(i * 3 + 2) % ROLES.length];
   const serial = i + 1;
+  // Ready CV of Md. Muzammil Hossain, in the standard "Resume of" table format.
+  const isMuzammil = person === 'Md. Muzammil Hossain';
   book.push({
     id: 'bk-' + ser(serial),
     name: person,
@@ -151,11 +153,13 @@ for (let i = 0; i < 1000; i++) {
     categoryLabel: CAT_LABEL[category],
     styleClass: STYLE_CLASS[category],
     tags: [...PATTERN[i % PATTERN.length], 'book-cv', slug(district), slug(company)],
-    description: `Book CV ${serial} of 1000 — ${person}, ${role} at ${company}, ${district}. Sample text follows the book order (objectives, personal information, academic qualification, computer literacy, extra curriculum, achievements, experience, references).`,
+    description: isMuzammil
+      ? `Book CV ${serial} of 1000 — ${person}. Standard Bangladeshi CV format: personal profile, academic qualification table (S.S.C to M.B.A) and declaration. Edit and print for job applications.`
+      : `Book CV ${serial} of 1000 — ${person}, ${role} at ${company}, ${district}. Sample text follows the book order (objectives, personal information, academic qualification, computer literacy, extra curriculum, achievements, experience, references).`,
     popularity: 80 + ((i * 7) % 19),
-    archetype: ARCHES[(i * 3 + 1) % ARCHES.length],
+    archetype: isMuzammil ? 'bd-table' : ARCHES[(i * 3 + 1) % ARCHES.length],
     person,
-    role,
+    role: isMuzammil ? 'Accounting Professional' : role,
     company,
     city: district,
     look: {
@@ -173,6 +177,7 @@ export const BOOK_TEMPLATES = book;
 export function bookSampleFor(t) {
   const i = ((t && t.serial) || 1) - 1;
   const person = (t && t.person) || 'Md. Belal Hossain';
+  if (person === 'Md. Muzammil Hossain') return muzammilSample(t);
   const district = (t && t.city) || 'Dhaka';
   const role = (t && t.role) || 'Marketing Executive Officer';
   const company = (t && t.company) || 'Beximco Company Limited';
@@ -268,6 +273,45 @@ export function bookSampleFor(t) {
           { name: ref1.name, designation: ref1.designation, organization: pick(INSTITUTES, 3), email: '', phone: '', relationship: '' },
           { name: ref2.name, designation: ref2.designation, organization: pick(BOARDS, 2), email: '', phone: '', relationship: '' }
         ]
+      }
+    ],
+    labels: { ...(t && t.labels ? t.labels : {}) }
+  };
+}
+
+/** Ready CV of Md. Muzammil Hossain — personal profile, academic qualification
+ *  table (M.B.A → S.S.C) and declaration. Prints cleanly on one A4 page. */
+function muzammilSample(t) {
+  return {
+    personal: {
+      fullName: 'Md. Muzammil Hossain',
+      title: 'Accounting Professional',
+      email: 'example@email.com',
+      phone: '01XXXXXXXXX',
+      location: 'Bangladesh',
+      linkedin: '',
+      github: '',
+      website: '',
+      photo: null
+    },
+    sections: [
+      {
+        id: 'summary', type: 'summary', title: 'Personal profile', visible: true, column: 'main',
+        content: 'M.B.A and B.B.A graduate from National University with a strong academic background in Commerce. Diligent, well-organised and eager to build a career in accounting, finance or general management where I can apply my education, learn quickly and contribute to the organisation.'
+      },
+      {
+        id: 'education', type: 'education', title: 'Academic Qualification', visible: true, column: 'main',
+        items: [
+          { degree: 'M.B.A', school: 'National University', location: '', dates: '2007', details: '3.30 (CGPA)' },
+          { degree: 'B.B.A', school: 'National University', location: '', dates: '2006', details: '3.40 (CGPA)' },
+          { degree: 'H.S.C (Commerce)', school: 'Dhaka Board', location: '', dates: '2002', details: '4.40 (GPA)' },
+          { degree: 'S.S.C (Commerce)', school: 'Dhaka Board', location: '', dates: '2000', details: '4.66 (GPA)' }
+        ]
+      },
+      {
+        id: 'declaration', type: 'declaration', title: 'Declaration', visible: true, column: 'main',
+        content: 'I hereby declare that all the information given above is true to the best of my knowledge and belief.',
+        date: '', place: '', signature: ''
       }
     ],
     labels: { ...(t && t.labels ? t.labels : {}) }

@@ -20,3 +20,18 @@
 @media (max-width: 380px) {
   .aic-steps { grid-template-columns: 1fr; }
 }
+
+/* Auto-fix spelling switch under the chat input. */
+.aic-spell-toggle {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+  padding: 2px 16px 8px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text-main, #0f172a);
+  cursor: pointer;
+}
+.aic-spell-toggle input { width: 15px; height: 15px; accent-color: var(--primary, #6366f1); margin: 0; }
+.aic-spell-toggle small { font-weight: 500; font-size: 0.7rem; color: var(--text-muted, #64748b); }
