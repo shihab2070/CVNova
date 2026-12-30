@@ -4,8 +4,8 @@
 -- Safe to run again (idempotent). It is also included in supabase/setup.sql
 -- and supabase/admin-panel.sql.
 --
--- 500 appointment letters (big-company letterhead styles, ৳115–৳235 + ৳5
--- service): a bKash payment creates a PENDING request. The admin approves it
+-- 500 appointment letters (big-company letterhead styles, fixed ৳20, no
+-- service charge): a bKash payment creates a PENDING request. The admin approves it
 -- in the admin panel, then complete_download() issues the one-time token and
 -- the clean PDF opens.
 --
@@ -1039,8 +1039,11 @@ on conflict (template_id) do update
       name = excluded.name,
       updated_at = now();
 
+-- Every letter costs a flat ৳20 (no service charge).
+update public.letter_prices set price = 20, updated_at = now() where price <> 20;
+
 -- Paid letter download request.
---   appointment → pending request (admin approval needed), amount = price + 5
+--   appointment → pending request (admin approval needed), amount = 20
 --   application → auto-approved request, amount = 20 (no service charge)
 create or replace function public.request_letter_download(
   p_resume_name text,
@@ -1096,14 +1099,10 @@ begin
     return jsonb_build_object('ok', false, 'error', 'invalid_template');
   end if;
 
-  -- Application letters: fixed ৳20 total and no admin approval.
-  -- Appointment letters: template price + ৳5 service and admin approval.
+  -- All letters: fixed ৳20 total, no service charge.
+  -- Application letters are auto-approved; appointment letters need admin approval.
   v_auto := (tpl.kind = 'application');
-  if v_auto then
-    v_price := 20;
-  else
-    v_price := greatest(20, least(300, tpl.price)) + 5;
-  end if;
+  v_price := 20;
 
   if not v_free then
     v_free := coalesce((rec.free_items ->> case when v_auto then 'application' else 'appointment' end)::boolean, false);

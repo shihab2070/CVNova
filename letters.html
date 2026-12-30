@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
 <meta name="theme-color" content="#0f172a" media="(prefers-color-scheme: dark)" />
 <title>Appointment &amp; Application Letters — CVNova</title>
-<meta name="description" content="500 appointment letters for big-company letterheads and 500 plain black & white application letters for Bangladesh standard jobs. English + Bangla. Application letter ৳20; appointment letters from ৳115." />
+<meta name="description" content="500 appointment letters for big-company letterheads and 500 plain black & white application letters for Bangladesh standard jobs. English + Bangla. All appointment and application letters cost a fixed ৳20." />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..800&family=Noto+Sans+Bengali:wght@400..700&display=swap" rel="stylesheet" />
@@ -32,7 +32,7 @@
         <nav class="breadcrumb"><a href="./">Home</a> <span>›</span> <span>Letters</span></nav>
         <span class="eyebrow">500 appointment letters + 500 application letters · 250 English + 250 Bangla each · Bangladesh standard jobs</span>
         <h1 class="mt-4">Appointment &amp; <span class="gradient-text">Application Letters</span></h1>
-        <p>Pick a letter, fill your details with a live A4 preview, and download a clean PDF. Appointment letters look like big-company letterheads and need admin approval. Application letters are plain black &amp; white and cost only ৳20 — no admin approval needed.</p>
+        <p>Pick a letter, fill your details with a live A4 preview, and download a clean PDF. All letters cost a fixed ৳20 only. Appointment letters look like big-company letterheads and need admin approval. Application letters are plain black &amp; white and need no admin approval.</p>
     </div>
 </section>
 
@@ -47,7 +47,7 @@
         <div class="lt-price-banner">
             <div class="lt-price-box corporate">
                 <strong>📄 Appointment Letters — 500 templates</strong>
-                <span>Big-company letterhead styles for Bangladesh standard jobs. Each template has its own price (৳115–৳235) + ৳5 service. Pay by bKash and the admin approves the clean PDF.</span>
+                <span>Big-company letterhead styles for Bangladesh standard jobs. Fixed price <strong>৳20 only</strong> (no service charge). Pay by bKash and the admin approves the clean PDF.</span>
             </div>
             <div class="lt-price-box plain">
                 <strong>✉️ Application Letters — 500 templates</strong>
@@ -105,7 +105,7 @@
 <script src="js/polish.js"></script>
 
 <script type="module">
-import { LETTER_TEMPLATES, letterSampleFor, letterPriceInfo, letterTaka, LETTER_SERVICE_CHARGE } from './js/letters-data.js';
+import { LETTER_TEMPLATES, letterSampleFor, letterPriceInfo, letterTaka, LETTER_PRICE } from './js/letters-data.js';
 import { renderLetterHtml } from './js/letters-render.js';
 
 const PAGE_SIZE = 12;
@@ -165,7 +165,7 @@ function priceLine(t) {
   if (t.kind === 'application') {
     return { price: letterTaka(info.total), note: 'fixed price · plain black & white · no admin approval' };
   }
-  return { price: letterTaka(info.price), note: `+ ${letterTaka(LETTER_SERVICE_CHARGE)} service · admin approval` };
+  return { price: letterTaka(info.price) + ' only', note: 'fixed price · admin approval' };
 }
 
 function letterCard(t) {
@@ -324,7 +324,7 @@ function openPreview(t) {
     t.kind === 'appointment' ? 'Appointment letter · big-company letterhead' : 'Application letter · plain black & white',
     t.roleEn,
     t.lang === 'bn' ? 'Bangla' : 'English',
-    t.kind === 'application' ? letterTaka(20) + ' only' : letterTaka(letterPriceInfo(t).price) + ' + ৳5 service'
+    letterTaka(LETTER_PRICE) + ' only'
   ].join(' · ');
   modalUse.href = 'letter-builder?t=' + encodeURIComponent(t.id);
   modalPaper.innerHTML = `<div class="lt-scale-wrap">${renderLetterHtml(t, letterSampleFor(t))}</div>`;

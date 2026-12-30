@@ -1,12 +1,13 @@
 // js/letters-data.js
 // CVNova — Appointment Letters (500) + Application Letters (500).
 // 500 appointment letters: 250 English + 250 Bangla. Big-company letterhead
-// styles for Bangladesh standard jobs. Each has its own price (৳115–৳235).
+// styles for Bangladesh standard jobs. All letters cost a fixed ৳20.
 // 500 application letters: 250 English + 250 Bangla. Plain black & white,
 // simple layout, fixed price ৳20, no admin approval needed.
 
-export const APPLICATION_LETTER_PRICE = 20;
-export const LETTER_SERVICE_CHARGE = 5;
+export const LETTER_PRICE = 20;
+export const APPLICATION_LETTER_PRICE = LETTER_PRICE;
+export const LETTER_SERVICE_CHARGE = 0;
 
 /* ============================================================
    BANGLADESH STANDARD JOBS (50 roles)
@@ -177,7 +178,7 @@ function buildAppointmentTemplates() {
         n += 1;
         const id = 'ap-' + String(n).padStart(3, '0');
         // Every style has 25 roles; both halves of the 50 BD jobs are covered.
-        const price = Math.max(99, Math.min(299, Math.round((st.price + ((n % 3) * 10)) / 5) * 5 - 5));
+        const price = LETTER_PRICE;
         const roleName = lang === 'bn' ? role.bn : role.en;
         const styleName = st[lang];
         out.push({
@@ -269,12 +270,10 @@ export function getLetterTemplate(id) {
   return BY_ID.get(String(id || '')) || null;
 }
 
-/** Price shown on cards: appointment = template price + service; application = flat ৳20. */
+/** Price shown on cards: every letter is a flat ৳20 (no service charge). */
 export function letterPriceInfo(t) {
   if (!t) return { price: 0, service: 0, total: 0 };
-  if (t.kind === 'application') return { price: APPLICATION_LETTER_PRICE, service: 0, total: APPLICATION_LETTER_PRICE };
-  const price = Number(t.price) || 99;
-  return { price, service: LETTER_SERVICE_CHARGE, total: price + LETTER_SERVICE_CHARGE };
+  return { price: LETTER_PRICE, service: 0, total: LETTER_PRICE };
 }
 
 export function letterTaka(n) {
