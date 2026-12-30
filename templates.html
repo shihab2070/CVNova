@@ -30,7 +30,7 @@
         <nav class="breadcrumb"><a href="./">Home</a> <span>›</span> <span>Templates</span></nav>
         <span class="eyebrow">174 companies · 5,400 designs · 2,700 English + 2,700 Bangla · ৳10–৳60</span>
         <h1 class="mt-4">Find the <span class="gradient-text">perfect template</span> for your career</h1>
-        <p>Search by price, company, industry or language. Every card is a real CV preview. 5,400 CV templates (2,700 English + 2,700 Bangla), plus 1,000 letter templates (500 English, 500 Bangla) on the Letters page. Only 10 CVs load on one page, so the site stays fast on slow internet.</p>
+        <p>Search by price, company, industry or language. Every card is a real CV preview. Only 10 CVs load on one page, so the site stays fast on slow internet.</p>
     </div>
 </section>
 
@@ -121,7 +121,7 @@
 <script type="module">
 import { TEMPLATES, CATEGORIES } from './js/templates-data.js';
 import { hydrateTemplateThumbs, openTemplatePreview, bindPreviewTriggers } from './js/template-preview.js';
-import { searchCompanies, findCompany, recommendedTemplatesForCompany, sectorForCompany, normalizeText } from './js/companies-data.js';
+import { searchCompanies, findCompany, recommendedTemplatesForCompany, sectorForCompany, normalizeText, companyLogoHtml } from './js/companies-data.js';
 import { priceForTemplate, oldPriceForTemplate, taka, SERVICE_CHARGE, PRICE_TIERS, tierById, inPriceTier } from './js/pricing.js';
 
 const PAGE_SIZE = 10;
@@ -319,9 +319,10 @@ function renderCompanyBanner() {
   const c = activeCompany;
   const g = sectorForCompany(c);
   bannerEl.hidden = false;
+  const logo = companyLogoHtml(c);
   bannerEl.innerHTML = `
     <div class="tcb-main">
-      <span class="tcb-ico" aria-hidden="true">🏢</span>
+      <span class="tcb-ico${logo ? ' has-logo' : ''}" aria-hidden="true">${logo || '🏢'}</span>
       <div>
         <strong>CV templates for ${esc(c.name)}</strong>
         <span>${esc(c.sectorLabel)} · ${esc(c.industry)} · ${esc(c.hq)}${c.founded ? ' · Est. ' + esc(c.founded) : ''}${c.active ? '' : ' · Defunct'}</span>

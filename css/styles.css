@@ -2825,6 +2825,21 @@ body::before {
     background: rgba(99, 102, 241, 0.2);
     color: #c7d2fe;
 }
+/* Real company logo (image) in a card or banner; initials stay as fallback. */
+.cc-logo.has-logo,
+.tcb-ico.has-logo,
+.cb-ico.has-logo {
+    background: #ffffff;
+    border: 1px solid var(--border);
+    padding: 6px;
+}
+.co-logo-img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+    border-radius: 6px;
+}
 .cc-head h3 { font-size: 0.95rem; margin: 0; line-height: 1.25; }
 .cc-head p { margin: 2px 0 0; font-size: 0.74rem; color: var(--text-muted); }
 .cc-focus {

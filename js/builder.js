@@ -1,6 +1,6 @@
 // js/builder.js
 import { TEMPLATES, designForTemplate, relatedTemplates } from './templates-data.js';
-import { findCompany, recommendedTemplatesForCompany, sectorForCompany, applyCompanyToState } from './companies-data.js';
+import { findCompany, recommendedTemplatesForCompany, sectorForCompany, applyCompanyToState, companyLogoHtml } from './companies-data.js';
 import { DESIGN_PRESETS, QUICK_LOOKS, FONT_OPTIONS, FONT_STACKS } from './design-presets.js';
 import {
   listResumes, getResume, saveResume, deleteResume, duplicateResume,
@@ -2064,9 +2064,10 @@ function renderCompanyBanner() {
   const g = sectorForCompany(companyDef);
   const recs = recommendedTemplatesForCompany(companyDef);
   companyBanner.hidden = false;
+  const logo = companyLogoHtml(companyDef);
   companyBanner.innerHTML = `
     <div class="cb-text">
-      <span class="cb-ico" aria-hidden="true">🎯</span>
+      <span class="cb-ico${logo ? ' has-logo' : ''}" aria-hidden="true">${logo || '🎯'}</span>
       <div>
         <strong>CV for ${esc(companyDef.name)}</strong>
         <span>${esc(companyDef.industry)} · ${esc(companyDef.hq)} · Suggested roles: ${esc(g.roles.join(', '))}. Title, summary and skills are tuned for this company — edit any line.</span>

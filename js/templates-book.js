@@ -197,7 +197,7 @@ export function bookSampleFor(t) {
       fullName: person,
       title: role,
       email,
-      phone: '01' + (7 + (i % 3)) + 'XXXXXXX',
+      phone: '017' + String(12 + (i % 7)) + '-' + String(100000 + (i * 7919) % 899999),
       location: district + ', Bangladesh',
       linkedin: '',
       github: '',

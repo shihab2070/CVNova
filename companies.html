@@ -55,7 +55,7 @@
 <script src="js/polish.js"></script>
 
 <script type="module">
-import { COMPANY_SECTOR_LIST, searchCompanies, sectorForCompany, normalizeText } from './js/companies-data.js';
+import { COMPANY_SECTOR_LIST, searchCompanies, sectorForCompany, normalizeText, companyLogoHtml } from './js/companies-data.js';
 import { createWindowedGrid } from './js/windowed-grid.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({
@@ -82,10 +82,11 @@ function initials(name) {
 }
 
 function companyCard(c) {
+  const logo = companyLogoHtml(c);
   return `
   <article class="company-card">
     <div class="cc-head">
-      <span class="cc-logo" aria-hidden="true">${esc(initials(c.name))}</span>
+      <span class="cc-logo${logo ? ' has-logo' : ''}" aria-hidden="true">${logo || esc(initials(c.name))}</span>
       <div>
         <h3>${esc(c.name)}</h3>
         <p>${esc(c.sectorLabel)} · ${esc(c.hq)}</p>

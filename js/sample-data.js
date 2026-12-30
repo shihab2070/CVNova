@@ -42,19 +42,19 @@ export const SAMPLE_STATES = {
   modern: mkSample({
     personal: {
       fullName: 'Arif Hasan', title: 'Full Stack Developer',
-      email: 'example@email.com', phone: '',
+      email: 'arif.hasan@gmail.com', phone: '+880 1712-345678',
       location: 'Dhaka, Bangladesh', linkedin: 'linkedin.com/in/arifhasan',
       github: 'github.com/arifhasan', website: 'arifhasan.dev'
     },
-    summary: 'Full Stack Developer with 5 years of experience building fast, secure web apps with React, Node.js and PostgreSQL. I have worked on products used by 40,000+ people every month and turn business needs into clean, testable code.',
+    summary: 'Full Stack Developer with 5 years of experience building fast, secure web apps with React, Node.js and PostgreSQL. At Grameenphone I helped rebuild a customer portal used by 4 lakh people every month. I turn business needs into clean, testable code.',
     experience: [
       {
-        role: 'Senior Software Engineer', company: 'CloudNest', location: 'Dhaka', dates: '2022 – Present',
+        role: 'Senior Software Engineer', company: 'Grameenphone', location: 'Dhaka', dates: '2022 – Present',
         bullets: 'Rebuilt the customer portal with React and Node.js, cutting page load time by 45%.\nDesigned REST APIs that power 3 mobile apps used by 40,000 people every month.\nMentored 2 junior developers and added a code review checklist that cut release bugs by 30%.'
       },
       {
-        role: 'Software Engineer', company: 'PixelWorks', location: 'Remote', dates: '2019 – 2022',
-        bullets: 'Built booking and payment flows that raised checkout success by 18%.\nAutomated deployments with Docker and GitHub Actions, cutting release time from 2 hours to 15 minutes.'
+        role: 'Software Engineer', company: 'Robi Axiata', location: 'Dhaka', dates: '2019 – 2022',
+        bullets: 'Built recharge and payment flows that raised checkout success by 18%.\nAutomated deployments with Docker and GitHub Actions, cutting release time from 2 hours to 15 minutes.'
       }
     ],
     projects: [
@@ -71,24 +71,24 @@ export const SAMPLE_STATES = {
   professional: mkSample({
     personal: {
       fullName: 'Nadia Karim', title: 'Finance Manager',
-      email: 'example@email.com', phone: '',
+      email: 'nadia.karim@gmail.com', phone: '+880 1815-223344',
       location: 'Chattogram, Bangladesh', linkedin: 'linkedin.com/in/nadiakarim',
       github: '', website: ''
     },
-    summary: 'Finance Manager with 8 years of experience in budgeting, financial reporting and audit readiness for manufacturing and retail companies. I give leadership clear, timely numbers so they can make confident decisions.',
+    summary: 'Finance Manager with 8 years of experience in budgeting, financial reporting and audit readiness for manufacturing and retail companies. At PRAN-RFL Group I give leadership clear, timely numbers so they can make confident decisions.',
     experience: [
       {
-        role: 'Finance Manager', company: 'Delta Foods Ltd.', location: 'Chattogram', dates: '2021 – Present',
+        role: 'Finance Manager', company: 'PRAN-RFL Group', location: 'Chattogram', dates: '2021 – Present',
         bullets: 'Managed annual budgets of BDT 250M across 5 departments with 98% forecast accuracy.\nCut monthly closing time from 9 days to 5 days by redesigning the reporting process.\nLed external audits with zero major findings for 3 years in a row.'
       },
       {
-        role: 'Senior Accountant', company: 'Bay Traders', location: 'Dhaka', dates: '2017 – 2021',
+        role: 'Senior Accountant', company: 'ACI Limited', location: 'Dhaka', dates: '2017 – 2021',
         bullets: 'Prepared VAT returns, bank reconciliations and cash-flow forecasts for 3 business units.\nTrained a team of 4 on the new ERP system, cutting data entry errors by half.'
       }
     ],
     education: [
       { degree: 'MBA in Finance', school: 'University of Dhaka', location: 'Dhaka', dates: '2019 – 2021', details: 'CGPA 3.70 / 4.00' },
-      { degree: 'BBA in Accounting', school: 'IIUC', location: 'Chattogram', dates: '2013 – 2017', details: 'CGPA 3.65 / 4.00' }
+      { degree: 'BBA in Accounting', school: 'University of Chittagong', location: 'Chattogram', dates: '2013 – 2017', details: 'CGPA 3.65 / 4.00' }
     ],
     skills: 'Financial Reporting, Budgeting, IFRS, VAT & Tax, Excel, ERP (SAP), Audit, Cash Flow, Team Leadership',
     certifications: [{ name: 'Chartered Accountancy (Partly Qualified)', issuer: 'ICAB', dates: '2019', id: '' }],
@@ -98,18 +98,18 @@ export const SAMPLE_STATES = {
   minimal: mkSample({
     personal: {
       fullName: 'Sadia Islam', title: 'Content Strategist',
-      email: 'example@email.com', phone: '',
+      email: 'sadia.islam@gmail.com', phone: '+880 1912-334455',
       location: 'Dhaka, Bangladesh', linkedin: 'linkedin.com/in/sadiaislam',
       github: '', website: 'sadiaislam.co'
     },
-    summary: 'Content Strategist who plans and writes clear, useful content for brands and SaaS products. I combine research, SEO and simple storytelling to help readers understand and take action.',
+    summary: 'Content Strategist who plans and writes clear, useful content for brands and news products. I combine research, SEO and simple storytelling to help readers understand and take action.',
     experience: [
       {
-        role: 'Content Strategist', company: 'Storyline Agency', location: 'Dhaka', dates: '2021 – Present',
+        role: 'Content Strategist', company: 'Prothom Alo', location: 'Dhaka', dates: '2021 – Present',
         bullets: 'Planned and wrote blog and landing page content for 12 client brands.\nGrew organic traffic by 60% in 9 months with a topic cluster plan.\nCreated a style guide used by a team of 6 writers.'
       },
       {
-        role: 'Content Writer', company: 'FinTech Daily', location: 'Remote', dates: '2019 – 2021',
+        role: 'Content Writer', company: 'The Daily Star', location: 'Dhaka', dates: '2019 – 2021',
         bullets: 'Published 3 articles per week on personal finance and digital banking.\nInterviewed founders and turned notes into readable case studies.'
       }
     ],
@@ -124,19 +124,19 @@ export const SAMPLE_STATES = {
   creative: mkSample({
     personal: {
       fullName: 'Ayesha Rahman', title: 'Senior Product Designer',
-      email: 'example@email.com', phone: '',
+      email: 'ayesha.rahman@gmail.com', phone: '+880 1716-778899',
       location: 'Dhaka, Bangladesh', linkedin: 'linkedin.com/in/ayesharahman',
       github: 'github.com/ayesha', website: 'ayesha.design'
     },
-    summary: 'Product Designer with 6 years of experience shaping clear, accessible digital products for fintech and health-tech teams. I turn research insights into simple interfaces that people enjoy using.',
+    summary: 'Product Designer with 6 years of experience shaping clear, accessible digital products for fintech and telecom teams. I turn research insights into simple interfaces that people enjoy using.',
     experience: [
       {
-        role: 'Senior Product Designer', company: 'Nimbus Labs', location: 'Dhaka', dates: '2022 – Present',
+        role: 'Senior Product Designer', company: 'bKash', location: 'Dhaka', dates: '2022 – Present',
         bullets: 'Led the redesign of the mobile banking app, lifting weekly active users by 34%.\nBuilt a shared design system used by 4 product squads.\nMentored 3 junior designers and ran weekly critique sessions.'
       },
       {
-        role: 'Product Designer', company: 'BrightPath', location: 'Remote', dates: '2019 – 2022',
-        bullets: 'Shipped 12+ features from research to launch for a B2B analytics platform.\nImproved onboarding completion by 22% through usability testing.'
+        role: 'Product Designer', company: 'Grameenphone', location: 'Dhaka', dates: '2019 – 2022',
+        bullets: 'Shipped 12+ features from research to launch for the MyGP app.\nImproved onboarding completion by 22% through usability testing.'
       }
     ],
     projects: [
@@ -153,22 +153,22 @@ export const SAMPLE_STATES = {
   executive: mkSample({
     personal: {
       fullName: 'Rafiq Ahmed', title: 'Director of Operations',
-      email: 'example@email.com', phone: '',
+      email: 'rafiq.ahmed@gmail.com', phone: '+880 1711-445566',
       location: 'Dhaka, Bangladesh', linkedin: 'linkedin.com/in/rafiqahmed',
       github: '', website: ''
     },
     summary: 'Operations leader with 14 years of experience building high-performing teams across supply chain, customer service and process improvement. I turn long-term strategy into calm, measurable results.',
     experience: [
       {
-        role: 'Director of Operations', company: 'Meridian Group', location: 'Dhaka', dates: '2020 – Present',
+        role: 'Director of Operations', company: 'Bashundhara Group', location: 'Dhaka', dates: '2020 – Present',
         bullets: 'Led operations for 6 business units and a team of 120 staff across 3 cities.\nReduced logistics cost by 23% while improving on-time delivery to 96%.\nIntroduced monthly KPI reviews that lifted customer satisfaction from 78% to 91%.'
       },
       {
-        role: 'Head of Supply Chain', company: 'Eastern Retail', location: 'Dhaka', dates: '2014 – 2020',
+        role: 'Head of Supply Chain', company: 'Akij Group', location: 'Dhaka', dates: '2014 – 2020',
         bullets: 'Redesigned warehouse workflows and cut order processing time by 35%.\nNegotiated vendor contracts that saved BDT 40M over 3 years.\nBuilt a leadership pipeline with 5 internal promotions.'
       },
       {
-        role: 'Operations Manager', company: 'Premier Logistics', location: 'Chattogram', dates: '2010 – 2014',
+        role: 'Operations Manager', company: 'Beximco', location: 'Chattogram', dates: '2010 – 2014',
         bullets: 'Managed daily dispatch for a fleet of 45 vehicles.\nImproved safety compliance and cut delivery complaints by 30%.'
       }
     ],
@@ -184,7 +184,7 @@ export const SAMPLE_STATES = {
   student: mkSample({
     personal: {
       fullName: 'Tanvir Alam', title: 'Junior Software Engineer',
-      email: 'example@email.com', phone: '',
+      email: 'tanvir.alam@gmail.com', phone: '+880 1755-112233',
       location: 'Rajshahi, Bangladesh', linkedin: 'linkedin.com/in/tanviralam',
       github: 'github.com/tanviralam', website: 'tanvir.dev'
     },
@@ -195,7 +195,7 @@ export const SAMPLE_STATES = {
     ],
     experience: [
       {
-        role: 'Software Development Intern', company: 'CodeSpark BD', location: 'Remote', dates: 'Jun – Sep 2024',
+        role: 'Software Development Intern', company: 'Robi Axiata', location: 'Dhaka', dates: 'Jun – Sep 2024',
         bullets: 'Built 6 reusable UI components used in the client dashboard.\nFixed 20+ bugs and wrote unit tests that raised coverage to 70%.'
       }
     ],
@@ -210,7 +210,7 @@ export const SAMPLE_STATES = {
   academic: mkSample({
     personal: {
       fullName: 'Dr. Farhana Rahman', title: 'Assistant Professor, Economics',
-      email: 'example@email.com', phone: '',
+      email: 'farhana.rahman@du.ac.bd', phone: '+880 1713-667788',
       location: 'Dhaka, Bangladesh', linkedin: 'linkedin.com/in/farhanarahman',
       github: '', website: 'farhanarahman.academia.edu'
     },
@@ -243,18 +243,18 @@ export const SAMPLE_STATES = {
   ats: mkSample({
     personal: {
       fullName: 'Mehedi Hasan', title: 'Software Engineer',
-      email: 'example@email.com', phone: '',
+      email: 'mehedi.hasan@gmail.com', phone: '+880 1811-556677',
       location: 'Dhaka, Bangladesh', linkedin: 'linkedin.com/in/mehedihasan',
       github: 'github.com/mehedihasan', website: ''
     },
     summary: 'Software Engineer with 4 years of experience building backend services and internal tools. Strong in Python, SQL and cloud deployment. Focused on reliable systems, clean code and clear documentation.',
     experience: [
       {
-        role: 'Software Engineer', company: 'DataBridge Ltd.', location: 'Dhaka', dates: '2022 – Present',
+        role: 'Software Engineer', company: 'Grameenphone', location: 'Dhaka', dates: '2022 – Present',
         bullets: 'Developed 8 internal tools with Python and Django that saved 120 hours of manual work each month.\nMigrated legacy reports to SQL dashboards used by 60 staff members.\nReduced API response time by 40% by adding caching and query tuning.'
       },
       {
-        role: 'Junior Software Engineer', company: 'Softline', location: 'Dhaka', dates: '2020 – 2022',
+        role: 'Junior Software Engineer', company: 'Transcom Group', location: 'Dhaka', dates: '2020 – 2022',
         bullets: 'Built REST APIs and automated test suites for a billing platform.\nSupported production releases and resolved 100+ support tickets.'
       }
     ],
@@ -296,21 +296,21 @@ export const SAMPLE_STATES_BN = {
   modern: mkSample({
     personal: {
       fullName: 'আরিফ হাসান', title: 'ফুল স্ট্যাক ডেভেলপার',
-      email: 'example@email.com', phone: '01700000000',
+      email: 'arif.hasan@gmail.com', phone: '+৮৮০ ১৭১২-৩৪৫৬৭৮',
       location: 'ঢাকা, বাংলাদেশ', linkedin: 'linkedin.com/in/arifhasan',
       github: 'github.com/arifhasan', website: 'arifhasan.dev'
     },
     summaryTitle: 'সারসংক্ষেপ',
-    summary: '৫ বছরের অভিজ্ঞতাসম্পন্ন ফুল স্ট্যাক ডেভেলপার। React, Node.js ও PostgreSQL দিয়ে দ্রুত, নিরাপদ ও মোবাইল-বান্ধব ওয়েব অ্যাপ তৈরি করি। মাসে ৪০ হাজার ব্যবহারকারীর ব্যবহার করা প্রোডাক্টে কাজ করেছি।',
+    summary: '৫ বছরের অভিজ্ঞতাসম্পন্ন ফুল স্ট্যাক ডেভেলপার। React, Node.js ও PostgreSQL দিয়ে দ্রুত, নিরাপদ ও মোবাইল-বান্ধব ওয়েব অ্যাপ তৈরি করি। গ্রামীণফোনের কাস্টমার পোর্টালে কাজ করেছি, যা মাসে ৪ লাখ মানুষ ব্যবহার করেন।',
     experienceTitle: 'কর্মঅভিজ্ঞতা',
     experience: [
       {
-        role: 'সিনিয়র সফটওয়্যার ইঞ্জিনিয়ার', company: 'ক্লাউডনেস্ট', location: 'ঢাকা', dates: '২০২২ – বর্তমান',
+        role: 'সিনিয়র সফটওয়্যার ইঞ্জিনিয়ার', company: 'গ্রামীণফোন', location: 'ঢাকা', dates: '২০২২ – বর্তমান',
         bullets: 'React ও Node.js দিয়ে কাস্টমার পোর্টাল নতুন করে তৈরি করেছি, পেজ লোড সময় ৪৫% কমেছে।\n৩টি মোবাইল অ্যাপের জন্য REST API ডিজাইন করেছি, মাসে ৪০ হাজার ব্যবহারকারী সেবা নিচ্ছেন।\n২ জন জুনিয়র ডেভেলপারকে প্রশিক্ষণ দিয়েছি এবং কোড রিভিউ নিয়ম চালু করেছি।'
       },
       {
-        role: 'সফটওয়্যার ইঞ্জিনিয়ার', company: 'পিক্সেলওয়ার্কস', location: 'রিমোট', dates: '২০১৯ – ২০২২',
-        bullets: 'বুকিং ফ্লো ও পেমেন্ট ইন্টিগ্রেশন তৈরি করেছি, চেকআউট সফলতা ১৮% বেড়েছে।\nDocker ও GitHub Actions দিয়ে ডিপ্লয়মেন্ট স্বয়ংক্রিয় করেছি।'
+        role: 'সফটওয়্যার ইঞ্জিনিয়ার', company: 'রবি আজিয়াটা', location: 'ঢাকা', dates: '২০১৯ – ২০২২',
+        bullets: 'রিচার্জ ও পেমেন্ট ফ্লো তৈরি করেছি, চেকআউট সফলতা ১৮% বেড়েছে।\nDocker ও GitHub Actions দিয়ে ডিপ্লয়মেন্ট স্বয়ংক্রিয় করেছি।'
       }
     ],
     projects: [
@@ -328,7 +328,7 @@ export const SAMPLE_STATES_BN = {
   professional: mkSample({
     personal: {
       fullName: 'নাদিয়া করিম', title: 'হিউম্যান রিসোর্স ম্যানেজার',
-      email: 'example@email.com', phone: '01700000000',
+      email: 'nadia.karim@gmail.com', phone: '+৮৮০ ১৮১৫-২২৩৩৪৪',
       location: 'চট্টগ্রাম, বাংলাদেশ', linkedin: 'linkedin.com/in/nadiakarim',
       github: '', website: ''
     },
@@ -337,11 +337,11 @@ export const SAMPLE_STATES_BN = {
     experienceTitle: 'কর্মঅভিজ্ঞতা',
     experience: [
       {
-        role: 'সিনিয়র এইচআর অফিসার', company: 'গ্রীন টেক্সটাইল লিমিটেড', location: 'চট্টগ্রাম', dates: '২০২১ – বর্তমান',
+        role: 'সিনিয়র এইচআর অফিসার', company: 'এসিআই লিমিটেড', location: 'ঢাকা', dates: '২০২১ – বর্তমান',
         bullets: '৬ মাসে ১২০ জন নতুন কর্মী নিয়োগ সম্পন্ন করেছি।\nকর্মচারী টার্নওভার ১৫% কমিয়েছি নতুন নীতিমালার মাধ্যমে।'
       },
       {
-        role: 'এইচআর এক্সিকিউটিভ', company: 'মেঘনা গ্রুপ', location: 'ঢাকা', dates: '২০১৮ – ২০২১',
+        role: 'এইচআর এক্সিকিউটিভ', company: 'ট্রান্সকম গ্রুপ', location: 'ঢাকা', dates: '২০১৮ – ২০২১',
         bullets: 'মাসিক বেতন ও উপস্থিতি হিসাব স্বয়ংক্রিয় করেছি, হিসাবের ভুল ৫০% কমেছে।\nশ্রম আইন অনুযায়ী সব নথি হালনাগাদ রেখেছি।'
       }
     ],
@@ -358,7 +358,7 @@ export const SAMPLE_STATES_BN = {
   minimal: mkSample({
     personal: {
       fullName: 'সাদিয়া ইসলাম', title: 'কনটেন্ট রাইটার',
-      email: 'example@email.com', phone: '01700000000',
+      email: 'sadia.islam@gmail.com', phone: '+৮৮০ ১৯১২-৩৩৪৪৫৫',
       location: 'ঢাকা, বাংলাদেশ', linkedin: 'linkedin.com/in/sadiaislam',
       github: '', website: 'sadiaislam.com'
     },
@@ -367,8 +367,12 @@ export const SAMPLE_STATES_BN = {
     experienceTitle: 'কর্মঅভিজ্ঞতা',
     experience: [
       {
-        role: 'কনটেন্ট রাইটার', company: 'ডিজিটাল বাংলা', location: 'ঢাকা', dates: '২০২১ – বর্তমান',
+        role: 'কনটেন্ট রাইটার', company: 'প্রথম আলো', location: 'ঢাকা', dates: '২০২১ – বর্তমান',
         bullets: 'মাসে ২০টির বেশি ব্লগ পোস্ট ও ল্যান্ডিং পেজ লিখি।\nSEO পরিকল্পনায় ওয়েবসাইটের ভিজিটর ৩০% বাড়িয়েছি।'
+      },
+      {
+        role: 'সহকারী সম্পাদক', company: 'দ্য ডেইলি স্টার', location: 'ঢাকা', dates: '২০১৯ – ২০২১',
+        bullets: 'প্রতিদিন ২টি করে ফিচার ও নিউজ স্টোরি সম্পাদনা করেছি।\nতরুণ উদ্যোক্তাদের নিয়ে সাক্ষাৎকার সিরিজ পরিচালনা করেছি।'
       }
     ],
     educationTitle: 'শিক্ষাগত যোগ্যতা',
@@ -382,7 +386,7 @@ export const SAMPLE_STATES_BN = {
   creative: mkSample({
     personal: {
       fullName: 'আয়েশা রহমান', title: 'গ্রাফিক ডিজাইনার',
-      email: 'example@email.com', phone: '01700000000',
+      email: 'ayesha.rahman@gmail.com', phone: '+৮৮০ ১৭১৬-৭৭৮৮৯৯',
       location: 'ঢাকা, বাংলাদেশ', linkedin: 'linkedin.com/in/ayesharahman',
       github: '', website: 'behance.net/ayesha'
     },
@@ -391,8 +395,12 @@ export const SAMPLE_STATES_BN = {
     experienceTitle: 'কর্মঅভিজ্ঞতা',
     experience: [
       {
-        role: 'সিনিয়র গ্রাফিক ডিজাইনার', company: 'স্টুডিও কালার', location: 'ঢাকা', dates: '২০২২ – বর্তমান',
-        bullets: '৪০টির বেশি ব্র্যান্ডের লোগো ও আইডেন্টিটি ডিজাইন করেছি।\nসোশ্যাল মিডিয়া কনটেন্টের এনগেজমেন্ট ৫০% বাড়িয়েছি।\n১০টি প্রতিষ্ঠানের জন্য ব্র্যান্ড গাইডলাইন তৈরি করে দিয়েছি।'
+        role: 'সিনিয়র গ্রাফিক ডিজাইনার', company: 'বিকাশ', location: 'ঢাকা', dates: '২০২২ – বর্তমান',
+        bullets: '৪০টির বেশি ক্যাম্পেইনের লোগো ও আইডেন্টিটি ডিজাইন করেছি।\nসোশ্যাল মিডিয়া কনটেন্টের এনগেজমেন্ট ৫০% বাড়িয়েছি।\n১০টি প্রতিষ্ঠানের জন্য ব্র্যান্ড গাইডলাইন তৈরি করে দিয়েছি।'
+      },
+      {
+        role: 'গ্রাফিক ডিজাইনার', company: 'ওয়ালটন গ্রুপ', location: 'ঢাকা', dates: '২০১৮ – ২০২২',
+        bullets: 'পণ্যের প্যাকেজিং ও শোরুম বিলবোর্ড ডিজাইন করেছি।\nদেশের ৫০টি শোরুমের জন্য একই ব্র্যান্ড পোস্টার তৈরি করেছি।'
       }
     ],
     projects: [
@@ -409,7 +417,7 @@ export const SAMPLE_STATES_BN = {
   executive: mkSample({
     personal: {
       fullName: 'রফিক আহমেদ', title: 'ব্যবস্থাপনা পরিচালক',
-      email: 'example@email.com', phone: '01700000000',
+      email: 'rafiq.ahmed@gmail.com', phone: '+৮৮০ ১৭১১-৪৪৫৫৬৬',
       location: 'ঢাকা, বাংলাদেশ', linkedin: 'linkedin.com/in/rafiqahmed',
       github: '', website: ''
     },
@@ -418,11 +426,11 @@ export const SAMPLE_STATES_BN = {
     experienceTitle: 'কর্মঅভিজ্ঞতা',
     experience: [
       {
-        role: 'ব্যবস্থাপনা পরিচালক', company: 'নর্দার্ন ট্রেডার্স লিমিটেড', location: 'ঢাকা', dates: '২০১৯ – বর্তমান',
+        role: 'ব্যবস্থাপনা পরিচালক', company: 'বসুন্ধরা গ্রুপ', location: 'ঢাকা', dates: '২০১৯ – বর্তমান',
         bullets: 'বার্ষিক আয় ৩৫% বাড়িয়েছি নতুন বাজার সম্প্রসারণে।\n১৫০ জন কর্মীর দল পরিচালনা করছি।'
       },
       {
-        role: 'জেনারেল ম্যানেজার', company: 'ইস্টার্ন ফুডস', location: 'চট্টগ্রাম', dates: '২০১৪ – ২০১৯',
+        role: 'জেনারেল ম্যানেজার', company: 'আকিজ গ্রুপ', location: 'ঢাকা', dates: '২০১৪ – ২০১৯',
         bullets: 'উৎপাদন খরচ ২০% কমিয়েছি নতুন সরবরাহ শৃঙ্খল চালু করে।'
       }
     ],
@@ -437,8 +445,8 @@ export const SAMPLE_STATES_BN = {
   student: mkSample({
     personal: {
       fullName: 'তানভীর আলম', title: 'কম্পিউটার সায়েন্স শিক্ষার্থী',
-      email: 'example@email.com', phone: '01700000000',
-      location: 'ঢাকা, বাংলাদেশ', linkedin: 'linkedin.com/in/tanviralalm',
+      email: 'tanvir.alam@gmail.com', phone: '+৮৮০ ১৭৫৫-১১২২৩৩',
+      location: 'রাজশাহী, বাংলাদেশ', linkedin: 'linkedin.com/in/tanviralalm',
       github: 'github.com/tanviralalm', website: ''
     },
     summaryTitle: 'সারসংক্ষেপ',
@@ -446,7 +454,7 @@ export const SAMPLE_STATES_BN = {
     experienceTitle: 'ইন্টার্নশিপ',
     experience: [
       {
-        role: 'ওয়েব ডেভেলপমেন্ট ইন্টার্ন', company: 'টেকনো সফট', location: 'ঢাকা', dates: '২০২৪',
+        role: 'ওয়েব ডেভেলপমেন্ট ইন্টার্ন', company: 'রবি আজিয়াটা', location: 'ঢাকা', dates: '২০২৪',
         bullets: 'HTML, CSS ও JavaScript দিয়ে ৫টি ল্যান্ডিং পেজ তৈরি করেছি।\nবাগ ফিক্স করে ৩০টি ইস্যু বন্ধ করেছি।'
       }
     ],
@@ -464,8 +472,8 @@ export const SAMPLE_STATES_BN = {
 
   academic: mkSample({
     personal: {
-      fullName: 'ফারহানা রহমান', title: 'গবেষক ও প্রভাষক',
-      email: 'example@email.com', phone: '01700000000',
+      fullName: 'ফারহানা রহমান', title: 'গবেষক ও অধ্যাপক',
+      email: 'farhana.rahman@du.ac.bd', phone: '+৮৮০ ১৭১৩-৬৬৭৭৮৮',
       location: 'ঢাকা, বাংলাদেশ', linkedin: 'linkedin.com/in/farhanarahman',
       github: '', website: ''
     },
@@ -474,8 +482,12 @@ export const SAMPLE_STATES_BN = {
     experienceTitle: 'অভিজ্ঞতা ও শিক্ষাদান',
     experience: [
       {
-        role: 'প্রভাষক', company: 'ঢাকা বিশ্ববিদ্যালয়', location: 'ঢাকা', dates: '২০২১ – বর্তমান',
+        role: 'সহযোগী অধ্যাপক', company: 'ঢাকা বিশ্ববিদ্যালয়', location: 'ঢাকা', dates: '২০২১ – বর্তমান',
         bullets: 'স্নাতক পর্যায়ে অর্থনীতির কোর্স পড়াই।\n২টি গবেষণা প্রকল্পে সহ-গবেষক হিসেবে কাজ করছি।'
+      },
+      {
+        role: 'প্রভাষক', company: 'ইস্ট ওয়েস্ট ইউনিভার্সিটি', location: 'ঢাকা', dates: '২০১৭ – ২০২১',
+        bullets: 'পরিসংখ্যান ও গবেষণা পদ্ধতি কোর্স পরিচালনা করেছি।'
       }
     ],
     educationTitle: 'শিক্ষাগত যোগ্যতা',
@@ -496,7 +508,7 @@ export const SAMPLE_STATES_BN = {
   ats: mkSample({
     personal: {
       fullName: 'মেহেদী হাসান', title: 'সফটওয়্যার ইঞ্জিনিয়ার',
-      email: 'example@email.com', phone: '01700000000',
+      email: 'mehedi.hasan@gmail.com', phone: '+৮৮০ ১৮১১-৫৫৬৬৭৭',
       location: 'ঢাকা, বাংলাদেশ', linkedin: 'linkedin.com/in/mehedihasan',
       github: 'github.com/mehedihasan', website: ''
     },
@@ -505,8 +517,12 @@ export const SAMPLE_STATES_BN = {
     experienceTitle: 'কর্মঅভিজ্ঞতা',
     experience: [
       {
-        role: 'সফটওয়্যার ইঞ্জিনিয়ার', company: 'ডাটাব্রিজ লিমিটেড', location: 'ঢাকা', dates: '২০২২ – বর্তমান',
+        role: 'সফটওয়্যার ইঞ্জিনিয়ার', company: 'গ্রামীণফোন', location: 'ঢাকা', dates: '২০২২ – বর্তমান',
         bullets: 'Python ও Django দিয়ে ৮টি অভ্যন্তরীণ টুল তৈরি করেছি, মাসে ১২০ ঘণ্টা কাজ বেঁচেছে।\nSQL ড্যাশবোর্ডে পুরোনো রিপোর্ট সরিয়েছি, ৬০ জন কর্মী এটি ব্যবহার করেন।\nAPI-র গতি ৪০% বাড়িয়েছি ক্যাশিং ও কুয়েরি অপটিমাইজ করে।'
+      },
+      {
+        role: 'জুনিয়র সফটওয়্যার ইঞ্জিনিয়ার', company: 'ট্রান্সকম গ্রুপ', location: 'ঢাকা', dates: '২০২০ – ২০২২',
+        bullets: 'বিলিং প্ল্যাটফর্মের জন্য REST API ও অটোমেটেড টেস্ট লিখেছি।'
       }
     ],
     educationTitle: 'শিক্ষাগত যোগ্যতা',
@@ -615,8 +631,8 @@ export function sampleStateFor(template) {
     const slug = String(template.person).toLowerCase().replace(/[^a-z0-9]+/g, '.').replace(/^\.+|\.+$/g, '');
     const p = clone.personal || (clone.personal = {});
     p.fullName = template.person;
-    p.email = slug + '@email.com';
-    if (!p.phone) p.phone = '01' + String(7 + (template.person.length % 3)) + '-XXXX-XXXX';
+    p.email = slug + '@gmail.com';
+    if (!p.phone) p.phone = '017' + String(12 + (template.person.length % 7)) + '-' + String(100000 + (template.person.length * 7919) % 899999);
     p.location = (template.city || 'Dhaka') + ', Bangladesh';
     p.title = template.role || p.title;
     p.linkedin = 'linkedin.com/in/' + slug.replace(/\./g, '');
