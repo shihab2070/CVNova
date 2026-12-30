@@ -1,6 +1,6 @@
 // js/builder-demo.js
-// CVNova — full "Builder" demo, built with code (no video file).
-// Shows the whole Builder flow in 56 seconds:
+// CVNova — "Builder CV" demo, built with code (no video file).
+// Shows how to create a CV in the Builder and download it in 56 seconds:
 //   open Builder → type personal details → add photo → write summary →
 //   experience / education / skills → + Add section → Style & colors →
 //   CV score → Download PDF → free or paid clean PDF → done.
@@ -12,10 +12,10 @@
 
   var HTML = ''
     + '<div class="tour-overlay" id="builderDemo" hidden>'
-    + '  <div class="tour-panel" role="dialog" aria-modal="true" aria-label="CVNova Builder demo video">'
+    + '  <div class="tour-panel" role="dialog" aria-modal="true" aria-label="CVNova Builder CV demo video">'
     + '    <div class="tour-head">'
     + '      <span class="tour-dots" aria-hidden="true"><i></i><i></i><i></i></span>'
-    + '      <span class="tour-title">CVNova Builder — create a full CV in 56 seconds</span>'
+    + '      <span class="tour-title">CVNova Builder CV — create and download a CV in 56 seconds</span>'
     + '      <button type="button" class="tour-close" id="bdClose" aria-label="Close demo">×</button>'
     + '    </div>'
     + '    <div class="tour-stage">'
@@ -128,7 +128,7 @@
     + '                  <span class="tour-dl-btn" id="bdDlFree">Download free</span>'
     + '                </div>'
     + '                <div class="tour-dl-opt paid">'
-    + '                  <b>Paid clean <s class="tpl-price-old">৳76</s> <i>৳42</i></b>'
+    + '                  <b>Paid clean <s class="tpl-price-old">৳71</s> <i>৳42</i></b>'
     + '                  <small>Clean PDF without watermark. Template <s class="tpl-price-old">৳71</s> ৳37 + ৳5 service. Pay by bKash, admin approves.</small>'
     + '                  <span class="tour-dl-btn ghost">Pay &amp; download</span>'
     + '                </div>'

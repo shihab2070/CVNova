@@ -171,6 +171,45 @@ img, video, canvas, iframe, svg {
   html body .bg-fab { display: none !important; }
 }
 
+/* ---------- Android comfort: smooth touch and easy thumb control ---------- */
+@media (max-width: 820px) {
+  html { scroll-behavior: smooth; }
+  body {
+    -webkit-tap-highlight-color: transparent;
+    overscroll-behavior-x: none;
+  }
+  a, button, summary, .btn, label, input, select, textarea, [role="button"] {
+    touch-action: manipulation;
+  }
+  /* Android Chrome zooms the page when a field is smaller than 16px. */
+  input, select, textarea { font-size: 16px !important; }
+  /* Bigger tap targets for every page. */
+  .btn { min-height: 44px; }
+  .tpl-filter, .tpl-price-chip, .tpl-page-btn, .tpl-page-nav,
+  .tpl-searchbar input, .tpl-searchbar .tpl-search-clear { min-height: 42px; }
+  /* Smooth scrolling inside the panes that scroll on their own. */
+  .builder-form, .builder-preview-wrap, .tour-stage, .design-panel .dp-body,
+  .tpl-modal-preview, .builder-topbar .btb-actions {
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+  }
+  /* Cards and tiles react at once to a tap, no hover delay. */
+  .template-card, .company-card, .aq-tile, .cv-start-card { transition: transform .12s ease; }
+  @media (hover: none) {
+    .template-card:hover, .company-card:hover { transform: none; box-shadow: none; }
+    .template-card:active, .company-card:active { transform: scale(0.985); }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
 /* A phone held sideways: a slim bottom bar keeps the page visible. */
 @media (max-height: 480px) and (orientation: landscape) {
   .app-bottom-nav { height: calc(52px + env(safe-area-inset-bottom, 0px)); }

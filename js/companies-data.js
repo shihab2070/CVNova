@@ -304,19 +304,104 @@ function slugify(name) {
     .replace(/^-+|-+$/g, '');
 }
 
+/* Official website of well-known companies. The company card shows the real
+   logo through a public logo service; when a logo cannot load, the card
+   falls back to the company initials. */
+const DOMAINS = {
+  'aarong': 'aarong.com',
+  'advanced-chemical-industries-aci': 'aci-bd.com',
+  'agrani-bank': 'agranibank.org',
+  'akij': 'akijgroup.com',
+  'anwar-group-of-industries': 'anwargroup.com',
+  'atn-bangla': 'atnbangla.tv',
+  'atn-news': 'atnnews.tv',
+  'bangladesh-bank': 'bangladesh-bank.org',
+  'bangladesh-petroleum-corporation': 'bpc.gov.bd',
+  'banglalink': 'banglalink.com.bd',
+  'bashundhara-group': 'bashundharagroup.com',
+  'berger-paints-bangladesh': 'bergerbd.com',
+  'beximco': 'beximco.com',
+  'beximco-pharma': 'beximcopharma.com',
+  'biman-bangladesh-airlines': 'biman-airlines.com',
+  'brac-bank-limited': 'bracbank.com',
+  'bsrm': 'bsrm.com',
+  'city-bank': 'citybankplc.com',
+  'dhaka-bank-limited': 'dhakabank.com.bd',
+  'dutch-bangla-bank': 'dutchbanglabank.com',
+  'eastern-bank-limited': 'ebl.com.bd',
+  'ekattor-tv': 'ekattor.tv',
+  'exim-bank': 'eximbankbd.com',
+  'grameen-bank': 'grameen.com',
+  'grameenphone': 'grameenphone.com',
+  'gazi-group': 'gazigroup.com',
+  'hatil': 'hatil.com',
+  'idlc-finance-limited': 'idlc.com',
+  'ific-bank': 'ificbank.com.bd',
+  'islami-bank-bangladesh-ltd': 'islamibankbd.com',
+  'jamuna-bank': 'jamunabankbd.com',
+  'jamuna-group': 'jamunagroup.com.bd',
+  'janata-bank': 'janatabank.com.bd',
+  'karnaphuli-group': 'karnaphuligroup.com',
+  'kazi-farms-group': 'kazifarms.com',
+  'meghna-group-of-industries': 'meghnagroup.com.bd',
+  'national-bank-limited': 'nblbd.com',
+  'navana-group': 'navanagroup.com',
+  'novoair': 'novoair.com',
+  'ntv': 'ntvbd.com',
+  'one-bank-limited': 'onebankbd.com',
+  'orion-group': 'orion-group.com',
+  'padma-oil-company': 'padmaoil.com',
+  'partex-group': 'partexgroup.com',
+  'petrobangla': 'petrobangla.org.bd',
+  'pran-rfl-group': 'prangroup.com',
+  'prime-bank-limited': 'primebankbd.com',
+  'prothom-alo': 'prothomalo.com',
+  'pubali-bank': 'pubalibank.com.bd',
+  'rahimafrooz': 'rahimafrooz.com',
+  'renata-limited': 'renata-ltd.com',
+  'robi': 'robi.com.bd',
+  'runner-automobiles-ltd': 'runnerautomobiles.com',
+  'rupali-bank': 'rupalibank.org',
+  's-alam-group-of-industries': 'salgroup.com.bd',
+  'sonali-bank': 'sonalibank.com.bd',
+  'southeast-bank-limited': 'southeastbank.com.bd',
+  'square-group': 'squaregroup.com',
+  'summit-group': 'summitgroupbd.com',
+  'the-daily-star': 'thedailystar.net',
+  'titas-gas': 'titasgas.org',
+  'transcom-group': 'transcom.com',
+  'trust-bank-limited': 'trustbank.com.bd',
+  'us-bangla-airlines': 'usbair.com',
+  'uttara-bank-limited': 'uttarabank.com',
+  'walton': 'waltonbd.com'
+};
+
 export const COMPANIES = RAW.trim().split('\n').map((line) => {
   const [name, industry, sector, hq, founded, ownership, status, focus] =
     line.split('|').map(s => s.trim());
   const g = COMPANY_SECTORS[sector] || COMPANY_SECTORS.services;
+  const id = slugify(name);
   return {
-    id: slugify(name),
+    id,
     name, industry, sector, sectorLabel: g.label, hq,
     founded: Number(founded) || null,
     ownership: ownership === 'S' ? 'State-owned' : 'Private',
     active: status !== 'D',
-    focus
+    focus,
+    domain: DOMAINS[id] || '',
+    logo: DOMAINS[id] ? 'https://www.google.com/s2/favicons?domain=' + DOMAINS[id] + '&sz=128' : ''
   };
 });
+
+/** Logo <img> for a company card or banner. Shows the real logo when the
+ *  company website is known; drops back to the initials when it cannot load. */
+export function companyLogoHtml(company) {
+  const domain = company && company.domain;
+  if (!domain) return '';
+  return '<img class="co-logo-img" src="https://www.google.com/s2/favicons?domain=' + domain +
+    '&sz=128" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" data-domain="' + domain +
+    '" onerror="if(!this.dataset.f){this.dataset.f=1;this.src=\'https://icon.horse/icon/\'+this.dataset.domain}else{this.remove()}">';
+}
 
 const BY_ID = new Map(COMPANIES.map(c => [c.id, c]));
 

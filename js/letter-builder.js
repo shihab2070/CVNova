@@ -426,6 +426,25 @@ function init() {
     if (frame) ro.observe(frame);
   }
 
+  /* ---------------- Phone: switch between edit and live preview ---------------- */
+  const viewToggle = document.getElementById('letterViewToggle');
+  if (viewToggle) {
+    const wrap = document.querySelector('.builder-wrap');
+    const formPane = document.getElementById('letterForm');
+    let editScrollY = 0;
+    viewToggle.addEventListener('click', () => {
+      if (!wrap) return;
+      const on = wrap.classList.toggle('preview-mode');
+      viewToggle.textContent = on ? '✎ Edit letter' : '👁 Live preview';
+      if (on) {
+        editScrollY = formPane ? formPane.scrollTop : 0;
+      } else if (formPane) {
+        requestAnimationFrame(() => { formPane.scrollTop = editScrollY; });
+      }
+      requestAnimationFrame(fitPreview);
+    });
+  }
+
   renderPreview();
   // Language hint for Bangla templates (sample text is already Bangla).
   if (lang === 'bn') badgeEl.title = 'Bangla template — Bangla sample text';
