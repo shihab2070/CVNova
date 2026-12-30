@@ -6,7 +6,7 @@ import { TEMPLATES, designForTemplate, relatedTemplates } from './templates-data
 import { FONT_STACKS } from './design-presets.js';
 import { renderArchetype } from './renderers.js';
 import { sampleStateFor } from './sample-data.js';
-import { priceForTemplate, taka, SERVICE_CHARGE } from './pricing.js';
+import { priceForTemplate, oldPriceForTemplate, taka, SERVICE_CHARGE } from './pricing.js';
 
 /* ============================================================
    COLOR HELPERS (same math as the builder)
@@ -234,7 +234,11 @@ export function openTemplatePreview(template) {
   modal.querySelector('#tplModalName').textContent = t.name;
   modal.querySelector('#tplModalDesc').textContent = t.description;
   const pEl = modal.querySelector('#tplModalPrice');
-  if (pEl) pEl.innerHTML = `<strong>${taka(priceForTemplate(t))}</strong> + ${taka(SERVICE_CHARGE)} service charge = <strong>${taka(priceForTemplate(t) + SERVICE_CHARGE)}</strong> · pay by bKash`;
+  if (pEl) {
+    const oldP = oldPriceForTemplate(t);
+    const oldBit = oldP > priceForTemplate(t) ? `<s class="tpl-price-old" title="Old price">${taka(oldP)}</s> ` : '';
+    pEl.innerHTML = `${oldBit}<strong>${taka(priceForTemplate(t))}</strong> + ${taka(SERVICE_CHARGE)} service charge = <strong>${taka(priceForTemplate(t) + SERVICE_CHARGE)}</strong> · pay by bKash`;
+  }
   modal.querySelector('#tplModalTags').innerHTML = (t.tags || [])
     .map(tag => `<span>${tag}</span>`).join('');
   modal.querySelector('#tplModalUse').href = `builder?t=${encodeURIComponent(t.id)}`;
