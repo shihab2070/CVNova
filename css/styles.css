@@ -2999,6 +2999,20 @@ body::before {
     font-size: 1rem;
     color: var(--primary-700, #4338ca);
 }
+/* Old price, crossed out in red ink beside the new price */
+.tpl-price-old {
+    font-weight: 600;
+    font-size: 0.86rem;
+    color: #dc2626;
+    text-decoration: line-through;
+    text-decoration-color: #dc2626;
+    text-decoration-thickness: 2px;
+    text-decoration-skip-ink: none;
+}
+[data-theme="dark"] .tpl-price-old {
+    color: #f87171;
+    text-decoration-color: #f87171;
+}
 [data-theme="dark"] .tpl-price { color: #c7d2fe; }
 .tpl-price-note {
     font-size: 0.72rem;

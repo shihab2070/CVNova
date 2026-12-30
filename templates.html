@@ -122,7 +122,7 @@
 import { TEMPLATES, CATEGORIES } from './js/templates-data.js';
 import { hydrateTemplateThumbs, openTemplatePreview, bindPreviewTriggers } from './js/template-preview.js';
 import { searchCompanies, findCompany, recommendedTemplatesForCompany, sectorForCompany, normalizeText } from './js/companies-data.js';
-import { priceForTemplate, taka, SERVICE_CHARGE, PRICE_TIERS, tierById, inPriceTier } from './js/pricing.js';
+import { priceForTemplate, oldPriceForTemplate, taka, SERVICE_CHARGE, PRICE_TIERS, tierById, inPriceTier } from './js/pricing.js';
 
 const PAGE_SIZE = 10;
 
@@ -174,7 +174,7 @@ function templateCard(t) {
       <div><div class="name">${esc(t.name)}${t.lang === 'bn' ? ' <span class="tpl-lang-badge">বাংলা</span>' : ''}</div><div class="cat">${esc(t.categoryLabel)}${t.lang === 'bn' ? ' · বাংলা' : ' English'}</div></div>
       <span class="tpl-pop" title="Popularity score">★ ${esc(t.popularity)}${t.popularity >= 95 ? ' · Top pick' : t.popularity >= 85 ? ' · Popular' : ''}</span>
     </div>
-    <div class="tpl-price-row"><span class="tpl-price">${taka(priceForTemplate(t))}</span><span class="tpl-price-note">+ ${taka(SERVICE_CHARGE)} service · pay by bKash</span></div>
+    <div class="tpl-price-row"><s class="tpl-price-old" title="Old price">${taka(oldPriceForTemplate(t))}</s><span class="tpl-price">${taka(priceForTemplate(t))}</span><span class="tpl-price-note">+ ${taka(SERVICE_CHARGE)} service · pay by bKash</span></div>
     <div class="template-cta">
       <button type="button" class="btn btn-secondary btn-sm" data-preview-tpl="${esc(t.id)}">Preview</button>
       <a href="builder?t=${encodeURIComponent(t.id)}" class="btn btn-primary btn-sm">Use template</a>

@@ -30,7 +30,29 @@ const ARCHETYPE_BONUS = {
   'banner-bd': 6, 'banner-split': 8
 };
 
+// Old prices, before the ৳10–৳60 cut (they were ৳20–৳110).
+// Shown crossed out in red beside the new price so the saving is clear.
+const OLD_MIN_PRICE = 20;
+const OLD_MAX_PRICE = 110;
+const OLD_CATEGORY_BASE = {
+  ats: 20,
+  minimal: 29,
+  student: 40,
+  professional: 54,
+  modern: 64,
+  academic: 72,
+  creative: 84,
+  executive: 97
+};
+const OLD_ARCHETYPE_BONUS = {
+  'ats-pure': 0, 'ats-table': 0, 'europass': 4, 'minimal-teal': 4,
+  'classic-boxed': 5, 'bd-table': 6, 'sidebar-left': 7, 'sidebar-right': 7,
+  'timeline': 8, 'sidebar-bars': 9, 'sidebar-dark': 10,
+  'banner-bd': 11, 'banner-split': 13
+};
+
 const clamp = (n) => Math.max(MIN_PRICE, Math.min(MAX_PRICE, Math.round(n)));
+const oldClamp = (n) => Math.max(OLD_MIN_PRICE, Math.min(OLD_MAX_PRICE, Math.round(n)));
 
 /** Price (৳10–৳60) for a template, based only on its design value:
  *  category base + layout bonus. The database (template_prices) uses the same
@@ -41,6 +63,15 @@ export function priceForTemplate(t) {
   const base = CATEGORY_BASE[t.category] ?? 27;
   const arch = ARCHETYPE_BONUS[t.archetype] ?? 3;
   return clamp(base + arch);
+}
+
+/** Old price (৳20–৳110) for a template, from the same formula used before
+ *  the price cut. Shown struck through in red next to the new price. */
+export function oldPriceForTemplate(t) {
+  if (!t) return OLD_MIN_PRICE;
+  const base = OLD_CATEGORY_BASE[t.category] ?? 44;
+  const arch = OLD_ARCHETYPE_BONUS[t.archetype] ?? 5;
+  return oldClamp(base + arch);
 }
 
 /** Price after the user customizes the design (layout, font, photo, extras).

@@ -16,7 +16,7 @@ import { seedStateFor, readCachedProfile, applyProfileToState, profileStarterSum
 import { loadAvatar, getCachedUser } from './auth.js';
 import { getMyAccess } from './access.js';
 import { gatedDownload } from './download-gate.js';
-import { quote, taka, SERVICE_CHARGE } from './pricing.js';
+import { quote, taka, SERVICE_CHARGE, oldPriceForTemplate } from './pricing.js';
 import { scheduleGallerySave, saveGalleryNow } from './gallery.js';
 import { archivePhoto } from './photo-vault.js';
 import { scoreResume, reviewBeforeDownload, openScoreCard } from './cv-score.js';
@@ -1061,7 +1061,9 @@ function updatePriceNote() {
   const el = document.getElementById('finishPrice');
   if (!el) return;
   const q = quote(template, design);
-  el.innerHTML = `Free download: ৳0 with a CVNova watermark, no approval needed. Paid download: design ${taka(q.price)} + service charge ${taka(q.service)} = <strong>${taka(q.total)}</strong> by bKash, no watermark, after admin approval.`;
+  const oldP = oldPriceForTemplate(template);
+  const oldBit = oldP > q.price ? `<s class="tpl-price-old" title="Old price">${taka(oldP)}</s> ` : '';
+  el.innerHTML = `Free download: ৳0 with a CVNova watermark, no approval needed. Paid download: design ${oldBit}${taka(q.price)} + service charge ${taka(q.service)} = <strong>${taka(q.total)}</strong> by bKash, no watermark, after admin approval.`;
 }
 
 /* ============================================================
