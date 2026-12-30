@@ -213,8 +213,8 @@ export async function requestDownload(resumeName, templateName, payment = {}) {
 
 /**
  * Paid download request for an appointment letter or application letter.
- * The server decides the price from the letter template: appointment letters
- * need admin approval; application letters (৳20) are approved right away.
+ * Every letter costs a flat ৳20. Appointment letters need admin approval;
+ * application letters are approved right away.
  */
 export async function requestLetterDownload(resumeName, templateName, payment = {}) {
   try {

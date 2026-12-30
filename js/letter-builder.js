@@ -2,12 +2,12 @@
 // CVNova — Appointment letter / application letter builder.
 // Fill the form, see the A4 letter live, save the draft in this browser and
 // download a clean PDF after bKash payment:
-//   • Appointment letter: template price + ৳5 service, admin approval needed.
+//   • Appointment letter: flat ৳20, admin approval needed.
 //   • Application letter: flat ৳20, plain black & white, auto-approved.
 
 import {
   getLetterTemplate, letterSampleFor, letterPriceInfo, letterTaka,
-  LETTER_SERVICE_CHARGE, APPLICATION_LETTER_PRICE
+  LETTER_PRICE
 } from './letters-data.js';
 import { renderLetterHtml } from './letters-render.js';
 import { requestLetterDownload } from './access.js';
@@ -181,7 +181,7 @@ function init() {
   titleEl.textContent = template.name;
   badgeEl.textContent = isApp
     ? `Application letter · ${letterTaka(info.total)} only · no admin approval`
-    : `Appointment letter · ${letterTaka(info.price)} + ${letterTaka(LETTER_SERVICE_CHARGE)} service · admin approval`;
+    : `Appointment letter · ${letterTaka(info.total)} only · admin approval`;
   badgeEl.classList.toggle('plain', isApp);
 
   // Data: template sample + any saved draft for this template.
@@ -229,8 +229,8 @@ function init() {
         ? 'Clean A4 PDF, plain black & white, no watermark.'
         : 'Clean A4 PDF with your company letterhead, no watermark.'}</p>
       <p class="finish-price">${isApp
-        ? `Fixed price ${letterTaka(APPLICATION_LETTER_PRICE)} — no service charge, no admin approval.`
-        : `${letterTaka(info.price)} + ${letterTaka(LETTER_SERVICE_CHARGE)} service = ${letterTaka(info.total)}. Admin approval needed.`}</p>
+        ? `Fixed price ${letterTaka(LETTER_PRICE)} — no service charge, no admin approval.`
+        : `Fixed price ${letterTaka(LETTER_PRICE)} — no service charge. Admin approval needed.`}</p>
       <div class="finish-actions">
         <button type="button" class="btn btn-primary btn-sm" id="letterBottomDownload">⬇ Download PDF</button>
         <button type="button" class="btn btn-secondary btn-sm" id="letterBottomPrint">🖨 Print</button>
@@ -373,7 +373,7 @@ function init() {
       templateName: template.name,
       templateId: template.id,
       quote: { price: q.price, service: q.service, total: q.total },
-      priceLabel: isApp ? 'Application letter (fixed price)' : 'Appointment letter template price',
+      priceLabel: isApp ? 'Application letter (fixed price)' : 'Appointment letter (fixed price)',
       skipChoose: true,
       autoApprove: isApp,
       category: isApp ? 'application' : 'appointment',

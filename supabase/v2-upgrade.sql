@@ -327,14 +327,10 @@ begin
     return jsonb_build_object('ok', false, 'error', 'invalid_template');
   end if;
 
-  -- Application letters: fixed ৳20 total and no admin approval.
-  -- Appointment letters: template price + ৳5 service and admin approval.
+  -- All letters: fixed ৳20 total, no service charge.
+  -- Application letters are auto-approved; appointment letters need admin approval.
   v_auto := (tpl.kind = 'application');
-  if v_auto then
-    v_price := 20;
-  else
-    v_price := greatest(20, least(300, tpl.price)) + 5;
-  end if;
+  v_price := 20;
 
   if not v_free then
     v_free := coalesce((rec.free_items ->> case when v_auto then 'application' else 'appointment' end)::boolean, false);
