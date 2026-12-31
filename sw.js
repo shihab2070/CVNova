@@ -4,7 +4,7 @@
 // wait that a network-first page load leaves on a slow phone.
 // CSS, JS and icons are served from cache and refreshed in the background.
 // Bump CACHE when you deploy, so every phone drops the old pages.
-const CACHE = 'cvnova-v80';
+const CACHE = 'cvnova-v81';
 // Change this when css/phone.css changes: the new file then loads at once,
 // even when the CDN still holds the old copy under the plain URL.
 const PHONE_CSS = 'css/phone.css?v=55';
@@ -23,7 +23,9 @@ const CORE = [
     'css/sidebar.css',
     'css/access.css',
     'js/main.js',
-    'js/polish.js'
+    'js/polish.js',
+    'icons/logo-mark.svg',
+    'icons/logo.svg'
 ];
 
 self.addEventListener('install', (e) => {

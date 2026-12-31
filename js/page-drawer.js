@@ -64,7 +64,7 @@
   aside.setAttribute('aria-label', 'Main navigation');
   aside.innerHTML =
     '<div class="sb-head">' +
-      '<a href="./" class="brand"><span class="brand-mark">CV</span><span>CVNova</span></a>' +
+      '<a href="./" class="brand"><img class="brand-mark" src="icons/logo-mark.svg" alt="" width="34" height="34" /><span>CVNova</span></a>' +
       '<button type="button" class="sb-close" id="pdClose" aria-label="Close menu">×</button>' +
     '</div>' +
     '<nav class="sb-nav">' +

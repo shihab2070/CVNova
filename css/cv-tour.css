@@ -582,7 +582,7 @@
 /* ---------- AI CV demo extras ---------- */
 .aid-screen { font-size: clamp(8px, 1.32cqw, 13px); display: flex; flex-direction: column; }
 .aid-top { display: flex; align-items: center; gap: 0.5em; padding-bottom: 0.6em; border-bottom: 1px solid #e2e8f0; }
-.aid-logo { width: 1.8em; height: 1.8em; border-radius: 0.5em; display: grid; place-items: center; background: linear-gradient(135deg, #6366f1, #8b5cf6); color: #fff; font-weight: 800; font-size: 0.8em; }
+.aid-logo { width: 1.9em; height: 1.9em; object-fit: contain; display: block; flex-shrink: 0; }
 .aid-top b { font-size: 0.9em; }
 .aid-tag { font-size: 0.62em; font-weight: 700; padding: 0.2em 0.55em; border-radius: 999px; background: #eef2ff; color: #4338ca; white-space: nowrap; }
 .aid-spacer { flex: 1; }

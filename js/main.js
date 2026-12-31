@@ -506,7 +506,7 @@
         aside.innerHTML = `
             <div class="sb-head">
                 <a href="./" class="brand">
-                    <span class="brand-mark">CV</span>
+                    <img class="brand-mark" src="icons/logo-mark.svg" alt="" width="34" height="34" />
                     <span>CVNova</span>
                 </a>
                 <button class="sb-close" id="sbClose" aria-label="Close menu">×</button>
@@ -527,7 +527,7 @@
             <button class="sb-toggle" id="sbToggle" aria-label="Open menu">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
             </button>
-            <a href="./" class="brand"><span class="brand-mark">CV</span><span>CVNova</span></a>
+            <a href="./" class="brand"><img class="brand-mark" src="icons/logo-mark.svg" alt="" width="34" height="34" /><span>CVNova</span></a>
             <button class="theme-toggle" id="themeToggleTop" aria-label="Toggle theme">${THEME_ICONS}</button>
         `;
         document.body.appendChild(topbar);
@@ -600,7 +600,7 @@
                 <div class="footer-grid">
                     <div class="footer-brand">
                         <div class="brand">
-                            <span class="brand-mark">CV</span>
+                            <img class="brand-mark" src="icons/logo-mark.svg" alt="" width="34" height="34" />
                             <span>CVNova</span>
                         </div>
                         <p>Build a clean, professional CV with 5,400 CV templates (2,700 English + 2,700 Bangla) and 1,000 letter templates (500 English, 500 Bangla) — 6,400 templates in total. Edit every line and download an A4 PDF from your phone.</p>

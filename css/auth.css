@@ -63,6 +63,13 @@
     border-radius: 10px;
     font-size: 1rem;
 }
+.auth-left img.brand-mark {
+    background: #060a1a;
+    padding: 5px;
+    width: 42px;
+    height: 42px;
+    border-radius: 14px;
+}
 .auth-content {
     position: relative;
     z-index: 10;

@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="CVNova">
+  <defs>
+    <linearGradient id="cvGrad" x1="0.1" y1="0.1" x2="0.9" y2="0.9">
+      <stop offset="0" stop-color="#2fd2ff"/>
+      <stop offset="0.42" stop-color="#2f8bff"/>
+      <stop offset="0.7" stop-color="#6d5cff"/>
+      <stop offset="1" stop-color="#b46cff"/>
+    </linearGradient>
+    <linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#2fd2ff" stop-opacity="0"/>
+      <stop offset="0.35" stop-color="#2f8bff" stop-opacity="0.9"/>
+      <stop offset="1" stop-color="#b46cff" stop-opacity="0.9"/>
+    </linearGradient>
+    <style>
+      .cv-ring { transform-origin: 46px 72px; animation: cvSpin 6s linear infinite; }
+      @keyframes cvSpin { from { stroke-dashoffset: 0; } to { stroke-dashoffset: -150; } }
+      @media (prefers-reduced-motion: reduce) { .cv-ring { animation: none; } }
+    </style>
+  </defs>
+  <!-- orbit ring behind the letters -->
+  <ellipse class="cv-ring" cx="46" cy="72" rx="41" ry="10" transform="rotate(-14 46 72)"
+           fill="none" stroke="url(#ringGrad)" stroke-width="3" stroke-linecap="round"
+           stroke-dasharray="92 34"/>
+  <!-- C -->
+  <path d="M 66.1 45.9 A 27 27 0 1 0 66.1 82.1" fill="none" stroke="url(#cvGrad)"
+        stroke-width="17" stroke-linecap="butt"/>
+  <!-- V -->
+  <path d="M 64 28 L 79 28 L 90 62 L 101 28 L 116 28 L 92 94 L 88 94 Z" fill="url(#cvGrad)"/>
+</svg>

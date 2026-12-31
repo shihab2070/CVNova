@@ -22,7 +22,7 @@
     + '        <div class="tour-urlbar"><span>md-shihab-hossain-sheikh.github.io/CVNova/ai-cv</span></div>'
     + '        <div class="tour-screen aid-screen" id="adScreen" aria-hidden="true">'
     + '          <div class="aid-top">'
-    + '            <span class="aid-logo">CV</span><b>CVNova</b>'
+    + '            <img class="aid-logo" src="icons/logo-mark.svg" alt="" /><b>CVNova</b>'
     + '            <span class="aid-tag">✨ AI CV Maker</span>'
     + '            <span class="aid-spacer"></span>'
     + '            <span class="aid-lang"><span class="on">বাংলা</span><span>English</span></span>'
