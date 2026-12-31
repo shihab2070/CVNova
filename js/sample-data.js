@@ -4,6 +4,24 @@ import { DEFAULT_LABELS } from './renderers.js';
 // CVNova — sample CV data per category (shown in template previews and loaded
 // into the builder so users edit real content instead of empty placeholders).
 
+/* ---------- Sample photos: real-looking headshots for the preview CVs ---------- */
+const SAMPLE_MALE_PHOTOS = ['arif', 'tanvir', 'mehedi', 'rafiq'].map(n => 'images/samples/' + n + '.jpg');
+const SAMPLE_FEMALE_PHOTOS = ['nadia', 'sadia', 'farhana'].map(n => 'images/samples/' + n + '.jpg');
+const FEMALE_FIRST = new Set([
+  'Nadia', 'Farhana', 'Mim', 'Nusrat', 'Jannat', 'Ayesha', 'Sumaiya', 'Sahana', 'Anika',
+  'Faria', 'Ishita', 'Tania', 'Sadia', 'Shirin', 'Tahmina', 'Salma', 'Rokeya', 'Nasima',
+  'Sharmin', 'Rubina', 'Anjuman', 'Bilkis', 'Dilara', 'Ferdousi'
+]);
+/** Pick a matching sample headshot for a sample person's name. */
+export function samplePhotoFor(name) {
+  const text = String(name || '').trim();
+  const first = text.split(/\s+/)[0] || '';
+  const pool = FEMALE_FIRST.has(first) ? SAMPLE_FEMALE_PHOTOS : SAMPLE_MALE_PHOTOS;
+  let h = 0;
+  for (let i = 0; i < text.length; i++) h = (h * 31 + text.charCodeAt(i)) >>> 0;
+  return pool[h % pool.length];
+}
+
 function mkSample(s) {
   const sections = [
     { id: 'summary', type: 'summary', title: s.summaryTitle || 'Professional Summary', visible: true, column: 'main', content: s.summary }
@@ -44,7 +62,7 @@ export const SAMPLE_STATES = {
       fullName: 'Arif Hasan', title: 'Full Stack Developer',
       email: 'arif.hasan@gmail.com', phone: '+880 1712-345678',
       location: 'Dhaka, Bangladesh', linkedin: 'linkedin.com/in/arifhasan',
-      github: 'github.com/arifhasan', website: 'arifhasan.dev'
+      github: 'github.com/arifhasan', website: 'arifhasan.dev', photo: 'images/samples/arif.jpg'
     },
     summary: 'Full Stack Developer with 5 years of experience building fast, secure web apps with React, Node.js and PostgreSQL. At Grameenphone I helped rebuild a customer portal used by 4 lakh people every month. I turn business needs into clean, testable code.',
     experience: [
@@ -73,7 +91,7 @@ export const SAMPLE_STATES = {
       fullName: 'Nadia Karim', title: 'Finance Manager',
       email: 'nadia.karim@gmail.com', phone: '+880 1815-223344',
       location: 'Chattogram, Bangladesh', linkedin: 'linkedin.com/in/nadiakarim',
-      github: '', website: ''
+      github: '', website: '', photo: 'images/samples/nadia.jpg'
     },
     summary: 'Finance Manager with 8 years of experience in budgeting, financial reporting and audit readiness for manufacturing and retail companies. At PRAN-RFL Group I give leadership clear, timely numbers so they can make confident decisions.',
     experience: [
@@ -100,7 +118,7 @@ export const SAMPLE_STATES = {
       fullName: 'Sadia Islam', title: 'Content Strategist',
       email: 'sadia.islam@gmail.com', phone: '+880 1912-334455',
       location: 'Dhaka, Bangladesh', linkedin: 'linkedin.com/in/sadiaislam',
-      github: '', website: 'sadiaislam.co'
+      github: '', website: 'sadiaislam.co', photo: 'images/samples/sadia.jpg'
     },
     summary: 'Content Strategist who plans and writes clear, useful content for brands and news products. I combine research, SEO and simple storytelling to help readers understand and take action.',
     experience: [
@@ -126,7 +144,7 @@ export const SAMPLE_STATES = {
       fullName: 'Ayesha Rahman', title: 'Senior Product Designer',
       email: 'ayesha.rahman@gmail.com', phone: '+880 1716-778899',
       location: 'Dhaka, Bangladesh', linkedin: 'linkedin.com/in/ayesharahman',
-      github: 'github.com/ayesha', website: 'ayesha.design'
+      github: 'github.com/ayesha', website: 'ayesha.design', photo: 'images/samples/sadia.jpg'
     },
     summary: 'Product Designer with 6 years of experience shaping clear, accessible digital products for fintech and telecom teams. I turn research insights into simple interfaces that people enjoy using.',
     experience: [
@@ -155,7 +173,7 @@ export const SAMPLE_STATES = {
       fullName: 'Rafiq Ahmed', title: 'Director of Operations',
       email: 'rafiq.ahmed@gmail.com', phone: '+880 1711-445566',
       location: 'Dhaka, Bangladesh', linkedin: 'linkedin.com/in/rafiqahmed',
-      github: '', website: ''
+      github: '', website: '', photo: 'images/samples/rafiq.jpg'
     },
     summary: 'Operations leader with 14 years of experience building high-performing teams across supply chain, customer service and process improvement. I turn long-term strategy into calm, measurable results.',
     experience: [
@@ -186,7 +204,7 @@ export const SAMPLE_STATES = {
       fullName: 'Tanvir Alam', title: 'Junior Software Engineer',
       email: 'tanvir.alam@gmail.com', phone: '+880 1755-112233',
       location: 'Rajshahi, Bangladesh', linkedin: 'linkedin.com/in/tanviralam',
-      github: 'github.com/tanviralam', website: 'tanvir.dev'
+      github: 'github.com/tanviralam', website: 'tanvir.dev', photo: 'images/samples/tanvir.jpg'
     },
     summary: 'Computer Science graduate with a strong foundation in web development, data structures and problem solving. I have built 2 full projects and completed a 3-month internship. I learn fast and work well in a team.',
     projects: [
@@ -212,7 +230,7 @@ export const SAMPLE_STATES = {
       fullName: 'Dr. Farhana Rahman', title: 'Assistant Professor, Economics',
       email: 'farhana.rahman@du.ac.bd', phone: '+880 1713-667788',
       location: 'Dhaka, Bangladesh', linkedin: 'linkedin.com/in/farhanarahman',
-      github: '', website: 'farhanarahman.academia.edu'
+      github: '', website: 'farhanarahman.academia.edu', photo: 'images/samples/farhana.jpg'
     },
     summary: 'Economist and educator with 9 years of teaching and research experience in development economics and microfinance. I publish in peer-reviewed journals, win research grants and supervise graduate students.',
     experience: [
@@ -245,7 +263,7 @@ export const SAMPLE_STATES = {
       fullName: 'Mehedi Hasan', title: 'Software Engineer',
       email: 'mehedi.hasan@gmail.com', phone: '+880 1811-556677',
       location: 'Dhaka, Bangladesh', linkedin: 'linkedin.com/in/mehedihasan',
-      github: 'github.com/mehedihasan', website: ''
+      github: 'github.com/mehedihasan', website: '', photo: 'images/samples/mehedi.jpg'
     },
     summary: 'Software Engineer with 4 years of experience building backend services and internal tools. Strong in Python, SQL and cloud deployment. Focused on reliable systems, clean code and clear documentation.',
     experience: [
@@ -298,7 +316,7 @@ export const SAMPLE_STATES_BN = {
       fullName: 'আরিফ হাসান', title: 'ফুল স্ট্যাক ডেভেলপার',
       email: 'arif.hasan@gmail.com', phone: '+৮৮০ ১৭১২-৩৪৫৬৭৮',
       location: 'ঢাকা, বাংলাদেশ', linkedin: 'linkedin.com/in/arifhasan',
-      github: 'github.com/arifhasan', website: 'arifhasan.dev'
+      github: 'github.com/arifhasan', website: 'arifhasan.dev', photo: 'images/samples/arif.jpg'
     },
     summaryTitle: 'সারসংক্ষেপ',
     summary: '৫ বছরের অভিজ্ঞতাসম্পন্ন ফুল স্ট্যাক ডেভেলপার। React, Node.js ও PostgreSQL দিয়ে দ্রুত, নিরাপদ ও মোবাইল-বান্ধব ওয়েব অ্যাপ তৈরি করি। গ্রামীণফোনের কাস্টমার পোর্টালে কাজ করেছি, যা মাসে ৪ লাখ মানুষ ব্যবহার করেন।',
@@ -330,7 +348,7 @@ export const SAMPLE_STATES_BN = {
       fullName: 'নাদিয়া করিম', title: 'হিউম্যান রিসোর্স ম্যানেজার',
       email: 'nadia.karim@gmail.com', phone: '+৮৮০ ১৮১৫-২২৩৩৪৪',
       location: 'চট্টগ্রাম, বাংলাদেশ', linkedin: 'linkedin.com/in/nadiakarim',
-      github: '', website: ''
+      github: '', website: '', photo: 'images/samples/nadia.jpg'
     },
     summaryTitle: 'পেশাগত পরিচিতি',
     summary: '৭ বছরের অভিজ্ঞতাসম্পন্ন মানবসম্পদ পেশাদার। নিয়োগ, কর্মচারী সম্পর্ক ও নীতিমালা প্রণয়নে দক্ষ। প্রতিষ্ঠানের কর্মসংস্কৃতি উন্নয়নে কাজ করি।',
@@ -360,7 +378,7 @@ export const SAMPLE_STATES_BN = {
       fullName: 'সাদিয়া ইসলাম', title: 'কনটেন্ট রাইটার',
       email: 'sadia.islam@gmail.com', phone: '+৮৮০ ১৯১২-৩৩৪৪৫৫',
       location: 'ঢাকা, বাংলাদেশ', linkedin: 'linkedin.com/in/sadiaislam',
-      github: '', website: 'sadiaislam.com'
+      github: '', website: 'sadiaislam.com', photo: 'images/samples/sadia.jpg'
     },
     summaryTitle: 'সারসংক্ষেপ',
     summary: 'সহজ ও প্রাঞ্জল ভাষায় ব্লগ, ওয়েবসাইট ও সোশ্যাল মিডিয়ার কনটেন্ট লিখি। গবেষণা ও SEO ব্যবহার করে লেখা সাজাই, যাতে পাঠক সহজে বুঝে ও পদক্ষেপ নেয়।',
@@ -388,7 +406,7 @@ export const SAMPLE_STATES_BN = {
       fullName: 'আয়েশা রহমান', title: 'গ্রাফিক ডিজাইনার',
       email: 'ayesha.rahman@gmail.com', phone: '+৮৮০ ১৭১৬-৭৭৮৮৯৯',
       location: 'ঢাকা, বাংলাদেশ', linkedin: 'linkedin.com/in/ayesharahman',
-      github: '', website: 'behance.net/ayesha'
+      github: '', website: 'behance.net/ayesha', photo: 'images/samples/sadia.jpg'
     },
     summaryTitle: 'সৃজনশীল পরিচিতি',
     summary: 'ব্র্যান্ডিং ও ডিজিটাল ডিজাইনে অভিজ্ঞ। লোগো, পোস্টার ও সোশ্যাল মিডিয়া কনটেন্ট বানাই। রঙ, টাইপোগ্রাফি ও গল্প বলার কৌশলে বিশ্বাসী।',
@@ -419,7 +437,7 @@ export const SAMPLE_STATES_BN = {
       fullName: 'রফিক আহমেদ', title: 'ব্যবস্থাপনা পরিচালক',
       email: 'rafiq.ahmed@gmail.com', phone: '+৮৮০ ১৭১১-৪৪৫৫৬৬',
       location: 'ঢাকা, বাংলাদেশ', linkedin: 'linkedin.com/in/rafiqahmed',
-      github: '', website: ''
+      github: '', website: '', photo: 'images/samples/rafiq.jpg'
     },
     summaryTitle: 'নেতৃত্বের সারসংক্ষেপ',
     summary: '১২ বছরের অভিজ্ঞতাসম্পন্ন ব্যবসায়িক নেতা। দল গঠন, বাজার সম্প্রসারণ ও আর্থিক পরিকল্পনায় দক্ষ। খরচ কমিয়ে আয় বাড়ানোর প্রমাণিত রেকর্ড আছে।',
@@ -447,7 +465,7 @@ export const SAMPLE_STATES_BN = {
       fullName: 'তানভীর আলম', title: 'কম্পিউটার সায়েন্স শিক্ষার্থী',
       email: 'tanvir.alam@gmail.com', phone: '+৮৮০ ১৭৫৫-১১২২৩৩',
       location: 'রাজশাহী, বাংলাদেশ', linkedin: 'linkedin.com/in/tanviralalm',
-      github: 'github.com/tanviralalm', website: ''
+      github: 'github.com/tanviralalm', website: '', photo: 'images/samples/tanvir.jpg'
     },
     summaryTitle: 'সারসংক্ষেপ',
     summary: 'কম্পিউটার সায়েন্সের শেষ বর্ষের শিক্ষার্থী। ওয়েব ডেভেলপমেন্টে আগ্রহী; ২টি প্রজেক্ট ও একটি ইন্টার্নশিপের অভিজ্ঞতা আছে। নতুন কিছু শিখতে ও দলে কাজ করতে ভালোবাসি।',
@@ -475,7 +493,7 @@ export const SAMPLE_STATES_BN = {
       fullName: 'ফারহানা রহমান', title: 'গবেষক ও অধ্যাপক',
       email: 'farhana.rahman@du.ac.bd', phone: '+৮৮০ ১৭১৩-৬৬৭৭৮৮',
       location: 'ঢাকা, বাংলাদেশ', linkedin: 'linkedin.com/in/farhanarahman',
-      github: '', website: ''
+      github: '', website: '', photo: 'images/samples/farhana.jpg'
     },
     summaryTitle: 'গবেষণা সারসংক্ষেপ',
     summary: 'অর্থনীতি ও উন্নয়ন গবেষণায় ৯ বছরের অভিজ্ঞতাসম্পন্ন শিক্ষক ও গবেষক। গ্রামীণ ঋণ ও পরিবারের সুরক্ষা নিয়ে কাজ করেছি; জাতীয় জার্নালে প্রকাশনা ও গবেষণা অনুদান রয়েছে।',
@@ -510,7 +528,7 @@ export const SAMPLE_STATES_BN = {
       fullName: 'মেহেদী হাসান', title: 'সফটওয়্যার ইঞ্জিনিয়ার',
       email: 'mehedi.hasan@gmail.com', phone: '+৮৮০ ১৮১১-৫৫৬৬৭৭',
       location: 'ঢাকা, বাংলাদেশ', linkedin: 'linkedin.com/in/mehedihasan',
-      github: 'github.com/mehedihasan', website: ''
+      github: 'github.com/mehedihasan', website: '', photo: 'images/samples/mehedi.jpg'
     },
     summaryTitle: 'সারসংক্ষেপ',
     summary: '৪ বছরের অভিজ্ঞতাসম্পন্ন সফটওয়্যার ইঞ্জিনিয়ার। Python, SQL ও ক্লাউড ডিপ্লয়মেন্টে দক্ষ। নির্ভরযোগ্য সিস্টেম, পরিষ্কার কোড ও সহজ ডকুমেন্টেশনে মনোযোগী।',
@@ -593,6 +611,7 @@ export function sampleStateFor(template) {
   // 1,000 book-format CVs carry their own sample text (book order).
   if (template && template.kind === 'book') {
     const s = bookSampleFor(template);
+    if (s.personal) s.personal.photo = samplePhotoFor(template.person || s.personal.fullName);
     s.labels = { ...DEFAULT_LABELS, ...(s.labels || {}) };
     return s;
   }
@@ -638,6 +657,7 @@ export function sampleStateFor(template) {
     p.linkedin = 'linkedin.com/in/' + slug.replace(/\./g, '');
     p.github = '';
     p.website = '';
+    p.photo = samplePhotoFor(template.person);
     if (template.city) {
       const infoSec = (clone.sections || []).find(sec => sec.type === 'personal');
       const addrItem = infoSec && (infoSec.items || []).find(it => /address/i.test(it.label));
