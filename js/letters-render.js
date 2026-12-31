@@ -19,9 +19,32 @@ function lines(v) {
 /* ============================================================
    APPOINTMENT LETTER — company letterheads
    ============================================================ */
+
+// The sample letterhead shows the company's real logo. If the user types a
+// different company name, or the logo cannot load, the initials mark shows.
+function logoSrc(d) {
+  const logo = String(d.companyLogo || '').trim();
+  if (!logo) return '';
+  const sampleName = String(d.logoName || '').trim().toLowerCase();
+  if (sampleName && String(d.companyName || '').trim().toLowerCase() !== sampleName) return '';
+  return logo;
+}
+
+// Mark markup for a logo box: real logo when known, initials as fallback.
+function markHtml(d, mark) {
+  const src = logoSrc(d);
+  if (!src) return { cls: '', inner: mark };
+  return {
+    cls: ' lt-has-logo',
+    inner: `<img class="lt-logo-img" src="${esc(src)}" alt="" referrerpolicy="no-referrer" onerror="this.parentNode.classList.remove('lt-has-logo');this.remove()" /><span class="lt-logo-fallback">${mark}</span>`
+  };
+}
+
 function appointmentHeader(t, d) {
   const name = esc(d.companyName);
-  const mark = esc(d.logoMark || (d.companyName || 'C').slice(0, 2).toUpperCase());
+  const markText = esc(d.logoMark || (d.companyName || 'C').slice(0, 2).toUpperCase());
+  const M = markHtml(d, markText);
+  const mark = M.inner;
   const addr = escBr(d.companyAddress);
   const contact = [d.companyPhone, d.companyEmail, d.companyWebsite].filter(Boolean).map(esc);
   const contactHtml = contact.map(c => `<span>${c}</span>`).join('');
@@ -31,63 +54,63 @@ function appointmentHeader(t, d) {
     case 'band':
       return `<header class="lt-head lt-head-band">
         <div class="lt-band-main">
-          <div class="lt-logo-mark">${mark}</div>
+          <div class="lt-logo-mark${M.cls}">${mark}</div>
           <div class="lt-co"><div class="lt-co-name">${name}</div><div class="lt-co-addr">${addr}</div></div>
         </div>
         <div class="lt-band-contact">${contactInline}</div>
       </header>`;
     case 'classic':
       return `<header class="lt-head lt-head-classic">
-        <div class="lt-crest-ring">${mark}</div>
+        <div class="lt-crest-ring${M.cls}">${mark}</div>
         <div class="lt-co-name">${name}</div>
         <div class="lt-co-addr">${addr}</div>
         <div class="lt-co-contact">${contactInline}</div>
       </header>`;
     case 'split':
       return `<header class="lt-head lt-head-split">
-        <div class="lt-split-left"><div class="lt-co-name">${name}</div><div class="lt-co-addr">${addr}</div></div>
+        <div class="lt-split-left"><div class="lt-logo-mark lt-split-logo${M.cls}">${mark}</div><div><div class="lt-co-name">${name}</div><div class="lt-co-addr">${addr}</div></div></div>
         <div class="lt-split-right"><div class="lt-contact">${contactHtml}</div></div>
       </header>`;
     case 'boxed':
       return `<header class="lt-head lt-head-boxed">
-        <div class="lt-box-cell lt-box-logo"><span class="lt-logo-mark">${mark}</span></div>
+        <div class="lt-box-cell lt-box-logo"><span class="lt-logo-mark${M.cls}">${mark}</span></div>
         <div class="lt-box-cell lt-box-co"><div class="lt-co-name">${name}</div><div class="lt-co-addr">${addr}</div></div>
         <div class="lt-box-cell lt-box-contact"><div class="lt-contact">${contactHtml}</div></div>
       </header>`;
     case 'leftbar':
       return `<header class="lt-head lt-head-leftbar">
-        <div class="lt-logo-mark lt-logo-square">${mark}</div>
+        <div class="lt-logo-mark lt-logo-square${M.cls}">${mark}</div>
         <div class="lt-co"><div class="lt-co-name">${name}</div><div class="lt-co-addr">${addr}</div></div>
         <div class="lt-contact">${contactHtml}</div>
       </header>`;
     case 'crest':
       return `<header class="lt-head lt-head-crest">
-        <div class="lt-crest-mark">${mark}</div>
+        <div class="lt-crest-mark${M.cls}">${mark}</div>
         <div class="lt-co-name">${name}</div>
         <div class="lt-co-addr">${addr}</div>
         <div class="lt-co-contact">${contactInline}</div>
       </header>`;
     case 'modern':
       return `<header class="lt-head lt-head-modern">
-        <div class="lt-modern-left"><div class="lt-logo-mark lt-logo-round">${mark}</div><div class="lt-co"><div class="lt-co-name">${name}</div><div class="lt-co-addr">${addr}</div></div></div>
+        <div class="lt-modern-left"><div class="lt-logo-mark lt-logo-round${M.cls}">${mark}</div><div class="lt-co"><div class="lt-co-name">${name}</div><div class="lt-co-addr">${addr}</div></div></div>
         <div class="lt-contact">${contactHtml}</div>
       </header>`;
     case 'executive':
       return `<header class="lt-head lt-head-executive">
         <div class="lt-exec-top">${esc(d.companyWebsite)}</div>
         <div class="lt-exec-main">
-          <div class="lt-co"><div class="lt-co-name">${name}</div><div class="lt-co-addr">${addr}</div></div>
+          <div class="lt-exec-left"><div class="lt-logo-mark${M.cls}">${mark}</div><div class="lt-co"><div class="lt-co-name">${name}</div><div class="lt-co-addr">${addr}</div></div></div>
           <div class="lt-contact">${contactHtml}</div>
         </div>
       </header>`;
     case 'monogram':
       return `<header class="lt-head lt-head-monogram">
-        <div class="lt-mono-box">${mark}</div>
+        <div class="lt-mono-box${M.cls}">${mark}</div>
         <div class="lt-co"><div class="lt-co-name">${name}</div><div class="lt-co-addr">${addr}</div><div class="lt-co-contact">${contactInline}</div></div>
       </header>`;
     default: // minimal
       return `<header class="lt-head lt-head-minimal">
-        <div class="lt-minimal-mark"></div>
+        ${M.cls ? `<div class="lt-minimal-mark${M.cls}">${mark}</div>` : '<div class="lt-minimal-mark"></div>'}
         <div class="lt-minimal-co"><div class="lt-co-name">${name}</div><div class="lt-co-addr">${addr}</div></div>
         <div class="lt-contact">${contactHtml}</div>
       </header>`;

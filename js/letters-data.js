@@ -67,31 +67,35 @@ export const LETTER_ROLES = [
 
 /* ============================================================
    BIG-COMPANY SAMPLE LETTERHEADS (editable in the builder)
+   Real Bangladesh companies. Each entry has a logo file, so the letterhead
+   shows the company's real logo.
    ============================================================ */
 const COMPANIES = {
   en: [
-    { name: 'Bengal Horizon Group', mark: 'BH', address: 'Corporate Tower, 45 Gulshan Avenue, Dhaka 1212, Bangladesh', phone: '+880 2 5566 7788', email: 'hr@bengalhorizon.com', website: 'www.bengalhorizon.com' },
-    { name: 'Delta Star Corporation', mark: 'DS', address: 'Delta Tower, 12 Kawran Bazar, Dhaka 1215, Bangladesh', phone: '+880 2 4488 9900', email: 'careers@deltastar.com.bd', website: 'www.deltastar.com.bd' },
-    { name: 'Meghna Global Industries', mark: 'MG', address: 'Meghna House, 78 Motijheel C/A, Dhaka 1000, Bangladesh', phone: '+880 2 4711 2233', email: 'hr@meghnaglobal.com', website: 'www.meghnaglobal.com' },
-    { name: 'Padma Prime Holdings', mark: 'PP', address: 'Padma Centre, 33 Banglamotor, Dhaka 1000, Bangladesh', phone: '+880 2 5861 4455', email: 'people@padmaprime.com', website: 'www.padmaprime.com' },
-    { name: 'Jamuna United Ltd.', mark: 'JU', address: 'Jamuna Tower, 101 Uttara Sector 7, Dhaka 1230, Bangladesh', phone: '+880 2 4890 1122', email: 'hr@jamunaunited.com', website: 'www.jamunaunited.com' },
-    { name: 'Karnaphuli Logistics Ltd.', mark: 'KL', address: 'Karnaphuli House, 24 Agrabad C/A, Chattogram 4100, Bangladesh', phone: '+880 31 2550 889', email: 'hr@karnaphulilogistics.com', website: 'www.karnaphulilogistics.com' },
-    { name: 'Surma Advanced Manufacturing', mark: 'SA', address: 'Surma Industrial Park, Sylhet 3100, Bangladesh', phone: '+880 821 710 445', email: 'hr@surmamanufacturing.com', website: 'www.surmamanufacturing.com' },
-    { name: 'Teesta Power & Infra', mark: 'TP', address: 'Teesta Tower, 15 Kemal Ataturk Avenue, Banani, Dhaka 1213, Bangladesh', phone: '+880 2 5560 3322', email: 'hr@teestapower.com', website: 'www.teestapower.com' },
-    { name: 'Rupsha Enterprise Group', mark: 'RE', address: 'Rupsha Centre, 9 Khan Jahan Ali Road, Khulna 9100, Bangladesh', phone: '+880 41 720 330', email: 'careers@rupshaenterprise.com', website: 'www.rupshaenterprise.com' },
-    { name: 'Bay Group of Industries', mark: 'BG', address: 'Bay Tower, 55 Shahid Tajuddin Ahmed Sarani, Dhaka 1208, Bangladesh', phone: '+880 2 4100 5566', email: 'hr@baygroup.com.bd', website: 'www.baygroup.com.bd' }
+    { name: 'Grameenphone Ltd.', mark: 'GP', logo: 'images/logos/grameenphone.png', address: 'GP House, Bashundhara City, Pragati Sarani, Baridhara, Dhaka 1212, Bangladesh', phone: '+880 2 5566 0000', email: 'hr@grameenphone.com', website: 'www.grameenphone.com' },
+    { name: 'BRAC Bank PLC', mark: 'BB', logo: 'images/logos/brac-bank.png', address: 'Anik Tower, 220/B Tejgaon Gulshan Link Road, Tejgaon, Dhaka 1208, Bangladesh', phone: '+880 2 5566 8000', email: 'careers@bracbank.com', website: 'www.bracbank.com' },
+    { name: 'Transcom Group', mark: 'TG', logo: 'images/logos/transcom.png', address: 'Transcom House, 310 Tejgaon I/A, Dhaka 1208, Bangladesh', phone: '+880 2 8878 9000', email: 'info@transcom.com', website: 'www.transcom.com' },
+    { name: 'Jamuna Group', mark: 'JG', logo: 'images/logos/jamuna.png', address: 'Jamuna Tower, Plot 12, Road 2, Sector 3, Uttara Model Town, Dhaka 1230, Bangladesh', phone: '+880 2 5895 2000', email: 'info@jamunagroup.com.bd', website: 'www.jamunagroup.com.bd' },
+    { name: 'Renata Limited', mark: 'RN', logo: 'images/logos/renata.png', address: 'Plot 1, Milk Vita Road, Section 7, Mirpur, Dhaka 1216, Bangladesh', phone: '+880 2 5804 1100', email: 'info@renata-ltd.com', website: 'www.renata-ltd.com' },
+    { name: 'Runner Automobiles PLC', mark: 'RA', logo: 'images/logos/runner.png', address: 'Bhaluka, Mymensingh 2240, Bangladesh', phone: '+880 2 5504 7520', email: 'info@runnerautomobiles.com', website: 'www.runnerautomobiles.com' },
+    { name: 'Hatil', mark: 'HT', logo: 'images/logos/hatil.png', address: 'Hatil Complex, 64 Kamal Ataturk Avenue, Banani, Dhaka 1213, Bangladesh', phone: '+880 2 5504 6500', email: 'info@hatil.com', website: 'www.hatil.com' },
+    { name: 'Biman Bangladesh Airlines', mark: 'BA', logo: 'images/logos/biman.png', address: 'Biman Bhaban, 100 Motijheel C/A, Dhaka 1000, Bangladesh', phone: '+880 2 9555 555', email: 'info@biman-airlines.com', website: 'www.biman-airlines.com' },
+    { name: 'City Bank PLC', mark: 'CB', logo: 'images/logos/city-bank.png', address: 'City Bank Center, 136 Gulshan Avenue, Gulshan-2, Dhaka 1212, Bangladesh', phone: '+880 2 5566 9000', email: 'info@citybankplc.com', website: 'www.citybankplc.com' },
+    { name: 'Islami Bank Bangladesh PLC', mark: 'IB', logo: 'images/logos/islami-bank.png', address: 'Islami Bank Tower, 40 Dilkusha C/A, Dhaka 1000, Bangladesh', phone: '+880 2 9563 045', email: 'info@islamibankbd.com', website: 'www.islamibankbd.com' },
+    { name: 'Eastern Bank PLC', mark: 'EB', logo: 'images/logos/eastern-bank.png', address: '10 Dilkusha C/A, Dhaka 1000, Bangladesh', phone: '+880 2 9556 362', email: 'info@ebl.com.bd', website: 'www.ebl.com.bd' }
   ],
   bn: [
-    { name: 'বেঙ্গল হরাইজন গ্রুপ', mark: 'বিএইচ', address: 'কর্পোরেট টাওয়ার, ৪৫ গুলশান এভিনিউ, ঢাকা ১২১২, বাংলাদেশ', phone: '+৮৮০ ২ ৫৫৬৬ ৭৭৮৮', email: 'hr@bengalhorizon.com', website: 'www.bengalhorizon.com' },
-    { name: 'ডেল্টা স্টার কর্পোরেশন', mark: 'ডিএস', address: 'ডেল্টা টাওয়ার, ১২ কাওরান বাজার, ঢাকা ১২১৫, বাংলাদেশ', phone: '+৮৮০ ২ ৪৪৮৮ ৯৯০০', email: 'careers@deltastar.com.bd', website: 'www.deltastar.com.bd' },
-    { name: 'মেঘনা গ্লোবাল ইন্ডাস্ট্রিজ', mark: 'এমজি', address: 'মেঘনা হাউস, ৭৮ মতিঝিল বাণিজ্যিক এলাকা, ঢাকা ১০০০, বাংলাদেশ', phone: '+৮৮০ ২ ৪৭১১ ২২৩৩', email: 'hr@meghnaglobal.com', website: 'www.meghnaglobal.com' },
-    { name: 'পদ্মা প্রাইম হোল্ডিংস', mark: 'পিপি', address: 'পদ্মা সেন্টার, ৩৩ বাংলামোটর, ঢাকা ১০০০, বাংলাদেশ', phone: '+৮৮০ ২ ৫৮৬১ ৪৪৫৫', email: 'people@padmaprime.com', website: 'www.padmaprime.com' },
-    { name: 'যমুনা ইউনাইটেড লিমিটেড', mark: 'জেইউ', address: 'যমুনা টাওয়ার, ১০১ উত্তরা সেক্টর ৭, ঢাকা ১২৩০, বাংলাদেশ', phone: '+৮৮০ ২ ৪৮৯০ ১১২২', email: 'hr@jamunaunited.com', website: 'www.jamunaunited.com' },
-    { name: 'কর্ণফুলী লজিস্টিকস লিমিটেড', mark: 'কেএল', address: 'কর্ণফুলী হাউস, ২৪ আগ্রাবাদ বাণিজ্যিক এলাকা, চট্টগ্রাম ৪১০০, বাংলাদেশ', phone: '+৮৮০ ৩১ ২৫৫০ ৮৮৯', email: 'hr@karnaphulilogistics.com', website: 'www.karnaphulilogistics.com' },
-    { name: 'সুরমা অ্যাডভান্সড ম্যানুফ্যাকচারিং', mark: 'এসএ', address: 'সুরমা ইন্ডাস্ট্রিয়াল পার্ক, সিলেট ৩১০০, বাংলাদেশ', phone: '+৮৮০ ৮২১ ৭১০ ৪৪৫', email: 'hr@surmamanufacturing.com', website: 'www.surmamanufacturing.com' },
-    { name: 'তিস্তা পাওয়ার অ্যান্ড ইনফ্রা', mark: 'টিপি', address: 'তিস্তা টাওয়ার, ১৫ কেমাল আতাতুর্ক এভিনিউ, বনানী, ঢাকা ১২১৩, বাংলাদেশ', phone: '+৮৮০ ২ ৫৫৬০ ৩৩২২', email: 'hr@teestapower.com', website: 'www.teestapower.com' },
-    { name: 'রূপসা এন্টারপ্রাইজ গ্রুপ', mark: 'আরই', address: 'রূপসা সেন্টার, ৯ খান জাহান আলী রোড, খুলনা ৯১০০, বাংলাদেশ', phone: '+৮৮০ ৪১ ৭২০ ৩৩০', email: 'careers@rupshaenterprise.com', website: 'www.rupshaenterprise.com' },
-    { name: 'বঙ্গোপসাগর ইন্ডাস্ট্রিজ', mark: 'বিজি', address: 'বে টাওয়ার, ৫৫ শহীদ তাজউদ্দীন আহমেদ সরণি, ঢাকা ১২০৮, বাংলাদেশ', phone: '+৮৮০ ২ ৪১০০ ৫৫৬৬', email: 'hr@baygroup.com.bd', website: 'www.baygroup.com.bd' }
+    { name: 'গ্রামীণফোন লিমিটেড', mark: 'জিপি', logo: 'images/logos/grameenphone.png', address: 'জিপি হাউস, বসুন্ধরা সিটি, প্রগতি সরণি, বারিধারা, ঢাকা ১২১২, বাংলাদেশ', phone: '+৮৮০ ২ ৫৫৬৬ ০০০০', email: 'hr@grameenphone.com', website: 'www.grameenphone.com' },
+    { name: 'ব্র্যাক ব্যাংক পিএলসি', mark: 'বিবি', logo: 'images/logos/brac-bank.png', address: 'অনিক টাওয়ার, ২২০/বি তেজগাঁও গুলশান লিংক রোড, তেজগাঁও, ঢাকা ১২০৮, বাংলাদেশ', phone: '+৮৮০ ২ ৫৫৬৬ ৮০০০', email: 'careers@bracbank.com', website: 'www.bracbank.com' },
+    { name: 'ট্রান্সকম গ্রুপ', mark: 'টিজি', logo: 'images/logos/transcom.png', address: 'ট্রান্সকম হাউস, ৩১০ তেজগাঁও শিল্প এলাকা, ঢাকা ১২০৮, বাংলাদেশ', phone: '+৮৮০ ২ ৮৮৭৮ ৯০০০', email: 'info@transcom.com', website: 'www.transcom.com' },
+    { name: 'যমুনা গ্রুপ', mark: 'জেজি', logo: 'images/logos/jamuna.png', address: 'যমুনা টাওয়ার, প্লট ১২, রোড ২, সেক্টর ৩, উত্তরা মডেল টাউন, ঢাকা ১২৩০, বাংলাদেশ', phone: '+৮৮০ ২ ৫৮৯৫ ২০০০', email: 'info@jamunagroup.com.bd', website: 'www.jamunagroup.com.bd' },
+    { name: 'রেনাটা লিমিটেড', mark: 'আরএন', logo: 'images/logos/renata.png', address: 'প্লট ১, মিল্ক ভিটা রোড, সেকশন ৭, মিরপুর, ঢাকা ১২১৬, বাংলাদেশ', phone: '+৮৮০ ২ ৫৮০৪ ১১০০', email: 'info@renata-ltd.com', website: 'www.renata-ltd.com' },
+    { name: 'রানার অটোমোবাইলস পিএলসি', mark: 'রাআ', logo: 'images/logos/runner.png', address: 'ভালুকা, ময়মনসিংহ ২২৪০, বাংলাদেশ', phone: '+৮৮০ ২ ৫৫০৪ ৭৫২০', email: 'info@runnerautomobiles.com', website: 'www.runnerautomobiles.com' },
+    { name: 'হাতিল', mark: 'হাটি', logo: 'images/logos/hatil.png', address: 'হাতিল কমপ্লেক্স, ৬৪ কামাল আতাতুর্ক এভিনিউ, বনানী, ঢাকা ১২১৩, বাংলাদেশ', phone: '+৮৮০ ২ ৫৫০৪ ৬৫০০', email: 'info@hatil.com', website: 'www.hatil.com' },
+    { name: 'বিমান বাংলাদেশ এয়ারলাইন্স', mark: 'বিএ', logo: 'images/logos/biman.png', address: 'বিমান ভবন, ১০০ মতিঝিল বাণিজ্যিক এলাকা, ঢাকা ১০০০, বাংলাদেশ', phone: '+৮৮০ ২ ৯৫৫৫ ৫৫৫', email: 'info@biman-airlines.com', website: 'www.biman-airlines.com' },
+    { name: 'সিটি ব্যাংক পিএলসি', mark: 'সিবি', logo: 'images/logos/city-bank.png', address: 'সিটি ব্যাংক সেন্টার, ১৩৬ গুলশান এভিনিউ, গুলশান-২, ঢাকা ১২১২, বাংলাদেশ', phone: '+৮৮০ ২ ৫৫৬৬ ৯০০০', email: 'info@citybankplc.com', website: 'www.citybankplc.com' },
+    { name: 'ইসলামী ব্যাংক বাংলাদেশ পিএলসি', mark: 'আইবি', logo: 'images/logos/islami-bank.png', address: 'ইসলামী ব্যাংক টাওয়ার, ৪০ দিলকুশা বাণিজ্যিক এলাকা, ঢাকা ১০০০, বাংলাদেশ', phone: '+৮৮০ ২ ৯৫৬৩ ০৪৫', email: 'info@islamibankbd.com', website: 'www.islamibankbd.com' },
+    { name: 'ইস্টার্ন ব্যাংক পিএলসি', mark: 'ইবি', logo: 'images/logos/eastern-bank.png', address: '১০ দিলকুশা বাণিজ্যিক এলাকা, ঢাকা ১০০০, বাংলাদেশ', phone: '+৮৮০ ২ ৯৫৫৬ ৩৬২', email: 'info@ebl.com.bd', website: 'www.ebl.com.bd' }
   ]
 };
 
@@ -424,6 +428,8 @@ export function letterSampleFor(t, today = new Date()) {
     companyEmail: company.email,
     companyWebsite: company.website,
     logoMark: company.mark,
+    companyLogo: company.logo || '',
+    logoName: company.name,
     refNo,
     date: dateText,
     employeeName: person.name,

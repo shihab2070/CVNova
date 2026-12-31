@@ -57,7 +57,7 @@ const FORM = {
   appointment: [
     {
       title: '1. Company letterhead', open: true,
-      hint: 'These lines print at the top, like a big company letterhead. Type your own company details.',
+      hint: 'These lines print at the top, like a big company letterhead. The sample uses a real Bangladesh company with its logo. Type your own company details to change it.',
       fields: [
         ['companyName', 'Company name'], ['logoMark', 'Logo initials (1–2 letters)'],
         ['companyAddress', 'Company address', 'area'], ['companyPhone', 'Phone'],
