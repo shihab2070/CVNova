@@ -5,6 +5,7 @@ on:
     branches:
       - main
       - "audit/**"
+      - "feature/**"
   pull_request:
     branches:
       - main
@@ -18,8 +19,12 @@ concurrency:
 
 jobs:
   test:
-    name: Unit tests
+    name: Tests (Node.js ${{ matrix.node-version }})
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node-version: [18, 20, 22]
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -27,7 +32,7 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: ${{ matrix.node-version }}
 
-      - name: Run tests
+      - name: Run automated tests
         run: npm test
